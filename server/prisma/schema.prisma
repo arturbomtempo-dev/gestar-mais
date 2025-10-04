@@ -1,0 +1,160 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Roles {
+  NURSE
+  PATIENT
+  ADMIN
+}
+
+enum DayOfWeek {
+  SUNDAY
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+}
+
+enum Modalidade {
+  PRESENCIAL
+  HIBRIDO
+  ONLINE
+}
+
+model User {
+  id           String    @id @default(uuid())
+  name         String
+  cpf          String    @unique
+  email        String    @unique
+  phone        String
+  cep          String
+  street       String
+  number       String
+  complement   String?
+  neighborhood String
+  city         String
+  password     String
+  coren        String? // campo opcional, apenas enfermeiros preenchem
+  birthDate    DateTime? // campo opcional, apenas pacientes preenchem
+  role         Roles
+  imageUrl     String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  // Relacionamentos
+  schedules     Schedule[] // horários de atendimento (apenas enfermeiros)
+  nurseServices NurseService[] // serviços prestados (apenas enfermeiras)
+
+  @@map("users")
+}
+
+model Schedule {
+  id          String    @id @default(uuid())
+  nurseId     String
+  dayOfWeek   DayOfWeek
+  startTime   String
+  endTime     String
+  isAvailable Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relacionamentos
+  nurse User @relation(fields: [nurseId], references: [id], onDelete: Cascade)
+
+  @@unique([nurseId, dayOfWeek, startTime])
+  @@map("schedules")
+}
+
+model Service {
+  id           String     @id @default(uuid())
+  title        String
+  description  String
+  value        Decimal    @db.Decimal(10, 2)
+  modality     Modalidade
+  duration     Int
+  active       Boolean    @default(true)
+  prerequisite String?
+  imageUrl     String?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  // Relacionamento com enfermeiras
+  nurseServices NurseService[]
+
+  // Relacionamento com categorias
+  categoryServices CategoryService[]
+}
+
+model NurseService {
+  id        String @id @default(uuid())
+  nurseId   String
+  serviceId String
+
+  // Relacionamentos
+  nurse   User    @relation(fields: [nurseId], references: [id], onDelete: Cascade)
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  // Índice único para evitar duplicatas
+  @@unique([nurseId, serviceId])
+}
+
+model Category {
+  id        String   @id @default(uuid())
+  title     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relacionamento com serviços
+  categoryServices    CategoryService[]
+  educationalContents EducationalContent[]
+}
+
+model CategoryService {
+  id         String @id @default(uuid())
+  categoryId String
+  serviceId  String
+
+  // Relacionamentos
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  service  Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  // Índice único para evitar duplicatas
+  @@unique([categoryId, serviceId])
+}
+
+model EducationalContent {
+  id          String   @id @default(uuid())
+  title       String
+  categoryId  String
+  imageUrl    String?
+  description String
+  content     String   @db.Text // Para armazenar textos longos com formatação
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relacionamentos
+  category Category                 @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  links    EducationalContentLink[]
+
+  @@map("educational_contents")
+}
+
+model EducationalContentLink {
+  id                   String   @id @default(uuid())
+  educationalContentId String
+  url                  String
+  createdAt            DateTime @default(now())
+
+  // Relacionamento
+  educationalContent EducationalContent @relation(fields: [educationalContentId], references: [id], onDelete: Cascade)
+
+  @@map("educational_content_links")
+}
