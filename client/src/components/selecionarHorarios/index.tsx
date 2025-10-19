@@ -12,7 +12,7 @@ import {
 } from '../ui/dialog'
 import { Input } from '../ui/input'
 import { Label } from '../ui/label'
-import { Plus, Trash2, Save, Loader2 } from 'lucide-react'
+import { Plus, Trash2, Save, Loader2, Clock, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { api } from '@/lib/axios'
 import { useUserData } from '@/hooks/use-user-data'
@@ -151,7 +151,6 @@ export function SelecionarHorarios() {
             setHorarios(schedulesByDay)
         } catch (error: any) {
             console.error('Erro ao carregar horários:', error)
-            // Se for 404, pode ser que não há horários cadastrados
             if (error.response?.status === 404) {
                 setHorarios({})
             }
@@ -363,10 +362,10 @@ export function SelecionarHorarios() {
         >
             <DialogTrigger asChild>
                 <Button className="hover:bg-hover cursor-pointer" onClick={() => setIsOpen(true)}>
-                    Selecionar horários
+                    Selecionar horários <Clock />
                 </Button>
             </DialogTrigger>
-            <DialogContent className="mx-auto max-h-[85vh] overflow-y-auto sm:max-w-[600px] [&>button]:cursor-pointer">
+            <DialogContent className="[&>button]:hover:bg-primary [&>button]:hover:text-white [&>button]:transition [&>button]:ease-in-out [&>button]:duration [&>button]:rounded-md [&>button]:p-2 [&>button]:cursor-pointer  mx-auto max-h-[85vh] overflow-y-auto sm:max-w-[600px] ">
                 <DialogHeader>
                     <DialogTitle>Horários de atendimento</DialogTitle>
                     <DialogDescription>
@@ -416,43 +415,49 @@ export function SelecionarHorarios() {
                                                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                                                         {/* Inputs - aparecem primeiro em mobile */}
                                                         <div className="order-1 flex min-w-0 flex-1 items-center gap-1 sm:order-2 sm:gap-2">
-                                                            <Input
-                                                                type="time"
-                                                                value={schedule.startTime}
-                                                                onChange={(e) =>
-                                                                    updateSlot(
-                                                                        dia,
-                                                                        schedule,
-                                                                        'startTime',
-                                                                        e.target.value
-                                                                    )
-                                                                }
-                                                                className={`${!schedule.isAvailable ? 'text-muted-foreground bg-gray-50' : 'text-black'} min-w-0 flex-1 rounded-md border px-2 py-1.5 text-xs sm:py-2 sm:text-sm ${validationErrors[schedule.id] ? 'border-red-500' : 'border-gray-300'}`}
-                                                                disabled={
-                                                                    saving || !schedule.isAvailable
-                                                                }
-                                                            />
+                                                            <div className="relative min-w-0 flex-1">
+                                                                <Clock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground hidden sm:block" />
+                                                                <Input
+                                                                    type="time"
+                                                                    value={schedule.startTime}
+                                                                    onChange={(e) =>
+                                                                        updateSlot(
+                                                                            dia,
+                                                                            schedule,
+                                                                            'startTime',
+                                                                            e.target.value
+                                                                        )
+                                                                    }
+                                                                    className={`${!schedule.isAvailable ? 'text-muted-foreground bg-gray-50' : 'bg-background'} pl-3 sm:pl-10 min-w-0 flex-1 appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none ${validationErrors[schedule.id] ? 'border-red-500' : ''} md:text-base`}
+                                                                    disabled={
+                                                                        saving || !schedule.isAvailable
+                                                                    }
+                                                                />
+                                                            </div>
                                                             <span
                                                                 className={`${!schedule.isAvailable ? 'text-muted-foreground' : 'text-black'} flex-shrink-0 text-xs whitespace-nowrap`}
                                                             >
                                                                 às
                                                             </span>
-                                                            <Input
-                                                                type="time"
-                                                                value={schedule.endTime}
-                                                                onChange={(e) =>
-                                                                    updateSlot(
-                                                                        dia,
-                                                                        schedule,
-                                                                        'endTime',
-                                                                        e.target.value
-                                                                    )
-                                                                }
-                                                                className={`${!schedule.isAvailable ? 'text-muted-foreground bg-gray-50' : 'text-black'} min-w-0 flex-1 rounded-md border px-2 py-1.5 text-xs sm:py-2 sm:text-sm ${validationErrors[schedule.id] ? 'border-red-500' : 'border-gray-300'}`}
-                                                                disabled={
-                                                                    saving || !schedule.isAvailable
-                                                                }
-                                                            />
+                                                            <div className="relative min-w-0 flex-1">
+                                                                <Clock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground hidden sm:block" />
+                                                                <Input
+                                                                    type="time"
+                                                                    value={schedule.endTime}
+                                                                    onChange={(e) =>
+                                                                        updateSlot(
+                                                                            dia,
+                                                                            schedule,
+                                                                            'endTime',
+                                                                            e.target.value
+                                                                        )
+                                                                    }
+                                                                    className={`${!schedule.isAvailable ? 'text-muted-foreground bg-gray-50' : 'bg-background'} pl-3 sm:pl-10 min-w-0 flex-1 appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none ${validationErrors[schedule.id] ? 'border-red-500' : ''} md:text-base`}
+                                                                    disabled={
+                                                                        saving || !schedule.isAvailable
+                                                                    }
+                                                                />
+                                                            </div>
                                                         </div>
 
                                                         {/* Botões - aparecem depois em mobile, juntos na mesma linha */}
@@ -468,11 +473,10 @@ export function SelecionarHorarios() {
                                                                     )
                                                                 }
                                                                 disabled={saving}
-                                                                className={`h-8 flex-1 cursor-pointer px-2 text-xs whitespace-nowrap sm:h-9 sm:min-w-[95px] sm:flex-none sm:px-3 sm:text-sm ${
-                                                                    schedule.isAvailable
+                                                                className={`h-8 flex-1 cursor-pointer px-2 text-xs whitespace-nowrap sm:h-9 sm:min-w-[110px] sm:flex-none sm:px-3 sm:text-sm ${schedule.isAvailable
                                                                         ? 'bg-primary hover:bg-hover border-primary text-white hover:text-white'
                                                                         : 'text-primary hover:bg-primary border-primary bg-white hover:text-white'
-                                                                }`}
+                                                                    }`}
                                                             >
                                                                 {schedule.isAvailable
                                                                     ? 'Desabilitar'

@@ -30,17 +30,23 @@
 
     /* Font */
     --font-sans: 'Inter';
+
+    /* Others */
+    --destructive-hover-color: #c10007;
 }
 
 @theme inline {
     --color-background: var(--background-color);
     --color-foreground: var(--foreground-color);
+    --color-button-light: var(--bg-color);
 
     --color-primary: var(--primary-color);
     --color-primary-light: var(--primary-light-color);
     --color-primary-dark: var(--primary-dark-color);
     --color-accent: var(--accent-color);
     --color-hover: var(--hover-color);
+
+    --color-destructive-hover: var(--destructive-hover-color);
 
     --color-text-strong: var(--text-strong-color);
     --color-text-muted: var(--text-muted-color);
@@ -130,6 +136,7 @@ body {
     background: var(--background-color);
     color: var(--foreground-color);
     font-family: var(--font-sans), system-ui, sans-serif;
+    overflow-x: hidden;
 }
 
 :root {
@@ -208,4 +215,30 @@ body {
     body {
         @apply bg-background text-foreground;
     }
+}
+
+.scrollbar-primary {
+    scrollbar-width: thin;
+    scrollbar-color: var(--primary-color) transparent;
+}
+
+.scrollbar-primary::-webkit-scrollbar {
+    height: 8px;
+}
+
+.scrollbar-primary::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.scrollbar-primary::-webkit-scrollbar-thumb {
+    background-color: var(--primary-color);
+    border-radius: 50px;
+}
+
+.two-line-clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }

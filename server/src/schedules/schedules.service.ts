@@ -98,15 +98,6 @@ export class SchedulesService {
 
         const schedules = await this.prisma.schedule.findMany({
             where: { nurseId },
-            include: {
-                nurse: {
-                    select: {
-                        id: true,
-                        name: true,
-                        email: true,
-                    },
-                },
-            },
             orderBy: [{ dayOfWeek: 'asc' }, { startTime: 'asc' }],
         });
 

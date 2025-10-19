@@ -1,0 +1,66 @@
+'use client'
+
+import PublicHeader from '@/components/PublicHeader'
+import { NavBar } from '@/components/navBar'
+import { useContext, useState, useEffect } from 'react'
+import { AuthContext } from '@/contexts/AuthContext'
+import { usePathname } from 'next/navigation'
+import { PageTransition } from '@/components/PageTransition'
+import { NavigationProvider } from '@/components/NavigationProvider'
+import { ProfileProvider } from '@/contexts/ProfileContext'
+
+export function AppLayout({ children }: { children: React.ReactNode }) {
+    const authContext = useContext(AuthContext)
+    const [showContent, setShowContent] = useState(false)
+    const pathname = usePathname()
+    
+    if (!authContext) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-white">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+            </div>
+        )
+    }
+
+    const { user, loading } = authContext
+
+    useEffect(() => {
+        if (!loading) {
+            const timer = setTimeout(() => setShowContent(true), 50)
+            return () => clearTimeout(timer)
+        }
+    }, [loading])
+
+    const noHeaderPages = ['/login', '/cadastro-paciente', '/cadastro-enfermeira']
+    const shouldShowHeader = !noHeaderPages.includes(pathname)
+
+    if (loading || !showContent) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-white">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+            </div>
+        )
+    }
+
+    return (
+        <NavigationProvider>
+            <ProfileProvider>
+                <div className="min-h-screen transition-all duration-300 ease-in-out">
+                    {shouldShowHeader && (
+                        <div className={`transition-all duration-200 ${showContent ? 'opacity-100' : 'opacity-0'}`}>
+                            {user ? <NavBar /> : <PublicHeader />}
+                        </div>
+                    )}
+                    
+                    <main className={`transition-all duration-300 ease-in-out ${
+                        shouldShowHeader ? (user ? "sm:ml-20" : "pt-16") : ""
+                    } ${showContent ? 'opacity-100' : 'opacity-0'}`}>
+                        <PageTransition>
+                            {children}
+                        </PageTransition>
+                    </main>
+                </div>
+            </ProfileProvider>
+        </NavigationProvider>
+    )
+}

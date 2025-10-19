@@ -1,10 +1,82 @@
-import { Plus } from 'lucide-react'
-import CreateCategoryButton from '@/components/createCategoryButton'
-import CategoryGrid from '@/components/categoryGrid'
+'use client'
+
+import { useState, useEffect } from 'react'
+import { api } from '@/lib/axios'
+import { useAuth } from '@/hooks/use-auth'
+import CategoryGrid from '@/app/categorias/_components/categoryGrid'
+import CategoryModal from '@/app/categorias/_components/categoryModal'
+
+interface Category {
+    id: string
+    title: string
+    createdAt: string
+    updatedAt: string
+    _count?: {
+        categoryServices: number
+    }
+}
 
 export default function CategoriasPage() {
+    const { user, loading } = useAuth()
+    const [categories, setCategories] = useState<Category[] | null>(null)
+    const [error, setError] = useState<string | null>(null)
+
+    const fetchCategories = async () => {
+        try {
+            const response = await api.get('/categories')
+            setCategories(response.data || [])
+            setError(null)
+        } catch (error: any) {
+            console.error('Erro ao carregar categorias:', error)
+            setError('Erro ao carregar categorias')
+        }
+    }
+
+    useEffect(() => {
+        let mounted = true
+
+        if (loading) {
+            return () => {
+                mounted = false
+            }
+        }
+
+        (async () => {
+            if (!mounted) return
+            await fetchCategories()
+        })()
+
+        return () => {
+            mounted = false
+        }
+    }, [loading])
+
+    const handleCreateSuccess = async () => {
+        try {
+            await fetchCategories()
+        } catch (e) {
+            console.error(e)
+        }
+    }
+
+    const handleEditSuccess = async () => {
+        try {
+            await fetchCategories()
+        } catch (e) {
+            console.error(e)
+        }
+    }
+
+    const handleDeleteSuccess = async () => {
+        try {
+            await fetchCategories()
+        } catch (e) {
+            console.error(e)
+        }
+    }
+
     return (
-        <div className="min-h-screen bg-gray-50 pt-16 pl-0 md:pt-0 md:pl-16">
+        <div className="min-h-screen bg-gray-50 pt-16 pl-0 sm:pt-0">
             <div className="p-4 sm:p-6 lg:p-8">
                 <div className="mx-auto max-w-7xl">
                     {/* Header */}
@@ -18,12 +90,17 @@ export default function CategoriasPage() {
                                     Cadastre e gerencie as categorias de serviços disponíveis
                                 </p>
                             </div>
-                            <CreateCategoryButton />
+                            <CategoryModal onSuccess={handleCreateSuccess} />
                         </div>
                     </div>
-
-                    {/* Grid de Categorias */}
-                    <CategoryGrid />
+                    
+                    <CategoryGrid 
+                        categories={categories}
+                        loading={loading}
+                        error={error}
+                        onEditSuccess={handleEditSuccess}
+                        onDeleteSuccess={handleDeleteSuccess}
+                    />
                 </div>
             </div>
         </div>

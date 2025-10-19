@@ -1,30 +1,40 @@
 import {
-    Controller,
-    Get,
-    Post,
     Body,
-    Patch,
-    Param,
+    Controller,
     Delete,
-    UseInterceptors,
-    UploadedFile,
-    UseGuards,
-    Request,
     ForbiddenException,
-    NotFoundException,
+    Get,
     HttpCode,
     HttpStatus,
+    NotFoundException,
+    Param,
+    Patch,
+    Post,
+    Request,
+    UploadedFile,
+    UseGuards,
+    UseInterceptors,
 } from '@nestjs/common';
-import { UsersService } from './users.service';
-import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
-import { UploadService } from 'src/upload/upload.service';
-import { SchedulesService } from '../schedules/schedules.service';
-import { multerConfig } from 'src/upload/multer.config';
 import { FileInterceptor } from '@nestjs/platform-express';
+import {
+    ApiBearerAuth,
+    ApiBody,
+    ApiConsumes,
+    ApiOperation,
+    ApiParam,
+    ApiResponse,
+    ApiTags,
+} from '@nestjs/swagger';
 import { AuthGuard } from 'src/auth/auth.guard';
 import { RoleGuard } from 'src/auth/role/role.guard';
+import { multerConfig } from 'src/upload/multer.config';
+import { UploadService } from 'src/upload/upload.service';
+import { SchedulesService } from '../schedules/schedules.service';
+import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
+import { UsersService } from './users.service';
 
+@ApiTags('Usuários')
 @Controller('users')
 export class UsersController {
     constructor(
@@ -34,6 +44,73 @@ export class UsersController {
     ) {}
 
     @Post()
+    @ApiOperation({
+        summary: 'Criar novo usuário',
+        description:
+            'Cria um novo usuário (paciente, enfermeira ou admin) com upload opcional de imagem de perfil. O tipo de usuário é definido pelo campo role. Campos obrigatórios variam por tipo: PATIENT requer birthDate; NURSE requer coren (número de registro profissional).',
+    })
+    @ApiConsumes('multipart/form-data')
+    @ApiBody({
+        description: 'Dados do usuário com imagem opcional',
+        schema: {
+            type: 'object',
+            properties: {
+                name: { type: 'string', example: 'Maria Silva Santos' },
+                cpf: { type: 'string', example: '12345678900' },
+                email: { type: 'string', example: 'maria@example.com' },
+                phone: { type: 'string', example: '31999998888' },
+                cep: { type: 'string', example: '30140071' },
+                street: { type: 'string', example: 'Avenida Afonso Pena' },
+                number: { type: 'string', example: '1234' },
+                complement: { type: 'string', example: 'Apartamento 501' },
+                neighborhood: { type: 'string', example: 'Centro' },
+                city: { type: 'string', example: 'Belo Horizonte' },
+                password: { type: 'string', example: 'Senha@123' },
+                role: { type: 'string', enum: ['PATIENT', 'NURSE', 'ADMIN'], example: 'PATIENT' },
+                coren: {
+                    type: 'string',
+                    example: 'COREN-MG-12345',
+                    description: 'Obrigatório para NURSE',
+                },
+                birthDate: {
+                    type: 'string',
+                    example: '1990-05-15',
+                    description: 'Obrigatório para PATIENT',
+                },
+                image: { type: 'string', format: 'binary' },
+            },
+            required: [
+                'name',
+                'cpf',
+                'email',
+                'phone',
+                'cep',
+                'street',
+                'number',
+                'neighborhood',
+                'city',
+                'password',
+                'role',
+            ],
+        },
+    })
+    @ApiResponse({
+        status: 201,
+        description: 'Usuário criado com sucesso',
+        schema: {
+            example: {
+                id: '123e4567-e89b-12d3-a456-426614174000',
+                name: 'Maria Silva Santos',
+                email: 'maria@example.com',
+                role: 'PATIENT',
+                cpf: '12345678900',
+                phone: '31999998888',
+                imageUrl: 'https://example.com/image.jpg',
+                createdAt: '2025-10-19T12:00:00.000Z',
+            },
+        },
+    })
+    @ApiResponse({ status: 400, description: 'Dados inválidos ou email/CPF já cadastrado' })
     @UseInterceptors(FileInterceptor('image', multerConfig))
     async create(@Body() createUserDto: CreateUserDto, @UploadedFile() file?: Express.Multer.File) {
         let imageUrl: string | undefined;
@@ -48,24 +125,89 @@ export class UsersController {
         });
     }
 
-    @UseGuards(AuthGuard, RoleGuard)
+    @Get('nurses')
+    @ApiOperation({
+        summary: 'Listar todas as enfermeiras',
+        description:
+            'Retorna uma lista de todos os usuários com perfil de enfermeira. Útil para pacientes visualizarem enfermeiras disponíveis.',
+    })
+    @ApiResponse({
+        status: 200,
+        description: 'Lista de enfermeiras',
+        schema: {
+            type: 'array',
+            items: {
+                type: 'object',
+                properties: {
+                    id: { type: 'string', example: '123e4567-e89b-12d3-a456-426614174000' },
+                    name: { type: 'string', example: 'Joana Santos' },
+                    email: { type: 'string', example: 'joana@example.com' },
+                    role: { type: 'string', example: 'NURSE' },
+                    imageUrl: { type: 'string', example: 'https://example.com/image.jpg' },
+                },
+            },
+        },
+    })
+    findAllNurses() {
+        return this.usersService.findAllNurses();
+    }
+
     @Get()
+    @ApiOperation({
+        summary: 'Listar todos os usuários',
+        description: 'Retorna todos os usuários do sistema (pacientes, enfermeiras e admins).',
+    })
+    @ApiResponse({ status: 200, description: 'Lista de usuários' })
     findAll() {
         return this.usersService.findAll();
     }
 
-    @UseGuards(AuthGuard)
     @Get(':id')
+    @ApiOperation({
+        summary: 'Buscar usuário por ID',
+        description: 'Retorna os dados de um usuário específico.',
+    })
+    @ApiParam({
+        name: 'id',
+        description: 'ID do usuário',
+        example: '123e4567-e89b-12d3-a456-426614174000',
+    })
+    @ApiResponse({ status: 200, description: 'Dados do usuário' })
+    @ApiResponse({ status: 404, description: 'Usuário não encontrado' })
     findOne(@Param('id') id: string, @Request() req: any) {
-        if (req.user.role !== 'ADMIN' && req.user.id !== id) {
-            throw new ForbiddenException('You can only access your own profile');
-        }
-
         return this.usersService.findOne(id);
     }
 
     @UseGuards(AuthGuard)
     @Patch(':id')
+    @ApiBearerAuth('JWT-auth')
+    @ApiOperation({
+        summary: 'Atualizar dados do usuário',
+        description:
+            'Atualiza os dados de um usuário. Usuários comuns só podem editar seu próprio perfil. Admins podem editar qualquer perfil.',
+    })
+    @ApiConsumes('multipart/form-data')
+    @ApiParam({
+        name: 'id',
+        description: 'ID do usuário',
+        example: '123e4567-e89b-12d3-a456-426614174000',
+    })
+    @ApiBody({
+        description: 'Campos a serem atualizados (todos opcionais)',
+        schema: {
+            type: 'object',
+            properties: {
+                name: { type: 'string', example: 'Maria Silva Santos' },
+                email: { type: 'string', example: 'maria.nova@example.com' },
+                password: { type: 'string', example: 'novaSenha123' },
+                phone: { type: 'string', example: '31988887777' },
+                image: { type: 'string', format: 'binary' },
+            },
+        },
+    })
+    @ApiResponse({ status: 200, description: 'Usuário atualizado com sucesso' })
+    @ApiResponse({ status: 403, description: 'Você só pode editar seu próprio perfil' })
+    @ApiResponse({ status: 404, description: 'Usuário não encontrado' })
     @UseInterceptors(FileInterceptor('image', multerConfig))
     async update(
         @Param('id') id: string,
@@ -88,6 +230,20 @@ export class UsersController {
 
     @UseGuards(AuthGuard, RoleGuard)
     @Delete(':id')
+    @ApiBearerAuth('JWT-auth')
+    @ApiOperation({
+        summary: 'Deletar usuário (Admin apenas)',
+        description:
+            'Remove permanentemente um usuário do sistema. Apenas administradores podem deletar usuários.',
+    })
+    @ApiParam({
+        name: 'id',
+        description: 'ID do usuário',
+        example: '123e4567-e89b-12d3-a456-426614174000',
+    })
+    @ApiResponse({ status: 204, description: 'Usuário deletado com sucesso' })
+    @ApiResponse({ status: 403, description: 'Apenas admins podem deletar usuários' })
+    @ApiResponse({ status: 404, description: 'Usuário não encontrado' })
     @HttpCode(HttpStatus.NO_CONTENT)
     async remove(@Param('id') id: string): Promise<void> {
         await this.usersService.remove(id);
@@ -95,6 +251,39 @@ export class UsersController {
 
     @UseGuards(AuthGuard)
     @Get(':id/schedules')
+    @ApiBearerAuth('JWT-auth')
+    @ApiOperation({
+        summary: 'Buscar horários de atendimento de uma enfermeira',
+        description:
+            'Retorna os horários de atendimento configurados pela enfermeira. Usuários comuns só podem acessar seus próprios horários. Apenas enfermeiras e admins possuem horários.',
+    })
+    @ApiParam({
+        name: 'id',
+        description: 'ID da enfermeira',
+        example: '123e4567-e89b-12d3-a456-426614174000',
+    })
+    @ApiResponse({
+        status: 200,
+        description: 'Lista de horários',
+        schema: {
+            type: 'array',
+            items: {
+                type: 'object',
+                properties: {
+                    id: { type: 'string', example: '123e4567-e89b-12d3-a456-426614174000' },
+                    dayOfWeek: { type: 'number', example: 1 },
+                    startTime: { type: 'string', example: '08:00' },
+                    endTime: { type: 'string', example: '12:00' },
+                },
+            },
+        },
+    })
+    @ApiResponse({
+        status: 403,
+        description:
+            'Você só pode acessar seus próprios horários ou apenas enfermeiras têm horários',
+    })
+    @ApiResponse({ status: 404, description: 'Usuário não encontrado' })
     async getUserSchedules(@Param('id') id: string, @Request() req: any) {
         if (req.user.role !== 'ADMIN' && req.user.id !== id) {
             throw new ForbiddenException('You can only access your own schedules');

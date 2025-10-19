@@ -1,5 +1,5 @@
-'use client'
-import { useForm } from 'react-hook-form'
+'use client';
+import { useForm } from 'react-hook-form';
 import {
     FormControl,
     FormField,
@@ -7,53 +7,47 @@ import {
     FormMessage,
     Form,
     FormLabel,
-} from '@/components/ui/form'
-import { Input } from '@/components/ui/input'
-import { MaskedInput } from '@/components/ui/masked-input'
-import { Button } from '@/components/ui/button'
-import { PasswordInput } from '@/components/password-input'
-import { useState, useEffect } from 'react'
-import { LuPencil, LuX, LuLoader } from 'react-icons/lu'
-import Image from 'next/image'
-import { ImageUpload } from '@/components/imageUpload'
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from '@/components/ui/alert-dialog'
-import { toast } from 'sonner'
-import { useRouter } from 'next/navigation'
-import { z } from 'zod'
-import { getEditInputsData } from './editInputsData'
-import { useUserData, UserData } from '@/hooks/use-user-data'
-import { convertUserDataToFormData, getUserDisplayInfo } from '@/lib/user-data-utils'
-import { getChangedFields } from '@/lib/form-data-mapper'
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { MaskedInput } from '@/components/ui/masked-input';
+import { Button } from '@/components/ui/button';
+import { PasswordInput } from '@/components/password-input';
+import { useState, useEffect } from 'react';
+import { LuLoader } from 'react-icons/lu';
+import { ImageUpload } from '@/components/imageUpload';
+import DeleteModal from '@/components/deleteModal';
+import { toast } from 'sonner';
+import { useRouter } from 'next/navigation';
+import { z } from 'zod';
+import { getEditInputsData } from './editInputsData';
+import { useUserData, UserData } from '@/hooks/use-user-data';
+import { convertUserDataToFormData, getUserDisplayInfo } from '@/lib/user-data-utils';
+import { getChangedFields } from '@/lib/form-data-mapper';
+import { useNavigation } from '@/hooks/use-navigation';
+import { useProfile } from '@/contexts/ProfileContext';
 
-import { editNurseValidation, defaultNurseEditValues } from '@/validations/editNurseValidations'
+import { editNurseValidation, defaultNurseEditValues } from '@/validations/editNurseValidations';
 import {
     editPatientValidation,
     defaultPatientEditValues,
-} from '@/validations/editPatientValidations'
-import { api } from '@/lib/axios'
-import { SelecionarHorarios } from '../selecionarHorarios'
+} from '@/validations/editPatientValidations';
+import { api } from '@/lib/axios';
+import { X } from 'lucide-react';
 
 type FormEdicaoProps = {
-    TipoEdicao: 'Enfermeira' | 'Paciente'
-}
+    TipoEdicao: 'Enfermeira' | 'Paciente';
+};
 
 export function FormEdicao({ TipoEdicao }: FormEdicaoProps) {
-    const router = useRouter()
-    const [profileImage, setProfileImage] = useState('/GestarMaisLogo.png')
-    const [isUpdating, setIsUpdating] = useState(false)
-    const [originalData, setOriginalData] = useState<UserData | null>(null)
-    const { userData, loading, error } = useUserData()
-    const [displayName, setDisplayName] = useState('')
+    const router = useRouter();
+    const { startNavigation } = useNavigation();
+    const [profileImage, setProfileImage] = useState('/GestarMaisLogo.png');
+    const [isUpdating, setIsUpdating] = useState(false);
+
+    const [originalData, setOriginalData] = useState<UserData | null>(null);
+    const { data: userData, isLoading: loading, error, refetch: refetchUserData } = useUserData();
+    const { triggerProfileRefresh } = useProfile();
+    const [displayName, setDisplayName] = useState('');
 
     const config =
         TipoEdicao === 'Enfermeira'
@@ -64,44 +58,44 @@ export function FormEdicao({ TipoEdicao }: FormEdicaoProps) {
             : {
                   validation: editPatientValidation,
                   defaultValues: defaultPatientEditValues,
-              }
+              };
 
-    const userDisplayInfo = getUserDisplayInfo(userData, TipoEdicao)
+    const userDisplayInfo = getUserDisplayInfo(userData || null, TipoEdicao);
 
     const form = useForm<z.infer<typeof config.validation>>({
         defaultValues: config.defaultValues,
         mode: 'onChange',
-    })
+    });
 
     const getMask = (fieldName: string): string | null => {
-        if (fieldName === 'CPF') return '000.000.000-00'
-        if (fieldName === 'telefone') return '(00) 00000-0000'
-        if (fieldName === 'CEP') return '00000-000'
-        return null
-    }
+        if (fieldName === 'CPF') return '000.000.000-00';
+        if (fieldName === 'telefone') return '(00) 00000-0000';
+        if (fieldName === 'CEP') return '00000-000';
+        return null;
+    };
 
     const cleanValue = (value: string): string => {
-        return value.replace(/\D/g, '')
-    }
+        return value.replace(/\D/g, '');
+    };
 
     useEffect(() => {
         if (userData) {
-            const formData = convertUserDataToFormData(userData, TipoEdicao)
-            form.reset(formData)
+            const formData = convertUserDataToFormData(userData, TipoEdicao);
+            form.reset(formData);
 
-            setOriginalData(userData)
-            setDisplayName(userData.name || '')
+            setOriginalData(userData);
+            setDisplayName(userData.name || '');
 
             if (userData.imageUrl) {
-                setProfileImage(userData.imageUrl)
+                setProfileImage(userData.imageUrl);
             }
         }
-    }, [userData, TipoEdicao, form])
+    }, [userData, TipoEdicao, form]);
 
     if (loading) {
         return (
             <div className="bg-muted min-h-screen p-4">
-                <div className="mx-auto max-w-4xl rounded-lg bg-white p-6 shadow-lg md:px-10">
+                <div className="mx-auto max-w-4xl rounded-lg bg-white p-6 shadow-lg md:px-10 ">
                     <div className="flex items-center justify-center py-12">
                         <LuLoader className="text-primary-dark h-8 w-8 animate-spin" />
                         <span className="text-muted-foreground ml-2">
@@ -110,7 +104,7 @@ export function FormEdicao({ TipoEdicao }: FormEdicaoProps) {
                     </div>
                 </div>
             </div>
-        )
+        );
     }
 
     if (error) {
@@ -127,61 +121,61 @@ export function FormEdicao({ TipoEdicao }: FormEdicaoProps) {
                     </div>
                 </div>
             </div>
-        )
+        );
     }
 
     const handleFormSubmit = async (data: z.infer<typeof config.validation>) => {
         if (!userData || !originalData) {
-            toast.error('Dados do usuário não encontrados')
-            return
+            toast.error('Dados do usuário não encontrados');
+            return;
         }
 
         try {
-            setIsUpdating(true)
+            setIsUpdating(true);
 
-            const dataToValidate = { ...data }
+            const dataToValidate = { ...data };
             if (!dataToValidate.senha || dataToValidate.senha.trim() === '') {
-                delete dataToValidate.senha
+                delete dataToValidate.senha;
             }
 
-            const validatedData = config.validation.parse(dataToValidate)
+            const validatedData = config.validation.parse(dataToValidate);
 
-            const imageInput = document.getElementById('imageUpload') as HTMLInputElement
-            const hasImageChange = imageInput?.files?.[0]
+            const imageInput = document.getElementById('imageUpload') as HTMLInputElement;
+            const hasImageChange = imageInput?.files?.[0];
 
-            const changedFields = getChangedFields(originalData, dataToValidate, TipoEdicao)
+            const changedFields = getChangedFields(originalData, dataToValidate, TipoEdicao);
 
             if (Object.keys(changedFields).length === 0 && !hasImageChange) {
-                toast.info('Nenhuma alteração foi detectada')
-                setIsUpdating(false)
-                return
+                toast.info('Nenhuma alteração foi detectada');
+                setIsUpdating(false);
+                return;
             }
 
-            let updateData: Record<string, unknown> | FormData = changedFields
-            let isMultipart = false
+            let updateData: Record<string, unknown> | FormData = changedFields;
+            let isMultipart = false;
 
             if (hasImageChange) {
-                const formData = new FormData()
+                const formData = new FormData();
 
                 Object.keys(changedFields).forEach((key) => {
-                    formData.append(key, changedFields[key])
-                })
+                    formData.append(key, changedFields[key]);
+                });
 
                 if (imageInput.files?.[0]) {
-                    formData.append('image', imageInput.files[0])
+                    formData.append('image', imageInput.files[0]);
                 }
 
-                updateData = formData
-                isMultipart = true
+                updateData = formData;
+                isMultipart = true;
             }
 
             const response = await api.patch(`/users/${userData.id}`, updateData, {
                 headers: {
                     'Content-Type': isMultipart ? 'multipart/form-data' : 'application/json',
                 },
-            })
+            });
 
-            const totalChanges = Object.keys(changedFields).length + (hasImageChange ? 1 : 0)
+            const totalChanges = Object.keys(changedFields).length + (hasImageChange ? 1 : 0);
 
             toast.success('Dados atualizados com sucesso!', {
                 description: `${totalChanges} campo(s) atualizado(s)`,
@@ -190,21 +184,25 @@ export function FormEdicao({ TipoEdicao }: FormEdicaoProps) {
                     border: '1px solid #86efac',
                     color: '#166534',
                 },
-            })
+            });
 
-            setOriginalData(response.data)
+            // Atualiza dados locais
+            setOriginalData(response.data);
 
             if (response.data.name) {
-                setDisplayName(response.data.name)
+                setDisplayName(response.data.name);
             }
 
             if (imageInput) {
-                imageInput.value = ''
+                imageInput.value = '';
             }
 
             if (response.data.imageUrl) {
-                setProfileImage(response.data.imageUrl)
+                setProfileImage(response.data.imageUrl);
             }
+
+            // React Query cuida automaticamente do refetch
+            triggerProfileRefresh();
         } catch (error: unknown) {
             if (error instanceof z.ZodError) {
                 error.issues.forEach((issue) => {
@@ -212,70 +210,44 @@ export function FormEdicao({ TipoEdicao }: FormEdicaoProps) {
                         form.setError(issue.path[0] as keyof z.infer<typeof config.validation>, {
                             type: 'manual',
                             message: issue.message,
-                        })
+                        });
                     }
-                })
-                toast.error('Por favor, corrija os erros no formulário')
+                });
+                toast.error('Por favor, corrija os erros no formulário');
             } else {
                 const err = error as {
-                    response?: { data?: { message?: string } }
-                    message?: string
-                }
+                    response?: { data?: { message?: string } };
+                    message?: string;
+                };
                 const message =
-                    err?.response?.data?.message || err?.message || 'Erro ao atualizar dados'
-                toast.error(message)
+                    err?.response?.data?.message || err?.message || 'Erro ao atualizar dados';
+                toast.error(message);
             }
         } finally {
-            setIsUpdating(false)
+            setIsUpdating(false);
         }
-    }
+    };
 
-    const handleDelete = async () => {
-        try {
-            const meResponse = await api.get('/auth/me')
-            const userId = meResponse?.data?.sub
+    const handleCancel = () => {
+        startNavigation();
+        const profileUrl = TipoEdicao === 'Enfermeira' ? '/perfil-enfermeira' : '/perfil-gestante';
+        router.push(profileUrl);
+    };
 
-            if (!userId) {
-                toast.error('ID do usuário não encontrado.')
-                return
-            }
-
-            await api.delete(`/users/${userId}`)
-
-            toast.success('Perfil excluído com sucesso!', {
-                description: `${userDisplayInfo.nome} - ${userDisplayInfo.subtitulo}`,
-                style: {
-                    background: '#dcfce7',
-                    border: '1px solid #86efac',
-                    color: '#166534',
-                },
-            })
-
-            router.push('/')
-        } catch (err: unknown) {
-            const error = err as { response?: { data?: { message?: string } }; message?: string }
-            const message =
-                error?.response?.data?.message || error?.message || 'Erro ao excluir perfil.'
-            toast.error(message)
-        }
-    }
-
-    const handleCancel = () => {}
-
-    const inputsData = getEditInputsData(TipoEdicao)
+    const inputsData = getEditInputsData(TipoEdicao);
 
     return (
         <div className="bg-muted min-h-screen p-4">
-            <div className="mx-auto max-w-4xl rounded-lg bg-white p-6 shadow-lg md:px-10">
+            <div className="mx-auto max-w-4xl rounded-lg bg-white p-6 shadow-lg md:px-10 my-20 md:my-10">
                 {/* Header com botão de cancelar */}
                 <div className="mb-6 flex justify-end">
                     <Button
                         variant="ghost"
                         size="sm"
                         onClick={handleCancel}
-                        className="text-muted-foreground hover:text-foreground"
+                        className="text-muted-foreground hover:text-foreground cursor-pointer"
                     >
-                        <LuX className="h-10 w-10" />
+                    <X/>
                     </Button>
                 </div>
 
@@ -284,11 +256,11 @@ export function FormEdicao({ TipoEdicao }: FormEdicaoProps) {
                     <ImageUpload
                         onChange={(file) => {
                             if (file) {
-                                const reader = new FileReader()
+                                const reader = new FileReader();
                                 reader.onload = (e) => {
-                                    setProfileImage(e.target?.result as string)
-                                }
-                                reader.readAsDataURL(file)
+                                    setProfileImage(e.target?.result as string);
+                                };
+                                reader.readAsDataURL(file);
                             }
                         }}
                         defaultImage={
@@ -309,7 +281,7 @@ export function FormEdicao({ TipoEdicao }: FormEdicaoProps) {
                         <p className="text-muted-foreground">{userDisplayInfo.subtitulo}</p>
                     </div>
 
-                    <SelecionarHorarios />
+                    
                 </div>
 
                 {/* Formulário */}
@@ -330,7 +302,7 @@ export function FormEdicao({ TipoEdicao }: FormEdicaoProps) {
                                                 className="bg-muted w-full cursor-not-allowed py-3"
                                             />
                                         </div>
-                                    )
+                                    );
                                 }
 
                                 if (input.type === 'password') {
@@ -359,7 +331,7 @@ export function FormEdicao({ TipoEdicao }: FormEdicaoProps) {
                                                 </FormItem>
                                             )}
                                         />
-                                    )
+                                    );
                                 }
 
                                 return (
@@ -368,7 +340,7 @@ export function FormEdicao({ TipoEdicao }: FormEdicaoProps) {
                                         control={form.control}
                                         name={input.name as keyof z.infer<typeof config.validation>}
                                         render={({ field }) => {
-                                            const mask = getMask(input.name)
+                                            const mask = getMask(input.name);
 
                                             return (
                                                 <FormItem>
@@ -386,8 +358,8 @@ export function FormEdicao({ TipoEdicao }: FormEdicaoProps) {
                                                                 onChange={(e) => {
                                                                     const cleanedValue = cleanValue(
                                                                         e.target.value
-                                                                    )
-                                                                    field.onChange(cleanedValue)
+                                                                    );
+                                                                    field.onChange(cleanedValue);
                                                                 }}
                                                             />
                                                         ) : (
@@ -401,10 +373,10 @@ export function FormEdicao({ TipoEdicao }: FormEdicaoProps) {
                                                     </FormControl>
                                                     <FormMessage className="text-xs" />
                                                 </FormItem>
-                                            )
+                                            );
                                         }}
                                     />
-                                )
+                                );
                             })}
                         </div>
 
@@ -416,42 +388,17 @@ export function FormEdicao({ TipoEdicao }: FormEdicaoProps) {
                             >
                                 {isUpdating ? 'Atualizando...' : 'Atualizar'}
                             </Button>
-                            <AlertDialog>
-                                <AlertDialogTrigger asChild>
-                                    <Button
-                                        type="button"
-                                        variant="destructive"
-                                        className="border-destructive text-destructive flex-1 cursor-pointer border-2 bg-white py-3 hover:border-red-400 hover:bg-red-400 hover:text-white"
-                                    >
-                                        Excluir Perfil
-                                    </Button>
-                                </AlertDialogTrigger>
-                                <AlertDialogContent>
-                                    <AlertDialogHeader>
-                                        <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
-                                        <AlertDialogDescription>
-                                            Esta ação não pode ser desfeita. Isso excluirá
-                                            permanentemente seu perfil e removerá seus dados de
-                                            nossos servidores.
-                                        </AlertDialogDescription>
-                                    </AlertDialogHeader>
-                                    <AlertDialogFooter>
-                                        <AlertDialogCancel className="hover:bg-muted cursor-pointer bg-white">
-                                            Cancelar
-                                        </AlertDialogCancel>
-                                        <AlertDialogAction
-                                            onClick={handleDelete}
-                                            className="bg-destructive hover:bg-destructive/90 cursor-pointer text-white"
-                                        >
-                                            Excluir
-                                        </AlertDialogAction>
-                                    </AlertDialogFooter>
-                                </AlertDialogContent>
-                            </AlertDialog>
+                            <DeleteModal
+                                type="profile"
+                                triggerVariant="button"
+                                triggerText="Excluir Perfil"
+                                triggerClassName="flex-1 py-3"
+                            />
                         </div>
                     </form>
                 </Form>
+
             </div>
         </div>
-    )
+    );
 }

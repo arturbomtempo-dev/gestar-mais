@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/axios'
 import { useAuth } from './use-auth'
 
@@ -20,43 +20,61 @@ export interface UserData {
     imageUrl?: string
 }
 
+export interface Nurse {
+    id: string
+    name: string
+    imageUrl?: string
+}
+
+// Hook principal para dados do usuário atual (com React Query)
 export function useUserData() {
     const { user } = useAuth()
-    const [userData, setUserData] = useState<UserData | null>(null)
-    const [loading, setLoading] = useState(false)
-    const [error, setError] = useState<string | null>(null)
-
-    const fetchUserData = async () => {
-        if (!user?.sub) {
-            setError('Usuário não autenticado')
-            return
-        }
-
-        try {
-            setLoading(true)
-            setError(null)
-
+    
+    const result = useQuery({
+        queryKey: ['user', user?.sub],
+        queryFn: async () => {
+            if (!user?.sub) throw new Error('Usuário não autenticado')
             const response = await api.get(`/users/${user.sub}`)
-            setUserData(response.data)
-        } catch (err: unknown) {
-            console.error('Erro ao buscar dados do usuário:', err)
-            const error = err as { response?: { data?: { message?: string } } }
-            setError(error.response?.data?.message || 'Erro ao carregar dados do usuário')
-        } finally {
-            setLoading(false)
-        }
-    }
+            return response.data as UserData
+        },
+        enabled: !!user?.sub,
+        staleTime: 5 * 60 * 1000, // 5 minutos
+        gcTime: 10 * 60 * 1000, // 10 minutos
+    })
 
-    useEffect(() => {
-        if (user?.sub) {
-            fetchUserData()
-        }
-    }, [user?.sub])
-
+    // Compatibilidade com API anterior
     return {
-        userData,
-        loading,
-        error,
-        refetch: fetchUserData,
+        userData: result.data || null,
+        loading: result.isLoading,
+        error: result.error?.message || null,
+        refetch: result.refetch,
+        // Novos campos do React Query
+        data: result.data,
+        isLoading: result.isLoading,
+        isError: result.isError,
+        isFetching: result.isFetching,
+    }
+}
+
+// Hook para buscar enfermeiras (com cache)
+export function useNurses(limit?: number) {
+    return useQuery({
+        queryKey: ['nurses', limit],
+        queryFn: async () => {
+            const params = limit ? `?limit=${limit}` : ''
+            const response = await api.get(`/users/nurses${params}`)
+            return response.data as Nurse[]
+        },
+        staleTime: 10 * 60 * 1000,
+        gcTime: 15 * 60 * 1000, 
+    })
+}
+
+// Hook para invalidar cache do usuário (usar no ProfileContext)
+export function useInvalidateUserData() {
+    const queryClient = useQueryClient()
+    
+    return () => {
+        queryClient.invalidateQueries({ queryKey: ['user'] })
     }
 }

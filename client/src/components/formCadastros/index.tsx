@@ -3,6 +3,10 @@ import { Input } from '../ui/input'
 import { MaskedInput } from '../ui/masked-input'
 import { useForm } from 'react-hook-form'
 import { FormControl, FormField, FormItem, FormMessage, Form, FormLabel } from '../ui/form'
+import { Button } from '../ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
+import { Calendar } from '../ui/calendar'
+import { CalendarIcon } from 'lucide-react'
 import z from 'zod'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -17,14 +21,18 @@ import {
     step3Validation,
 } from '@/validations/stepValidations'
 import { getInputsData } from '@/components/formCadastros/registerInputsData'
-import { Button } from '../ui/button'
 import { StepperCadastro } from '@/components/stepperCadastro'
 import { PasswordInput } from '../password-input'
 import { ImageUpload } from '@/components/imageUpload'
-import { ArrowLeftIcon } from 'lucide-react'
 import { api, fetchAddressByCep } from '../../lib/axios'
 import { toast } from 'sonner'
+import { FaArrowLeftLong } from 'react-icons/fa6'
 
+// Função utilitária para criar data local sem problemas de timezone
+const createLocalDate = (dateString: string): Date => {
+    const date = new Date(dateString + 'T00:00:00')
+    return date
+}
 type FormCadastrosProps = {
     TipoCadastro: 'Enfermeira' | 'Paciente'
 }
@@ -123,6 +131,7 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
 
     const handleFormSubmit = async (data: z.infer<typeof validationSchema>) => {
         if (isLastStep) {
+            if (isLoading) return
             try {
                 setIsLoading(true)
 
@@ -163,12 +172,12 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                     role: TipoCadastro === 'Paciente' ? 'PATIENT' : 'NURSE',
                     ...('dataNascimento' in data &&
                         data.dataNascimento && {
-                            birthDate: data.dataNascimento,
-                        }),
+                        birthDate: data.dataNascimento,
+                    }),
                     ...('coren' in data &&
                         data.coren && {
-                            coren: data.coren,
-                        }),
+                        coren: data.coren,
+                    }),
                 }
 
                 const formData = new FormData()
@@ -186,11 +195,11 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                         'Content-Type': 'multipart/form-data',
                     },
                 })
-
                 toast.success('Cadastro realizado com sucesso!', {
                     description: 'Agora você pode fazer login no sistema.',
                 })
                 router.push('/login')
+                return
             } catch (error: unknown) {
                 const err = error as { response?: { data?: { message?: string } } }
                 if (err.response?.data?.message) {
@@ -198,7 +207,6 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                 } else {
                     alert('Erro inesperado. Tente novamente.')
                 }
-            } finally {
                 setIsLoading(false)
             }
         } else {
@@ -280,14 +288,16 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
             <ImageUpload onChange={handleImageChange} />
             <div className="mt-2 mb-2 flex">
                 <button
-                    className="back-button flex cursor-pointer hover:underline"
+                    className="px-0 py-0 bg-transparent hover:bg-transparent flex cursor-pointer items-center gap-2 text-sm group"
                     type="button"
                     onClick={handlePreviousStep}
                     disabled={!canGoPrevious}
                     hidden={!canGoPrevious}
                 >
-                    <ArrowLeftIcon className="h-6 w-6" />
-                    Voltar
+                    <FaArrowLeftLong className="transition-transform duration-300 ease-out group-hover:-translate-x-1" />
+                    <span className="border-b-2 border-transparent transition-colors duration-300 ease-out group-hover:border-black">
+                        Voltar
+                    </span>
                 </button>
             </div>
 
@@ -317,7 +327,64 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                                                 )}
                                             </FormLabel>
                                             <FormControl>
-                                                {mask ? (
+                                                {input.name === 'dataNascimento' ? (
+                                                    <div className="relative">
+                                                        <Input
+                                                            type="date"
+                                                            placeholder={input.placeholder}
+                                                            className="w-full bg-white py-5 font-semibold [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
+                                                            {...field}
+                                                            min="1900-01-01"
+                                                            max={new Date().toISOString().split('T')[0]}
+                                                            onChange={(e) => {
+                                                                let value = e.target.value
+                                                                if (value.length > 10) {
+                                                                    value = value.slice(0, 10)
+                                                                }
+                                                                if (value && value.length === 10) {
+                                                                    const year = value.split('-')[0]
+                                                                    if (year.length > 4) {
+                                                                        value = value.slice(0, 4) + value.slice(6)
+                                                                    }
+                                                                }
+                                                                field.onChange(value)
+                                                            }}
+                                                        />
+                                                        <Popover>
+                                                            <PopoverTrigger asChild>
+                                                                <Button
+                                                                    type="button"
+                                                                    variant="ghost"
+                                                                    size="icon"
+                                                                    className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+                                                                >
+                                                                    <CalendarIcon className="h-4 w-4" />
+                                                                </Button>
+                                                            </PopoverTrigger>
+                                                            <PopoverContent className="w-auto p-0" align="center">
+                                                                <Calendar
+                                                                    mode="single"
+                                                                    selected={field.value ? createLocalDate(field.value) : undefined}
+                                                                    onSelect={(date) => {
+                                                                        if (date) {
+                                                                            // Força o uso do timezone local para evitar problemas de UTC
+                                                                            const year = date.getFullYear()
+                                                                            const month = String(date.getMonth() + 1).padStart(2, '0')
+                                                                            const day = String(date.getDate()).padStart(2, '0')
+                                                                            const localDateString = `${year}-${month}-${day}`
+                                                                            field.onChange(localDateString)
+                                                                        }
+                                                                    }}
+                                                                    disabled={(date) =>
+                                                                        date > new Date() || date < new Date("1900-01-01")
+                                                                    }
+                                                                    captionLayout="dropdown"
+                                                                    fixedWeeks
+                                                                />
+                                                            </PopoverContent>
+                                                        </Popover>
+                                                    </div>
+                                                ) : mask ? (
                                                     <MaskedInput
                                                         mask={mask}
                                                         type={input.type}
@@ -373,7 +440,7 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
 
                                                                 if (
                                                                     previousValue.length <
-                                                                        value.length &&
+                                                                    value.length &&
                                                                     value.endsWith('-') &&
                                                                     !previousValue.endsWith('-') &&
                                                                     value.match(/COREN-[A-Z]{2}-$/)

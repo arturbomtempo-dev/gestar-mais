@@ -3,6 +3,7 @@
 import { useRef } from 'react'
 import Image from 'next/image'
 import { Camera, Upload } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 
 interface ServiceImageUploadProps {
     imageUrl?: string
@@ -45,13 +46,14 @@ export default function ServiceImageUpload({
             </div>
 
             {/* Botão de upload no canto inferior direito */}
-            <button
+            <Button
                 type="button"
                 onClick={handleUploadClick}
-                className="bg-primary hover:bg-primary/90 absolute right-4 bottom-4 z-10 rounded-full border-2 border-white p-3 text-white shadow-lg transition-colors"
+                className="absolute right-4 bottom-4 z-10 cursor-pointer rounded-full border-2 border-white text-white shadow-lg h-12 w-12 flex items-center justify-center p-0"
+                variant="default"
             >
-                <Upload className="h-5 w-5" />
-            </button>
+                <Upload style={{ width: '20px', height: '20px' }} />
+            </Button>
 
             {/* Input oculto */}
             <input

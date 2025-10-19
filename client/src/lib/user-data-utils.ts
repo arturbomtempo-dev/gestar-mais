@@ -35,9 +35,6 @@ export function convertUserDataToFormData(
     }
 }
 
-/**
- * Obtém as informações de exibição do usuário baseado no tipo e nos dados
- */
 export function getUserDisplayInfo(
     userData: UserData | null,
     tipoEdicao: 'Enfermeira' | 'Paciente'

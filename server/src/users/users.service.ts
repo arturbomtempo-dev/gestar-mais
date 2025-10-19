@@ -49,6 +49,12 @@ export class UsersService {
         });
     }
 
+    findAllNurses() {
+        return this.prismaService.user.findMany({
+            where: { role: 'NURSE' },
+        });
+    }
+
     async update(id: string, updateUserDto: UpdateUserDto & { imageUrl?: string }): Promise<any> {
         const existingUser = await this.prismaService.user.findUnique({
             where: { id },

@@ -1,3 +1,4 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
     IsArray,
@@ -12,28 +13,57 @@ import {
 } from 'class-validator';
 
 export class CreateEducationalContentDto {
+    @ApiProperty({
+        description: 'Título do conteúdo educacional',
+        example: 'Alimentação Saudável Durante a Gestação',
+        minLength: 5,
+        maxLength: 200,
+    })
     @IsString()
     @IsNotEmpty()
     @MinLength(5)
     @MaxLength(200)
     title: string;
 
+    @ApiProperty({
+        description: 'ID da categoria à qual o conteúdo pertence',
+        example: '123e4567-e89b-12d3-a456-426614174000',
+        format: 'uuid',
+    })
     @IsString()
     @IsNotEmpty()
     @IsUUID()
     categoryId: string;
 
+    @ApiProperty({
+        description: 'Descrição resumida do conteúdo educacional',
+        example: 'Dicas essenciais sobre nutrição e alimentação balanceada para gestantes',
+        minLength: 5,
+        maxLength: 150,
+    })
     @IsString()
     @IsNotEmpty()
     @MinLength(5)
     @MaxLength(150)
     description: string;
 
+    @ApiProperty({
+        description: 'Conteúdo completo do material educacional',
+        example: 'Durante a gestação é fundamental manter uma alimentação equilibrada...',
+        minLength: 150,
+    })
     @IsString()
     @IsNotEmpty()
     @MinLength(150)
     content: string;
 
+    @ApiPropertyOptional({
+        description:
+            'Links externos relevantes para complementar o conteúdo (vídeos, artigos, etc)',
+        example: ['https://example.com/video-nutricao', 'https://example.com/artigo-saude'],
+        type: [String],
+        isArray: true,
+    })
     @IsOptional()
     @Transform(({ value }) => {
         if (typeof value === 'string') {

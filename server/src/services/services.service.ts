@@ -41,6 +41,18 @@ export class ServicesService {
 
     async findAll() {
         return await this.prismaService.service.findMany({
+            include: {
+                categoryServices: {
+                    include: {
+                        category: {
+                            select: {
+                                id: true,
+                                title: true,
+                            },
+                        },
+                    },
+                },
+            },
             orderBy: {
                 createdAt: 'desc',
             },
@@ -104,6 +116,18 @@ export class ServicesService {
     async findAllActive() {
         return await this.prismaService.service.findMany({
             where: { active: true },
+            include: {
+                categoryServices: {
+                    include: {
+                        category: {
+                            select: {
+                                id: true,
+                                title: true,
+                            },
+                        },
+                    },
+                },
+            },
             orderBy: {
                 createdAt: 'desc',
             },

@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
-import { ArrowLeft } from 'lucide-react'
+import { Check, ChevronDown, ChevronUp } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { api } from '@/lib/axios'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -17,15 +18,36 @@ import {
     FormLabel,
     FormMessage,
 } from '@/components/ui/form'
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
+import {
+    Command,
+    CommandEmpty,
+    CommandGroup,
+    CommandInput,
+    CommandItem,
+} from "@/components/ui/command"
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover"
 import ServiceImageUpload from '@/components/serviceImageUpload'
-import CategoryTag from '@/components/categoryTag'
-import OptionSelector from '@/components/optionSelector'
-import DeleteServiceModal from '@/components/deleteServiceModal'
+import CategoryTag from '@/app/categorias/_components/categoryTag'
+import DeleteModal from '@/components/deleteModal'
 import {
     serviceFormSchema,
     ServiceFormData,
     defaultServiceValues,
 } from '@/validations/serviceValidations'
+import { useInvalidateServices } from '@/hooks/use-services'
+import { BackButton } from '../backButton'
+import { Textarea } from '../ui/textarea'
 
 interface Category {
     id: string
@@ -36,9 +58,9 @@ interface Service {
     id: string
     title: string
     description: string
-    prerequisite?: string // Backend retorna 'prerequisite' não 'prerequisites'
-    value: number // Backend retorna 'value' não 'price'
-    duration: number // Backend retorna 'duration' não 'durationMinutes'
+    prerequisite?: string
+    value: number
+    duration: number
     modality: 'PRESENCIAL' | 'ONLINE' | 'HIBRIDO'
     imageUrl?: string
     categories?: Category[]
@@ -61,9 +83,11 @@ export default function FormService({ mode, service }: FormServiceProps) {
     const [serviceImage, setServiceImage] = useState<File | null>(null)
     const [imagePreview, setImagePreview] = useState<string>('')
     const [isLoading, setIsLoading] = useState(false)
-    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
+
+    const [categoryPopoverOpen, setCategoryPopoverOpen] = useState(false)
 
     const router = useRouter()
+    const invalidateServices = useInvalidateServices()
 
     const form = useForm<ServiceFormData>({
         resolver: zodResolver(serviceFormSchema),
@@ -103,20 +127,29 @@ export default function FormService({ mode, service }: FormServiceProps) {
                 setSelectedCategories(service.categories)
             }
 
-            // Definir preview da imagem para edição
             if (service.imageUrl) {
                 setImagePreview(service.imageUrl)
             }
         }
     }, [mode, service, form])
 
-    const handleCategorySelect = (category: Category) => {
+    const handleCategorySelect = (categoryId: string) => {
+        const category = categories.find(cat => cat.id === categoryId)
+        if (!category) return
+
+        // Verificar se já está selecionada
+        if (selectedCategories.some(selected => selected.id === categoryId)) {
+            return
+        }
+
         const newSelectedCategories = [...selectedCategories, category]
         setSelectedCategories(newSelectedCategories)
 
         // Atualizar o form
         const categoryIds = newSelectedCategories.map((cat) => cat.id)
         form.setValue('categories', categoryIds)
+
+        setCategoryPopoverOpen(false)
     }
 
     const handleCategoryRemove = (categoryId: string) => {
@@ -128,47 +161,106 @@ export default function FormService({ mode, service }: FormServiceProps) {
         form.setValue('categories', categoryIds)
     }
 
-    const handleModalitySelect = (modality: any) => {
-        form.setValue('modality', modality.id as 'PRESENCIAL' | 'ONLINE' | 'HIBRIDO')
+  const checkServiceTitleExists = async (title: string): Promise<boolean> => {
+    try {
+        const response = await api.get('/services')
+        const services = response.data
+        
+        // Verificar se já existe um serviço com este título
+        const exists = services.some((s: any) => 
+            s.title.toLowerCase().trim() === title.toLowerCase().trim()
+        )
+        
+        return exists
+    } catch (error) {
+        console.error('Erro ao verificar título:', error)
+        return false
     }
+}
 
-    const onSubmit = async (data: ServiceFormData) => {
-        setIsLoading(true)
+// Agora substitua a função onSubmit por esta:
 
-        try {
-            console.log('Dados do formulário:', data)
+const onSubmit = async (data: ServiceFormData) => {
+    setIsLoading(true)
 
-            const formData = new FormData()
-            formData.append('title', data.title)
-            formData.append('description', data.description)
-            if (data.prerequisites) {
-                formData.append('prerequisite', data.prerequisites)
+    try {
+        console.log('Dados do formulário:', data)
+
+        // Validação de categorias ANTES de enviar
+        if (selectedCategories.length === 0) {
+            form.setError('categories', {
+                type: 'manual',
+                message: 'Selecione pelo menos uma categoria'
+            })
+            setIsLoading(false)
+            return
+        }
+
+        // Validar título (APENAS em modo create)
+        if (mode === 'create') {
+            const titleExists = await checkServiceTitleExists(data.title)
+            if (titleExists) {
+                form.setError('title', {
+                    type: 'manual',
+                    message: 'Já existe um serviço com este título. Escolha outro.'
+                })
+                toast.error('Título já existe! Escolha um nome diferente.')
+                setIsLoading(false)
+                return
             }
-            formData.append('value', Number(data.price).toString())
-            formData.append('duration', Number(data.duration).toString())
-            formData.append('modality', data.modality)
+        }
+
+        // Validar título em modo edit (se mudou o título)
+        if (mode === 'edit' && service) {
+            if (data.title !== service.title) {
+                const titleExists = await checkServiceTitleExists(data.title)
+                if (titleExists) {
+                    form.setError('title', {
+                        type: 'manual',
+                        message: 'Já existe outro serviço com este título.'
+                    })
+                    toast.error('Título já existe! Escolha um nome diferente.')
+                    setIsLoading(false)
+                    return
+                }
+            }
+        }
+
+        const formData = new FormData()
+        formData.append('title', data.title)
+        formData.append('description', data.description)
+        if (data.prerequisites) {
+            formData.append('prerequisite', data.prerequisites)
+        }
+        formData.append('value', Number(data.price).toString())
+        formData.append('duration', Number(data.duration).toString())
+        formData.append('modality', data.modality)
+
+        if (mode === 'create') {
             formData.append('active', 'true')
+        }
 
-            if (serviceImage) {
-                formData.append('image', serviceImage)
-            }
+        if (serviceImage) {
+            formData.append('image', serviceImage)
+        }
 
-            // Debug: mostrar conteúdo do FormData
-            console.log('FormData sendo enviado:')
-            for (let [key, value] of formData.entries()) {
-                console.log(key, value)
-            }
+        console.log('FormData sendo enviado:')
+        for (let [key, value] of formData.entries()) {
+            console.log(key, value)
+        }
 
-            let serviceResponse
-            if (mode === 'create') {
+        let serviceResponse
+        if (mode === 'create') {
+            try {
                 serviceResponse = await api.post('/services', formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data',
                     },
                 })
 
-                // Associar categorias ao serviço criado
                 const serviceId = serviceResponse.data.id
+                
+                // Associar categorias
                 for (const categoryId of data.categories) {
                     try {
                         await api.post(`/services/${serviceId}/categories/${categoryId}`)
@@ -178,24 +270,49 @@ export default function FormService({ mode, service }: FormServiceProps) {
                 }
 
                 toast.success('Serviço cadastrado com sucesso!')
-            } else if (service) {
+                
+                // Invalidar cache dos serviços para atualizar a lista
+                invalidateServices()
+                
+                router.push('/servicos')
+            } catch (error: any) {
+                console.error('Erro completo:', error)
+                console.error('Erro ao criar serviço:', error.response?.status, error.response?.data)
+                
+                if (error.response?.status === 409) {
+                    form.setError('title', {
+                        type: 'manual',
+                        message: 'Este título já existe. Tente outro.'
+                    })
+                    toast.error('Título duplicado! Já existe um serviço com este nome.')
+                } else if (error.response?.status === 403) {
+                    toast.error('Você não tem permissão para criar serviços')
+                } else if (error.response?.status === 400) {
+                    const errorMessage = error.response?.data?.message || 'Dados inválidos'
+                    toast.error(`Validação: ${errorMessage}`)
+                } else {
+                    toast.error(`Erro ao cadastrar: ${error.message || 'Tente novamente'}`)
+                }
+            }
+        } else if (service) {
+            try {
                 serviceResponse = await api.patch(`/services/${service.id}`, formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data',
                     },
                 })
 
-                // Reassociar categorias - primeiro remover todas as existentes
+                // Remover categorias antigas
                 try {
                     const existingCategories = await api.get(`/services/${service.id}/categories`)
                     for (const category of existingCategories.data) {
                         await api.delete(`/services/${service.id}/categories/${category.id}`)
                     }
                 } catch (error) {
-                    console.error('Erro ao remover categorias existentes:', error)
+                    console.error('Erro ao remover categorias:', error)
                 }
 
-                // Adicionar as novas categorias
+                // Adicionar novas categorias
                 for (const categoryId of data.categories) {
                     try {
                         await api.post(`/services/${service.id}/categories/${categoryId}`)
@@ -205,41 +322,49 @@ export default function FormService({ mode, service }: FormServiceProps) {
                 }
 
                 toast.success('Serviço atualizado com sucesso!')
+                
+                // Invalidar cache dos serviços para atualizar a lista
+                invalidateServices()
+                
+                router.push('/servicos')
+            } catch (error: any) {
+                console.error('Erro ao atualizar:', error.response?.status, error.response?.data)
+                
+                if (error.response?.status === 409) {
+                    form.setError('title', {
+                        type: 'manual',
+                        message: 'Este título já existe. Tente outro.'
+                    })
+                    toast.error('Título já utilizado por outro serviço!')
+                } else if (error.response?.status === 403) {
+                    toast.error('Você não tem permissão para atualizar este serviço')
+                } else if (error.response?.status === 400) {
+                    const errorMessage = error.response?.data?.message || 'Dados inválidos'
+                    toast.error(`Validação: ${errorMessage}`)
+                } else {
+                    toast.error(`Erro: ${error.message || 'Tente novamente'}`)
+                }
             }
-
-            // Redirecionar para página de serviços
-            router.push('/servicos')
-        } catch (error: any) {
-            console.error('Erro ao salvar serviço:', error)
-            console.error('Resposta do erro:', error.response?.data)
-
-            if (error.response?.status === 409) {
-                toast.error('Já existe um serviço com este título')
-            } else if (error.response?.status === 403) {
-                toast.error('Você não tem permissão para realizar esta ação')
-            } else if (error.response?.status === 400) {
-                const errorMessage = error.response?.data?.message || 'Dados inválidos'
-                toast.error(`Erro de validação: ${errorMessage}`)
-            } else {
-                toast.error(
-                    mode === 'create' ? 'Erro ao cadastrar serviço' : 'Erro ao atualizar serviço'
-                )
-            }
-        } finally {
-            setIsLoading(false)
         }
+    } catch (error: any) {
+        console.error('Erro inesperado:', error)
+        toast.error('Erro inesperado. Tente novamente.')
+    } finally {
+        setIsLoading(false)
     }
-
-    const handleDelete = () => {
-        setIsDeleteModalOpen(true)
-    }
+}
 
     const handleDeleteSuccess = () => {
-        setIsDeleteModalOpen(false)
+        // Invalidar cache dos serviços para atualizar a lista
+        invalidateServices()
+        
         router.push('/servicos')
     }
 
-    const selectedModality = modalityOptions.find((opt) => opt.id === form.watch('modality'))
+    // Categorias disponíveis para seleção (não selecionadas ainda)
+    const availableCategories = categories.filter(
+        cat => !selectedCategories.some(selected => selected.id === cat.id)
+    )
 
     return (
         <div className="min-h-screen bg-gray-50 pt-16 pl-0 md:pt-0 md:pl-16">
@@ -247,13 +372,7 @@ export default function FormService({ mode, service }: FormServiceProps) {
                 <div className="mx-auto max-w-4xl">
                     {/* Header */}
                     <div className="mb-6">
-                        <button
-                            onClick={() => router.back()}
-                            className="text-primary hover:text-primary/80 mb-4 flex items-center gap-2"
-                        >
-                            <ArrowLeft className="h-4 w-4" />
-                            Voltar
-                        </button>
+                        <BackButton needLoading />
 
                         <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
                             {mode === 'create' ? 'Cadastrar serviço' : 'Editar serviço'}
@@ -265,7 +384,6 @@ export default function FormService({ mode, service }: FormServiceProps) {
 
                     <Form {...form}>
                         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                            {/* Upload de Imagem */}
                             <div className="rounded-lg border bg-white p-6 shadow-sm">
                                 <ServiceImageUpload
                                     imageUrl={imagePreview}
@@ -283,7 +401,6 @@ export default function FormService({ mode, service }: FormServiceProps) {
                             </div>
 
                             <div className="space-y-4 rounded-lg border bg-white p-6 shadow-sm">
-                                {/* Título */}
                                 <FormField
                                     control={form.control}
                                     name="title"
@@ -301,12 +418,11 @@ export default function FormService({ mode, service }: FormServiceProps) {
                                     )}
                                 />
 
-                                {/* Categorias */}
                                 <FormField
                                     control={form.control}
                                     name="categories"
-                                    render={() => (
-                                        <FormItem>
+                                    render={({ field, fieldState }) => (
+                                        <FormItem className="cursor-pointer">
                                             <FormLabel>Categorias</FormLabel>
                                             <FormControl>
                                                 <div className="space-y-2">
@@ -318,24 +434,59 @@ export default function FormService({ mode, service }: FormServiceProps) {
                                                                     key={category.id}
                                                                     title={category.title}
                                                                     onRemove={() =>
-                                                                        handleCategoryRemove(
-                                                                            category.id
-                                                                        )
+                                                                        handleCategoryRemove(category.id)
                                                                     }
                                                                 />
                                                             ))}
                                                         </div>
                                                     )}
 
-                                                    {/* Selector de categorias */}
-                                                    <OptionSelector
-                                                        label="Categorias"
-                                                        options={categories}
-                                                        selectedOptions={selectedCategories}
-                                                        onSelect={handleCategorySelect}
-                                                        placeholder="Selecione as categorias"
-                                                        multiple={true}
-                                                    />
+                                                    <Popover open={categoryPopoverOpen} onOpenChange={setCategoryPopoverOpen}>
+                                                        <PopoverTrigger asChild>
+                                                            <Button
+                                                                variant="outline"
+                                                                role="combobox"
+                                                                aria-expanded={categoryPopoverOpen}
+                                                                className={cn(
+                                                                    "w-full justify-between hover:bg-white cursor-pointer hover:border-primary font-normal",
+                                                                    fieldState.error && "border-destructive focus:border-destructive"
+                                                                )}
+                                                            >
+                                                                Selecione as categorias
+                                                                {categoryPopoverOpen ? (
+                                                                    <ChevronUp className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                                                ) : (
+                                                                    <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                                                )}
+                                                            </Button>
+                                                        </PopoverTrigger>
+                                                        <PopoverContent className="w-[400px] p-0" align="start">
+                                                            <Command>
+                                                                <CommandInput placeholder="Buscar categorias..." />
+                                                                <CommandEmpty>Nenhuma categoria encontrada.</CommandEmpty>
+                                                                <CommandGroup>
+                                                                    {availableCategories.map((category) => (
+                                                                        <CommandItem
+                                                                            key={category.id}
+                                                                            value={category.title}
+                                                                            onSelect={() => handleCategorySelect(category.id)}
+                                                                            className='cursor-pointer'
+                                                                        >
+                                                                            <Check
+                                                                                className={cn(
+                                                                                    "mr-2 h-4 w-4",
+                                                                                    selectedCategories.some(selected => selected.id === category.id)
+                                                                                        ? "opacity-100"
+                                                                                        : "opacity-0"
+                                                                                )}
+                                                                            />
+                                                                            {category.title}
+                                                                        </CommandItem>
+                                                                    ))}
+                                                                </CommandGroup>
+                                                            </Command>
+                                                        </PopoverContent>
+                                                    </Popover>
                                                 </div>
                                             </FormControl>
                                             <FormMessage />
@@ -343,7 +494,6 @@ export default function FormService({ mode, service }: FormServiceProps) {
                                     )}
                                 />
 
-                                {/* Descrição */}
                                 <FormField
                                     control={form.control}
                                     name="description"
@@ -351,9 +501,8 @@ export default function FormService({ mode, service }: FormServiceProps) {
                                         <FormItem>
                                             <FormLabel>Descrição</FormLabel>
                                             <FormControl>
-                                                <textarea
+                                                <Textarea
                                                     placeholder="Descreva o serviço..."
-                                                    className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex min-h-[80px] w-full resize-none rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                                                     rows={4}
                                                     {...field}
                                                 />
@@ -363,7 +512,6 @@ export default function FormService({ mode, service }: FormServiceProps) {
                                     )}
                                 />
 
-                                {/* Pré-requisitos */}
                                 <FormField
                                     control={form.control}
                                     name="prerequisites"
@@ -371,9 +519,8 @@ export default function FormService({ mode, service }: FormServiceProps) {
                                         <FormItem>
                                             <FormLabel>Pré-requisitos (Opcional)</FormLabel>
                                             <FormControl>
-                                                <textarea
+                                                <Textarea
                                                     placeholder="Descreva os pré-requisitos necessários..."
-                                                    className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex min-h-[80px] w-full resize-none rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                                                     rows={3}
                                                     {...field}
                                                 />
@@ -384,7 +531,6 @@ export default function FormService({ mode, service }: FormServiceProps) {
                                 />
 
                                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                                    {/* Valor */}
                                     <FormField
                                         control={form.control}
                                         name="price"
@@ -405,7 +551,6 @@ export default function FormService({ mode, service }: FormServiceProps) {
                                         )}
                                     />
 
-                                    {/* Duração */}
                                     <FormField
                                         control={form.control}
                                         name="duration"
@@ -424,28 +569,28 @@ export default function FormService({ mode, service }: FormServiceProps) {
                                             </FormItem>
                                         )}
                                     />
-
-                                    {/* Modalidade */}
                                     <FormField
                                         control={form.control}
                                         name="modality"
-                                        render={() => (
+                                        render={({ field }) => (
                                             <FormItem>
                                                 <FormLabel>Modalidade</FormLabel>
-                                                <FormControl>
-                                                    <OptionSelector
-                                                        label="Modalidade"
-                                                        options={modalityOptions}
-                                                        selectedOptions={
-                                                            selectedModality
-                                                                ? [selectedModality]
-                                                                : []
-                                                        }
-                                                        onSelect={handleModalitySelect}
-                                                        placeholder="Selecione a modalidade"
-                                                        multiple={false}
-                                                    />
-                                                </FormControl>
+                                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                                    <FormControl>
+                                                        <SelectTrigger
+                                                            className="w-full cursor-pointer border focus:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/50 data-[state=open]:border-primary"
+                                                        >
+                                                            <SelectValue placeholder="Selecione a modalidade" />
+                                                        </SelectTrigger>
+                                                    </FormControl>
+                                                    <SelectContent>
+                                                        {modalityOptions.map((option) => (
+                                                            <SelectItem className='cursor-pointer' key={option.id} value={option.id}>
+                                                                {option.title}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
                                                 <FormMessage />
                                             </FormItem>
                                         )}
@@ -453,13 +598,11 @@ export default function FormService({ mode, service }: FormServiceProps) {
                                 </div>
                             </div>
 
-                            {/* Botões */}
                             {mode === 'create' ? (
-                                /* Modo cadastro - botão ocupa largura total */
                                 <Button
                                     type="submit"
                                     disabled={isLoading}
-                                    className="bg-primary hover:bg-primary/90 w-full"
+                                    className="bg-primary hover:bg-hover cursor-pointer p-6 w-full text-lg"
                                 >
                                     {isLoading ? (
                                         <div className="flex items-center gap-2">
@@ -471,22 +614,24 @@ export default function FormService({ mode, service }: FormServiceProps) {
                                     )}
                                 </Button>
                             ) : (
-                                /* Modo edição - botões dividem largura igualmente */
                                 <div className="grid grid-cols-2 gap-3">
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        className="border-red-300 text-red-600 hover:bg-red-50 hover:text-red-700"
-                                        onClick={handleDelete}
+                                    <DeleteModal
+                                        type="service"
+                                        triggerVariant="button"
+                                        triggerText="Excluir"
+                                        triggerClassName="border-red-300 text-red-600 hover:bg-red-50 hover:text-red-700"
                                         disabled={isLoading}
-                                    >
-                                        Excluir
-                                    </Button>
+                                        onSuccess={handleDeleteSuccess}
+                                        item={service ? {
+                                            id: service.id,
+                                            name: service.title
+                                        } : undefined}
+                                    />
 
                                     <Button
                                         type="submit"
                                         disabled={isLoading}
-                                        className="bg-primary hover:bg-primary/90"
+                                        className="bg-primary hover:bg-hover cursor-pointer"
                                     >
                                         {isLoading ? (
                                             <div className="flex items-center gap-2">
@@ -502,15 +647,6 @@ export default function FormService({ mode, service }: FormServiceProps) {
                         </form>
                     </Form>
 
-                    {/* Modal de Confirmação de Exclusão */}
-                    {mode === 'edit' && service && (
-                        <DeleteServiceModal
-                            isOpen={isDeleteModalOpen}
-                            onClose={() => setIsDeleteModalOpen(false)}
-                            onSuccess={handleDeleteSuccess}
-                            service={service}
-                        />
-                    )}
                 </div>
             </div>
         </div>

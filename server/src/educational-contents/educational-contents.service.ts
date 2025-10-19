@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+    Injectable,
+    NotFoundException,
+    BadRequestException,
+    ForbiddenException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateEducationalContentDto } from './dto/create-educational-content.dto';
 import { UpdateEducationalContentDto } from './dto/update-educational-content.dto';
@@ -13,6 +18,7 @@ export class EducationalContentsService {
 
     async create(
         createEducationalContentDto: CreateEducationalContentDto,
+        userId: string,
         image?: Express.Multer.File
     ) {
         const categoryExists = await this.prisma.category.findUnique({
@@ -40,21 +46,14 @@ export class EducationalContentsService {
                 imageUrl,
                 description: createEducationalContentDto.description,
                 content: createEducationalContentDto.content,
+                userId,
                 links: createEducationalContentDto.links
                     ? {
-                          create: createEducationalContentDto.links.map((url) => ({
-                              url,
-                          })),
+                          create: createEducationalContentDto.links.map((url) => ({ url })),
                       }
                     : undefined,
             },
             include: {
-                category: {
-                    select: {
-                        id: true,
-                        title: true,
-                    },
-                },
                 links: true,
             },
         });
@@ -64,15 +63,7 @@ export class EducationalContentsService {
 
     async findAll() {
         return this.prisma.educationalContent.findMany({
-            include: {
-                category: {
-                    select: {
-                        id: true,
-                        title: true,
-                    },
-                },
-                links: true,
-            },
+            include: { links: true },
             orderBy: {
                 createdAt: 'desc',
             },
@@ -82,15 +73,7 @@ export class EducationalContentsService {
     async findOne(id: string) {
         const educationalContent = await this.prisma.educationalContent.findUnique({
             where: { id },
-            include: {
-                category: {
-                    select: {
-                        id: true,
-                        title: true,
-                    },
-                },
-                links: true,
-            },
+            include: { links: true },
         });
 
         if (!educationalContent) {
@@ -111,15 +94,7 @@ export class EducationalContentsService {
 
         return this.prisma.educationalContent.findMany({
             where: { categoryId },
-            include: {
-                category: {
-                    select: {
-                        id: true,
-                        title: true,
-                    },
-                },
-                links: true,
-            },
+            include: { links: true },
             orderBy: {
                 createdAt: 'desc',
             },
@@ -129,15 +104,19 @@ export class EducationalContentsService {
     async update(
         id: string,
         updateEducationalContentDto: UpdateEducationalContentDto,
+        user: any,
         image?: Express.Multer.File
     ) {
         const existingContent = await this.prisma.educationalContent.findUnique({
             where: { id },
-            include: { links: true },
         });
 
         if (!existingContent) {
             throw new NotFoundException('Educational content not found');
+        }
+
+        if (user.role !== 'ADMIN' && existingContent.userId !== user.id) {
+            throw new ForbiddenException('You are not allowed to update this educational content');
         }
 
         if (updateEducationalContentDto.categoryId) {
@@ -169,41 +148,48 @@ export class EducationalContentsService {
             await this.prisma.educationalContentLink.deleteMany({
                 where: { educationalContentId: id },
             });
+            if (updateEducationalContentDto.links.length > 0) {
+                await this.prisma.educationalContentLink.createMany({
+                    data: updateEducationalContentDto.links.map((url) => ({
+                        educationalContentId: id,
+                        url,
+                    })),
+                });
+            }
         }
+
+        const dataToUpdate: any = {};
+        if (updateEducationalContentDto.title !== undefined)
+            dataToUpdate.title = updateEducationalContentDto.title;
+        if (updateEducationalContentDto.categoryId !== undefined)
+            dataToUpdate.categoryId = updateEducationalContentDto.categoryId;
+        if (updateEducationalContentDto.description !== undefined)
+            dataToUpdate.description = updateEducationalContentDto.description;
+        if (updateEducationalContentDto.content !== undefined)
+            dataToUpdate.content = updateEducationalContentDto.content;
+        dataToUpdate.imageUrl = imageUrl;
 
         const educationalContent = await this.prisma.educationalContent.update({
             where: { id },
-            data: {
-                ...updateData,
-                links: updateEducationalContentDto.links
-                    ? {
-                          create: updateEducationalContentDto.links.map((url) => ({
-                              url,
-                          })),
-                      }
-                    : undefined,
-            },
-            include: {
-                category: {
-                    select: {
-                        id: true,
-                        title: true,
-                    },
-                },
-                links: true,
-            },
+            data: dataToUpdate,
+            include: { links: true },
         });
 
         return educationalContent;
     }
 
-    async remove(id: string) {
+    async remove(id: string, user: any) {
         const existingContent = await this.prisma.educationalContent.findUnique({
             where: { id },
         });
 
         if (!existingContent) {
             throw new NotFoundException('Educational content not found');
+        }
+
+        // Authorization: only creator or admin can delete
+        if (user.role !== 'ADMIN' && existingContent.userId !== user.id) {
+            throw new ForbiddenException('You are not allowed to delete this educational content');
         }
 
         await this.prisma.educationalContent.delete({

@@ -25,7 +25,7 @@ export function PasswordInput({
             <Input
                 type={showPassword ? 'text' : 'password'}
                 placeholder={placeholder}
-                className={`${className} pr-10`}
+                className={`${className} `}
                 readOnly={readOnly}
                 {...props}
             />

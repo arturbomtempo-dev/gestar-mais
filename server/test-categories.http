@@ -1,0 +1,60 @@
+### Testes para API de Categorias
+
+# Login como admin primeiro
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+{
+  "email":"milena@example.com",
+ "password":"Senha@123"
+}
+
+###
+
+# Criar nova categoria (necessita token de admin)
+POST http://localhost:3000/categories
+Content-Type: application/json
+
+
+{
+    "name": "Consultas Gerais"
+}
+
+###
+
+# Criar outra categoria
+POST http://localhost:3000/categories
+Content-Type: application/json
+
+{
+    "name": "Exames de Rotina"
+}
+
+###
+
+# Listar todas as categorias (sem autenticação)
+GET http://localhost:3000/categories
+
+###
+
+# Listar categorias com serviços (sem autenticação)
+GET http://localhost:3000/categories/with-services
+
+###
+
+# Buscar categoria por ID
+GET http://localhost:3000/categories/c08a4add-81ce-4e6d-8e57-a95f9c0a645f
+
+###
+
+# Atualizar categoria (necessita token de admin)
+PATCH http://localhost:3000/categories/c08a4add-81ce-4e6d-8e57-a95f9c0a645f
+Content-Type: application/json
+
+{
+    "name": "Consultas Especializadas"
+}
+
+###
+
+# Deletar categoria (necessita token de admin)
+DELETE http://localhost:3000/categories/ID DA CATEGORIA AQUI

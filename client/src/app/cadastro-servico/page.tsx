@@ -1,5 +1,5 @@
-import FormService from '@/components/formService'
+import FormService from '@/components/formService';
 
 export default function CadastroServicoPage() {
-    return <FormService mode="create" />
+    return <FormService mode="create" />;
 }

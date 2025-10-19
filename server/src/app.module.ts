@@ -7,6 +7,7 @@ import { SchedulesModule } from './schedules/schedules.module';
 import { ServicesModule } from './services/services.module';
 import { CategoriesModule } from './categories/categories.module';
 import { EducationalContentsModule } from './educational-contents/educational-contents.module';
+import { AppointmentsModule } from './appointments/appointments.module';
 
 @Module({
     imports: [
@@ -18,6 +19,7 @@ import { EducationalContentsModule } from './educational-contents/educational-co
         ServicesModule,
         CategoriesModule,
         EducationalContentsModule,
+        AppointmentsModule,
     ],
     controllers: [],
     providers: [],

@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
-
-import Sidebar from '@/components/header'
 import { Toaster } from 'sonner'
 import { AuthProvider } from '../contexts/AuthContext'
+import { TooltipProvider } from '@/components/ui/tooltip'
+import { NavBar } from '@/components/navBar'
+import { AppLayout } from '@/components/AppLayout'
+import { QueryProvider } from '@/providers/QueryProvider'
 
 const inter = Inter({
     subsets: ['latin'],
@@ -21,11 +23,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     return (
         <html lang="pt-BR" data-theme="light" suppressHydrationWarning>
             <body className={`${inter.variable} antialiased`}>
-                <AuthProvider>
-                    <Sidebar />
-                    <Toaster theme="light" position="top-center" />
-                    {children}
-                </AuthProvider>
+                <QueryProvider>
+                    <AuthProvider>
+                        <AppLayout>
+                            <main className="flex-1 flex flex-col">
+                                {children}
+                            </main>
+                        </AppLayout>
+                        <Toaster theme="light" position="top-center" />
+                    </AuthProvider>
+                </QueryProvider>
             </body>
         </html>
     )

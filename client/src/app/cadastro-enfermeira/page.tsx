@@ -1,12 +1,16 @@
 import { FormCadastros } from '@/components/formCadastros'
 import Link from 'next/link'
 import Image from 'next/image'
+import { BackButton } from '@/components/backButton'
 
 export default function NurseRegistration() {
     return (
         <div className="flex min-h-screen flex-col md:flex-row">
             <div className="bg-primary-light order-2 flex w-full flex-1 items-center justify-center pt-10 md:order-2 md:flex-auto md:pt-6 lg:pt-0">
                 <div className="max-w-2xl px-4 text-center md:px-8">
+                <div className="absolute top-16 z-10">
+                    <BackButton texto='Voltar para pagina inicial' />
+                </div>
                     <FormCadastros TipoCadastro="Enfermeira" />
                     <div className="mt-4">
                         <p className="mb-4 text-xs text-white">
