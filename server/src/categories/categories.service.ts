@@ -8,7 +8,6 @@ export class CategoriesService {
     constructor(private readonly prismaService: PrismaService) {}
 
     async create(createCategoryDto: CreateCategoryDto) {
-        // Verificar se já existe uma categoria com o mesmo título
         const existingCategory = await this.prismaService.category.findFirst({
             where: {
                 title: createCategoryDto.name,
@@ -88,10 +87,8 @@ export class CategoriesService {
     }
 
     async update(id: string, updateCategoryDto: UpdateCategoryDto) {
-        // Verificar se a categoria existe
         await this.findOne(id);
 
-        // Se está atualizando o nome, verificar se não há conflito
         if (updateCategoryDto.name) {
             const existingCategory = await this.prismaService.category.findFirst({
                 where: {
@@ -118,7 +115,6 @@ export class CategoriesService {
     }
 
     async remove(id: string) {
-        // Verificar se a categoria existe
         await this.findOne(id);
 
         try {
@@ -130,7 +126,6 @@ export class CategoriesService {
         }
     }
 
-    // Método adicional para buscar categorias com serviços
     async findAllWithServices() {
         try {
             return await this.prismaService.category.findMany({
@@ -158,9 +153,7 @@ export class CategoriesService {
         }
     }
 
-    // Método para buscar serviços de uma categoria específica
     async getServicesByCategory(categoryId: string) {
-        // Verificar se a categoria existe
         await this.findOne(categoryId);
 
         try {
@@ -185,7 +178,6 @@ export class CategoriesService {
                 },
             });
 
-            // Retornar apenas os dados dos serviços
             return categoryServices.map((cs) => cs.service);
         } catch (error) {
             throw new Error('Erro ao buscar serviços da categoria: ' + error.message);

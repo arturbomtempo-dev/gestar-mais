@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta Atualizada - Gestar+</title>
+</head>
+<body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f5f0fa;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #f5f0fa; padding: 40px 20px;">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="max-width: 600px; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+                    
+                    <tr>
+                        <td style="background: linear-gradient(135deg, #b26be4 0%, #7311d4 100%); padding: 40px 30px; text-align: center;">
+                            <h1 style="margin: 0; color: #ffffff; font-size: 28px; font-weight: 700; letter-spacing: -0.5px;">
+                                Gestar+
+                            </h1>
+                            <p style="margin: 10px 0 0; color: #e5d0f3; font-size: 14px; font-weight: 500;">
+                                Cuidando de você em cada etapa
+                            </p>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding: 40px 30px;">
+                            <h2 style="margin: 0 0 20px; color: #4a1d7e; font-size: 24px; font-weight: 700;">
+                                Olá, {{patientName}}! 👋
+                            </h2>
+                            
+                            <p style="margin: 0 0 25px; color: #6b7280; font-size: 16px; line-height: 1.6;">
+                                Sua consulta foi atualizada {{updatedByText}}. Confira abaixo o que mudou:
+                            </p>
+
+                            {{#if changesList.length}}
+                            <div style="background-color: #fffbeb; border-left: 4px solid #f59e0b; border-radius: 8px; padding: 20px; margin: 25px 0;">
+                                <h3 style="margin: 0 0 15px; color: #92400e; font-size: 18px; font-weight: 600;">
+                                    📝 Alterações Realizadas
+                                </h3>
+                                
+                                {{#each changesList}}
+                                <div style="background-color: #ffffff; border-radius: 6px; padding: 12px; margin-bottom: 10px;">
+                                    <p style="margin: 0 0 8px; color: #92400e; font-size: 14px; font-weight: 600;">
+                                        {{this.field}}
+                                    </p>
+                                    <p style="margin: 0; color: #6b7280; font-size: 14px; line-height: 1.5;">
+                                        <span style="color: #dc2626; text-decoration: line-through;">{{this.oldValue}}</span>
+                                        <span style="color: #f59e0b; font-weight: 600; margin: 0 8px;">→</span>
+                                        <span style="color: #059669; font-weight: 600;">{{this.newValue}}</span>
+                                    </p>
+                                </div>
+                                {{/each}}
+                            </div>
+                            {{/if}}
+
+                            <div style="background-color: #faf5ff; border-left: 4px solid #7311d4; border-radius: 8px; padding: 20px; margin: 25px 0;">
+                                <h3 style="margin: 0 0 15px; color: #7311d4; font-size: 18px; font-weight: 600;">
+                                    📋 Detalhes Atualizados da Consulta
+                                </h3>
+                                
+                                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                                    <tr>
+                                        <td style="padding: 8px 0;">
+                                            <span style="color: #6b7280; font-size: 14px; font-weight: 600;">Serviço:</span>
+                                            <br>
+                                            <span style="color: #111827; font-size: 16px; font-weight: 500;">{{serviceName}}</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 8px 0;">
+                                            <span style="color: #6b7280; font-size: 14px; font-weight: 600;">Enfermeira:</span>
+                                            <br>
+                                            <span style="color: #111827; font-size: 16px; font-weight: 500;">{{nurseName}}</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 8px 0;">
+                                            <span style="color: #6b7280; font-size: 14px; font-weight: 600;">Data:</span>
+                                            <br>
+                                            <span style="color: #111827; font-size: 16px; font-weight: 500;">{{date}}</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 8px 0;">
+                                            <span style="color: #6b7280; font-size: 14px; font-weight: 600;">Horário:</span>
+                                            <br>
+                                            <span style="color: #111827; font-size: 16px; font-weight: 500;">{{time}}</span>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            {{#if (eq updatedBy "nurse")}}
+                            <div style="background-color: #fef3c7; border: 1px solid #fbbf24; border-radius: 8px; padding: 15px; margin: 25px 0;">
+                                <p style="margin: 0; color: #92400e; font-size: 14px; line-height: 1.5;">
+                                    <strong>⚠️ Atenção:</strong> Esta consulta foi alterada pela enfermeira {{nurseName}}. Por favor, <strong>confirme sua disponibilidade para a nova data/horário</strong>. Caso não esteja disponível, entre em contato com a enfermeira através da plataforma o mais breve possível.
+                                </p>
+                            </div>
+                            {{else}}
+                            <div style="background-color: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; padding: 15px; margin: 25px 0;">
+                                <p style="margin: 0; color: #166534; font-size: 14px; line-height: 1.5;">
+                                    <strong>💡 Lembrete:</strong> Chegue com 10 minutos de antecedência. Se precisar cancelar, faça isso com <strong>pelo menos 48 horas de antecedência</strong> para que possamos disponibilizar o horário para outra paciente.
+                                </p>
+                            </div>
+                            {{/if}}
+
+                            <p style="margin: 25px 0 0; color: #6b7280; font-size: 14px; line-height: 1.6;">
+                                Se tiver alguma dúvida sobre as alterações, entre em contato conosco através da plataforma.
+                            </p>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="background-color: #faf5ff; padding: 30px; text-align: center; border-top: 1px solid #e5d0f3;">
+                            <p style="margin: 0 0 10px; color: #7311d4; font-size: 16px; font-weight: 600;">
+                                Gestar+
+                            </p>
+                            <p style="margin: 0 0 15px; color: #9ca3af; font-size: 14px;">
+                                Plataforma de saúde da mulher
+                            </p>
+                            <p style="margin: 0; color: #9ca3af; font-size: 12px; line-height: 1.5;">
+                                Este é um e-mail automático. Por favor, não responda.<br>
+                                Em caso de dúvidas, acesse sua conta no sistema.
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

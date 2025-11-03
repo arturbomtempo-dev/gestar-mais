@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bem-vinda à Gestar+ - Análise de Perfil</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #b26be4 0%, #7311d4 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+        .header p {
+            font-size: 16px;
+            opacity: 0.95;
+        }
+        .content {
+            padding: 40px 30px;
+        }
+        .content h2 {
+            font-size: 24px;
+            color: #1f2937;
+            margin-bottom: 20px;
+        }
+        .content p {
+            font-size: 15px;
+            color: #4b5563;
+            margin-bottom: 16px;
+        }
+        .role-badge {
+            display: inline-block;
+            background: #e5d0f3;
+            color: #7311d4;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            margin: 16px 0;
+        }
+        .welcome-message {
+            background: #e5d0f3;
+            border-left: 4px solid #b26be4;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 8px;
+        }
+        .welcome-message p {
+            margin: 0;
+            color: #7311d4;
+            font-size: 16px;
+            font-weight: 500;
+        }
+        .analysis-box {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 24px;
+            margin: 24px 0;
+            border-radius: 8px;
+        }
+        .analysis-box h3 {
+            font-size: 20px;
+            color: #92400e;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+        }
+        .analysis-box p {
+            margin: 0;
+            color: #78350f;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        .features {
+            background: #f9fafb;
+            border-radius: 8px;
+            padding: 24px;
+            margin: 24px 0;
+        }
+        .features h3 {
+            font-size: 18px;
+            color: #1f2937;
+            margin-bottom: 16px;
+        }
+        .features ul {
+            list-style: none;
+            padding: 0;
+        }
+        .features li {
+            padding: 8px 0;
+            color: #4b5563;
+            font-size: 14px;
+        }
+        .features li:before {
+            content: "✓ ";
+            color: #b26be4;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        .highlight-box {
+            background: #e5d0f3;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 24px 0;
+            text-align: center;
+        }
+        .highlight-box p {
+            margin: 0;
+            color: #7311d4;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .footer {
+            background: #f9fafb;
+            padding: 24px 30px;
+            text-align: center;
+            border-top: 1px solid #e5e7eb;
+        }
+        .footer p {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌟 Bem-vinda à Gestar+!</h1>
+            <p>Estamos felizes em tê-la em nossa equipe</p>
+        </div>
+        
+        <div class="content">
+            <h2>Olá, {{name}}! 👋</h2>
+            
+            <p>É muito bom saber que você deseja trabalhar conosco na plataforma <strong>Gestar+</strong>!</p>
+            
+            <p>Seu e-mail <strong>{{email}}</strong> foi cadastrado com sucesso como:</p>
+            <div class="role-badge">{{role}}</div>
+            
+            <div class="welcome-message">
+                <p>💜 Profissionais excelentes como você são fundamentais para oferecer o melhor cuidado às nossas pacientes!</p>
+            </div>
+            
+            <div class="analysis-box">
+                <h3>⏳ Seu perfil está em análise</h3>
+                <p>
+                    Nossa equipe está revisando cuidadosamente seu cadastro para garantir a qualidade e segurança dos serviços prestados na plataforma. 
+                    Este processo é importante para mantermos o padrão de excelência que nossas pacientes merecem.
+                </p>
+            </div>
+            
+            <div class="highlight-box">
+                <p>📧 Assim que a análise for concluída com sucesso, você receberá um e-mail de confirmação e poderá acessar todas as funcionalidades da plataforma!</p>
+            </div>
+            
+            <div class="features">
+                <h3>📋 Após a aprovação, você poderá:</h3>
+                <ul>
+                    <li>Configurar seus horários de atendimento</li>
+                    <li>Associar serviços especializados ao seu perfil</li>
+                    <li>Gerenciar agendamentos de consultas</li>
+                    <li>Visualizar e atender suas pacientes</li>
+                    <li>Acompanhar todo o histórico de atendimentos</li>
+                    <li>Acessar conteúdos educacionais para compartilhar</li>
+                </ul>
+            </div>
+            
+            <p style="font-size: 16px; color: #4b5563; margin: 24px 0;">
+                Enquanto aguarda, você pode conhecer melhor a plataforma navegando pelas funcionalidades públicas. 
+                Estamos ansiosas para tê-la oficialmente em nossa equipe!
+            </p>
+            
+            <p style="font-size: 18px; color: #7311d4; font-weight: 600; text-align: center; margin: 32px 0;">
+                <strong>Muito obrigada por fazer parte da nossa missão de cuidar!</strong> 💜
+            </p>
+            
+            <p style="font-size: 14px; color: #6b7280; margin-top: 32px; text-align: center;">
+                Se você tiver alguma dúvida ou precisar de ajuda, nossa equipe está sempre disponível para ajudá-la!
+            </p>
+        </div>
+        
+        <div class="footer">
+            <p><strong>Gestar+</strong> - Cuidados Materno-Infantis</p>
+            <p>Este é um e-mail automático, por favor não responda.</p>
+            <p>© 2025 Gestar+. Todos os direitos reservados.</p>
+        </div>
+    </div>
+</body>
+</html>

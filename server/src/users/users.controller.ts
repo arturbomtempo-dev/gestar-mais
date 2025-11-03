@@ -26,7 +26,9 @@ import {
     ApiTags,
 } from '@nestjs/swagger';
 import { AuthGuard } from 'src/auth/auth.guard';
+import { Public } from 'src/auth/public.decorator';
 import { RoleGuard } from 'src/auth/role/role.guard';
+import { ServicesService } from 'src/services/services.service';
 import { multerConfig } from 'src/upload/multer.config';
 import { UploadService } from 'src/upload/upload.service';
 import { SchedulesService } from '../schedules/schedules.service';
@@ -40,9 +42,11 @@ export class UsersController {
     constructor(
         private readonly usersService: UsersService,
         private readonly uploadService: UploadService,
-        private readonly schedulesService: SchedulesService
+        private readonly schedulesService: SchedulesService,
+        private readonly servicesService: ServicesService
     ) {}
 
+    @Public()
     @Post()
     @ApiOperation({
         summary: 'Criar novo usuário',
@@ -125,6 +129,7 @@ export class UsersController {
         });
     }
 
+    @Public()
     @Get('nurses')
     @ApiOperation({
         summary: 'Listar todas as enfermeiras',
@@ -162,6 +167,7 @@ export class UsersController {
         return this.usersService.findAll();
     }
 
+    @Public()
     @Get(':id')
     @ApiOperation({
         summary: 'Buscar usuário por ID',
@@ -200,6 +206,11 @@ export class UsersController {
                 name: { type: 'string', example: 'Maria Silva Santos' },
                 email: { type: 'string', example: 'maria.nova@example.com' },
                 password: { type: 'string', example: 'novaSenha123' },
+                bio: {
+                    type: 'string',
+                    example:
+                        'Meu nome é Maria, sou enfermeira obstétrica com 10 anos de experiência',
+                },
                 phone: { type: 'string', example: '31988887777' },
                 image: { type: 'string', format: 'binary' },
             },
@@ -219,6 +230,12 @@ export class UsersController {
             throw new ForbiddenException('You can only edit your own profile');
         }
 
+        if (updateUserDto && (updateUserDto as any).bio !== undefined) {
+            if (req.user.role !== 'NURSE' && req.user.role !== 'ADMIN') {
+                throw new ForbiddenException('Only nurses or admins can set or edit the bio');
+            }
+        }
+
         let imageUrl: string | undefined;
         if (file) {
             imageUrl = await this.uploadService.uploadImage(file);
@@ -226,6 +243,152 @@ export class UsersController {
 
         const updateData = imageUrl ? { ...updateUserDto, imageUrl } : updateUserDto;
         return this.usersService.update(id, updateData);
+    }
+
+    @UseGuards(AuthGuard, RoleGuard)
+    @Get('admin/nurses')
+    @ApiBearerAuth('JWT-auth')
+    @ApiOperation({
+        summary: 'Listar todas as enfermeiras (Admin apenas)',
+        description:
+            'Retorna a lista completa de todas as enfermeiras cadastradas, incluindo seus status de aprovação e enfermeiras desassociadas. Apenas administradores podem acessar esta rota.',
+    })
+    @ApiResponse({
+        status: 200,
+        description: 'Lista de enfermeiras retornada com sucesso',
+        schema: {
+            type: 'array',
+            items: {
+                type: 'object',
+                properties: {
+                    id: { type: 'string', example: '123e4567-e89b-12d3-a456-426614174000' },
+                    name: { type: 'string', example: 'Maria Silva' },
+                    email: { type: 'string', example: 'maria@example.com' },
+                    status: {
+                        type: 'string',
+                        enum: ['APPROVED', 'PENDING', 'REJECTED', 'DEACTIVATED'],
+                        example: 'PENDING',
+                    },
+                    coren: { type: 'string', example: 'COREN-MG-12345' },
+                    createdAt: { type: 'string', example: '2024-01-15T10:30:00Z' },
+                },
+            },
+        },
+    })
+    @ApiResponse({ status: 403, description: 'Apenas admins podem acessar esta rota' })
+    async getAllNurses(@Request() req: any) {
+        if (req.user.role !== 'ADMIN') {
+            throw new ForbiddenException('Only admins can access this route');
+        }
+        return this.usersService.getAllNurses();
+    }
+
+    @UseGuards(AuthGuard, RoleGuard)
+    @Patch('nurses/:id/approve')
+    @ApiBearerAuth('JWT-auth')
+    @ApiOperation({
+        summary: 'Aprovar enfermeira (Admin apenas)',
+        description:
+            'Aprova o cadastro de uma enfermeira, permitindo que ela acesse a plataforma. Apenas administradores podem aprovar enfermeiras.',
+    })
+    @ApiParam({
+        name: 'id',
+        description: 'ID da enfermeira',
+        example: '123e4567-e89b-12d3-a456-426614174000',
+    })
+    @ApiResponse({
+        status: 200,
+        description: 'Enfermeira aprovada com sucesso',
+        schema: {
+            type: 'object',
+            properties: {
+                id: { type: 'string', example: '123e4567-e89b-12d3-a456-426614174000' },
+                name: { type: 'string', example: 'Maria Silva' },
+                status: { type: 'string', example: 'APPROVED' },
+            },
+        },
+    })
+    @ApiResponse({ status: 400, description: 'Usuário não é uma enfermeira' })
+    @ApiResponse({ status: 403, description: 'Apenas admins podem aprovar enfermeiras' })
+    @ApiResponse({ status: 404, description: 'Enfermeira não encontrada' })
+    async approveNurse(@Param('id') id: string, @Request() req: any) {
+        if (req.user.role !== 'ADMIN') {
+            throw new ForbiddenException('Only admins can approve nurses');
+        }
+        return this.usersService.approveNurse(id);
+    }
+
+    @UseGuards(AuthGuard, RoleGuard)
+    @Patch('nurses/:id/reject')
+    @ApiBearerAuth('JWT-auth')
+    @ApiOperation({
+        summary: 'Rejeitar enfermeira (Admin apenas)',
+        description:
+            'Rejeita o cadastro de uma enfermeira, impedindo que ela acesse a plataforma. Apenas administradores podem rejeitar enfermeiras.',
+    })
+    @ApiParam({
+        name: 'id',
+        description: 'ID da enfermeira',
+        example: '123e4567-e89b-12d3-a456-426614174000',
+    })
+    @ApiResponse({
+        status: 200,
+        description: 'Enfermeira rejeitada com sucesso',
+        schema: {
+            type: 'object',
+            properties: {
+                id: { type: 'string', example: '123e4567-e89b-12d3-a456-426614174000' },
+                name: { type: 'string', example: 'Maria Silva' },
+                status: { type: 'string', example: 'REJECTED' },
+            },
+        },
+    })
+    @ApiResponse({ status: 400, description: 'Usuário não é uma enfermeira' })
+    @ApiResponse({ status: 403, description: 'Apenas admins podem rejeitar enfermeiras' })
+    @ApiResponse({ status: 404, description: 'Enfermeira não encontrada' })
+    async rejectNurse(@Param('id') id: string, @Request() req: any) {
+        if (req.user.role !== 'ADMIN') {
+            throw new ForbiddenException('Only admins can reject nurses');
+        }
+        return this.usersService.rejectNurse(id);
+    }
+
+    @UseGuards(AuthGuard, RoleGuard)
+    @Patch('nurses/:id/deactivate')
+    @ApiBearerAuth('JWT-auth')
+    @ApiOperation({
+        summary: 'Desassociar enfermeira da plataforma (Enfermeira apenas)',
+        description:
+            'Desassocia a enfermeira da plataforma, impedindo que ela acesse o sistema. A conta não é excluída, mas desativada para preservar histórico de consultas. Para reativar, a enfermeira deve entrar em contato com o suporte.',
+    })
+    @ApiParam({
+        name: 'id',
+        description: 'ID da enfermeira',
+        example: '123e4567-e89b-12d3-a456-426614174000',
+    })
+    @ApiResponse({
+        status: 200,
+        description: 'Enfermeira desassociada com sucesso',
+        schema: {
+            type: 'object',
+            properties: {
+                id: { type: 'string', example: '123e4567-e89b-12d3-a456-426614174000' },
+                name: { type: 'string', example: 'Maria Silva' },
+                status: { type: 'string', example: 'DEACTIVATED' },
+            },
+        },
+    })
+    @ApiResponse({
+        status: 400,
+        description: 'Usuário não é uma enfermeira ou já está desassociada',
+    })
+    @ApiResponse({ status: 403, description: 'Apenas a própria enfermeira pode se desassociar' })
+    @ApiResponse({ status: 404, description: 'Enfermeira não encontrada' })
+    async deactivateNurse(@Param('id') id: string, @Request() req: any) {
+        if (req.user.role !== 'NURSE' || req.user.id !== id) {
+            throw new ForbiddenException('You can only deactivate your own account');
+        }
+        return this.usersService.deactivateNurse(id);
     }
 
     @UseGuards(AuthGuard, RoleGuard)
@@ -251,11 +414,9 @@ export class UsersController {
 
     @UseGuards(AuthGuard)
     @Get(':id/schedules')
-    @ApiBearerAuth('JWT-auth')
     @ApiOperation({
         summary: 'Buscar horários de atendimento de uma enfermeira',
-        description:
-            'Retorna os horários de atendimento configurados pela enfermeira. Usuários comuns só podem acessar seus próprios horários. Apenas enfermeiras e admins possuem horários.',
+        description: 'Retorna os horários de atendimento configurados pela enfermeira.',
     })
     @ApiParam({
         name: 'id',
@@ -285,10 +446,6 @@ export class UsersController {
     })
     @ApiResponse({ status: 404, description: 'Usuário não encontrado' })
     async getUserSchedules(@Param('id') id: string, @Request() req: any) {
-        if (req.user.role !== 'ADMIN' && req.user.id !== id) {
-            throw new ForbiddenException('You can only access your own schedules');
-        }
-
         const user = await this.usersService.findOne(id);
         if (!user) {
             throw new NotFoundException('User not found');
@@ -299,5 +456,29 @@ export class UsersController {
         }
 
         return this.schedulesService.findByNurse(id);
+    }
+
+    @Public()
+    @Get(':id/services')
+    @ApiOperation({
+        summary: 'Listar serviços de uma enfermeira',
+        description: 'Retorna a lista de serviços associados a uma enfermeira específica.',
+    })
+    @ApiParam({
+        name: 'id',
+        description: 'ID da enfermeira',
+        example: '123e4567-e89b-12d3-a456-426614174001',
+    })
+    async getUserServices(@Param('id') id: string, @Request() req: any) {
+        const user = await this.usersService.findOne(id);
+        if (!user) {
+            throw new NotFoundException('User not found');
+        }
+
+        if (user.role !== 'NURSE') {
+            throw new NotFoundException('User is not a nurse');
+        }
+
+        return this.servicesService.getServicesByNurse(id);
     }
 }

@@ -10,6 +10,7 @@ import {
     Patch,
     Post,
     Query,
+    Req,
     Request,
     UseGuards,
     ValidationPipe,
@@ -27,9 +28,11 @@ import { Roles } from '@prisma/client';
 import { AuthGuard } from '../auth/auth.guard';
 import { RequiredRoles } from '../auth/required-roles.decorator';
 import { RoleGuard } from '../auth/role/role.guard';
+import { AppointmentReminderService } from './appointment-reminder.service';
 import { AppointmentsService } from './appointments.service';
 import { CancelAppointmentDto } from './dto/cancel-appointment.dto';
 import { CreateAppointmentDto } from './dto/create-appointment.dto';
+import { CreateFollowUpDto } from './dto/create-follow-up.dto';
 import { UpdateAppointmentDto } from './dto/update-appointment.dto';
 
 @ApiTags('Consultas')
@@ -37,7 +40,10 @@ import { UpdateAppointmentDto } from './dto/update-appointment.dto';
 @Controller('appointments')
 @UseGuards(AuthGuard, RoleGuard)
 export class AppointmentsController {
-    constructor(private readonly appointmentsService: AppointmentsService) {}
+    constructor(
+        private readonly appointmentsService: AppointmentsService,
+        private readonly appointmentReminderService: AppointmentReminderService
+    ) {}
 
     @Post()
     @HttpCode(HttpStatus.CREATED)
@@ -183,6 +189,47 @@ export class AppointmentsController {
         return this.appointmentsService.findByPatient(patientId, status, startDate);
     }
 
+    @RequiredRoles(Roles.ADMIN)
+    @Get('send-reminders')
+    @ApiOperation({
+        summary: 'Enviar lembretes para TODAS as consultas pendentes',
+        description:
+            'Endpoint manual para enviar lembretes de TODAS as consultas futuras com status SCHEDULED e reminderEmailSent=false, **independente da data**. Útil para testes e envio em massa. O CRON automático continua respeitando a janela de 48h. **Apenas administradores.**',
+    })
+    @ApiResponse({
+        status: 200,
+        description: 'Lembretes enviados com sucesso.',
+        schema: {
+            example: {
+                message: 'Reminders sent successfully.',
+            },
+        },
+    })
+    async sendReminders() {
+        return await this.appointmentReminderService.sendAllPendingReminders();
+    }
+
+    @RequiredRoles(Roles.ADMIN)
+    @Patch('mark-completed')
+    @ApiOperation({
+        summary: 'Marcar consultas passadas como COMPLETED',
+        description:
+            'Endpoint manual para forçar a marcação de consultas passadas (baseado no endTime) como COMPLETED. O sistema já faz isso automaticamente a cada 30 minutos via CRON. Útil para testes ou forçar atualização imediata. **Apenas administradores.**',
+    })
+    @ApiResponse({
+        status: 200,
+        description: 'Consultas marcadas como concluídas.',
+        schema: {
+            example: {
+                message: '5 appointment(s) marked as completed',
+                count: 5,
+            },
+        },
+    })
+    async markCompleted() {
+        return await this.appointmentsService.markPastAppointmentsAsCompleted();
+    }
+
     @Get(':id')
     @ApiOperation({
         summary: 'Buscar consulta por ID',
@@ -323,5 +370,100 @@ export class AppointmentsController {
             user.role,
             cancelDto.cancellationReason
         );
+    }
+
+    @Post('follow-up')
+    @RequiredRoles('PATIENT', 'NURSE', 'ADMIN')
+    @UseGuards(AuthGuard, RoleGuard)
+    @ApiOperation({
+        summary: 'Agendar um retorno para uma consulta',
+        description:
+            'Cria uma consulta de retorno baseada em uma consulta já realizada. ' +
+            'A consulta original deve estar COMPLETED e ter sido realizada nos últimos 30 dias. ' +
+            'Cada consulta pode ter apenas um retorno (relação 1:1).',
+    })
+    @ApiResponse({
+        status: 201,
+        description: 'Retorno agendado com sucesso',
+    })
+    @ApiResponse({
+        status: 400,
+        description:
+            'Consulta original não elegível (não está COMPLETED, fora do prazo de 30 dias, ou já tem retorno)',
+    })
+    @ApiResponse({ status: 401, description: 'Não autenticado' })
+    @ApiResponse({ status: 403, description: 'Sem permissão para agendar retorno desta consulta' })
+    async createFollowUp(
+        @Body(ValidationPipe) createFollowUpDto: CreateFollowUpDto,
+        @Req() req: any
+    ) {
+        const { originAppointmentId, date, startTime, observation } = createFollowUpDto;
+        const user = req.user;
+        const userId = user.id;
+        const userRole = user.role;
+
+        console.log('📥 Recebendo requisição de retorno:', {
+            originAppointmentId,
+            date,
+            startTime,
+            observation,
+            userId,
+            userRole,
+            fullUser: user,
+        });
+
+        return await this.appointmentsService.createFollowUp(
+            originAppointmentId,
+            date,
+            startTime,
+            observation,
+            userId,
+            userRole
+        );
+    }
+
+    @Get(':id/can-schedule-follow-up')
+    @RequiredRoles('PATIENT', 'NURSE', 'ADMIN')
+    @UseGuards(AuthGuard, RoleGuard)
+    @ApiOperation({
+        summary: 'Verificar se uma consulta pode ter um retorno agendado',
+        description:
+            'Retorna se a consulta está elegível para ter um retorno agendado, ' +
+            'incluindo o motivo se não estiver elegível e quantos dias restam do prazo de 30 dias.',
+    })
+    @ApiResponse({
+        status: 200,
+        description: 'Informações sobre elegibilidade para retorno',
+        schema: {
+            type: 'object',
+            properties: {
+                canSchedule: { type: 'boolean', example: true },
+                reason: { type: 'string', example: 'Consulta ainda não foi realizada' },
+                daysRemaining: { type: 'number', example: 15 },
+            },
+        },
+    })
+    @ApiResponse({ status: 401, description: 'Não autenticado' })
+    async canScheduleFollowUp(@Param('id') id: string) {
+        return await this.appointmentsService.canScheduleFollowUp(id);
+    }
+
+    @Get(':id/follow-up-chain')
+    @RequiredRoles('PATIENT', 'NURSE', 'ADMIN')
+    @UseGuards(AuthGuard, RoleGuard)
+    @ApiOperation({
+        summary: 'Obter cadeia completa de retornos',
+        description:
+            'Retorna a cadeia completa de retornos a partir de uma consulta. ' +
+            'Inclui a consulta original e todos os retornos subsequentes.',
+    })
+    @ApiResponse({
+        status: 200,
+        description: 'Cadeia de retornos retornada com sucesso',
+    })
+    @ApiResponse({ status: 401, description: 'Não autenticado' })
+    @ApiResponse({ status: 404, description: 'Consulta não encontrada' })
+    async getFollowUpChain(@Param('id') id: string) {
+        return await this.appointmentsService.getFollowUpChain(id);
     }
 }

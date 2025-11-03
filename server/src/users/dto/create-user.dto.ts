@@ -75,6 +75,14 @@ export class CreateUserDto {
         example: '1234',
         minLength: 1,
     })
+    @ApiProperty({
+        description: 'Bio da enfermeira',
+    })
+    @ValidateIf((obj) => obj.role === 'NURSE')
+    @IsOptional()
+    @IsString()
+    bio?: string;
+
     @IsString()
     @MinLength(1, { message: 'Number must be at least 1 character' })
     number: string;

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro Aprovado - Gestar+</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #b26be4 0%, #7311d4 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+        .header p {
+            font-size: 16px;
+            opacity: 0.95;
+        }
+        .content {
+            padding: 40px 30px;
+        }
+        .content h2 {
+            font-size: 24px;
+            color: #1f2937;
+            margin-bottom: 20px;
+        }
+        .content p {
+            font-size: 15px;
+            color: #4b5563;
+            margin-bottom: 16px;
+        }
+        .success-box {
+            background: #d1fae5;
+            border-left: 4px solid #10b981;
+            padding: 24px;
+            margin: 24px 0;
+            border-radius: 8px;
+        }
+        .success-box h3 {
+            font-size: 20px;
+            color: #065f46;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+        }
+        .success-box p {
+            margin: 0;
+            color: #047857;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        .button-container {
+            text-align: center;
+            margin: 32px 0;
+        }
+        .button {
+            display: inline-block;
+            padding: 14px 36px;
+            background: linear-gradient(135deg, #b26be4 0%, #7311d4 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 16px;
+            transition: transform 0.2s;
+        }
+        .button:hover {
+            transform: translateY(-2px);
+        }
+        .features {
+            background: #f9fafb;
+            border-radius: 8px;
+            padding: 24px;
+            margin: 24px 0;
+        }
+        .features h3 {
+            font-size: 18px;
+            color: #1f2937;
+            margin-bottom: 16px;
+        }
+        .features ul {
+            list-style: none;
+            padding: 0;
+        }
+        .features li {
+            padding: 8px 0;
+            color: #4b5563;
+            font-size: 14px;
+        }
+        .features li:before {
+            content: "✓ ";
+            color: #b26be4;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        .highlight-box {
+            background: #e5d0f3;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 24px 0;
+            text-align: center;
+        }
+        .highlight-box p {
+            margin: 0;
+            color: #7311d4;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .footer {
+            background: #f9fafb;
+            padding: 24px 30px;
+            text-align: center;
+            border-top: 1px solid #e5e7eb;
+        }
+        .footer p {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎉 Parabéns!</h1>
+            <p>Seu cadastro foi aprovado</p>
+        </div>
+        
+        <div class="content">
+            <h2>Olá, {{name}}! 👋</h2>
+            
+            <p>Temos uma ótima notícia para você!</p>
+            
+            <div class="success-box">
+                <h3>✅ Cadastro Aprovado com Sucesso!</h3>
+                <p>
+                    Seu perfil foi cuidadosamente analisado e aprovado por nossa equipe. 
+                    Agora você faz parte oficialmente da plataforma <strong>Gestar+</strong> e pode começar a oferecer seus serviços!
+                </p>
+            </div>
+            
+            <p>A partir de agora, você tem acesso completo à plataforma e pode aproveitar todos os benefícios que oferecemos:</p>
+            
+            <div class="features">
+                <h3>💜 O que você pode fazer agora:</h3>
+                <ul>
+                    <li>Acessar a plataforma com seu e-mail e senha cadastrados</li>
+                    <li>Configurar seus horários de atendimento</li>
+                    <li>Associar serviços especializados ao seu perfil</li>
+                    <li>Gerenciar agendamentos de consultas</li>
+                    <li>Visualizar e atender suas pacientes</li>
+                    <li>Acompanhar todo o histórico de atendimentos</li>
+                    <li>Acessar e compartilhar conteúdos educacionais</li>
+                </ul>
+            </div>
+            
+            <div class="highlight-box">
+                <p>🚀 Seu login já está funcionando! Acesse a plataforma agora mesmo.</p>
+            </div>
+            
+            <div class="button-container">
+                <a href="{{loginUrl}}" class="button">Acessar a Plataforma</a>
+            </div>
+            
+            <p style="font-size: 16px; color: #4b5563; margin: 24px 0;">
+                Estamos muito felizes em tê-la em nossa equipe! Juntas, vamos oferecer o melhor cuidado às nossas pacientes.
+            </p>
+            
+            <p style="font-size: 18px; color: #7311d4; font-weight: 600; text-align: center; margin: 32px 0;">
+                <strong>Bem-vinda à família Gestar+!</strong> 💜
+            </p>
+            
+            <p style="font-size: 14px; color: #6b7280; margin-top: 32px; text-align: center;">
+                Se você tiver alguma dúvida ou precisar de ajuda, nossa equipe de suporte está sempre disponível para ajudá-la!
+            </p>
+        </div>
+        
+        <div class="footer">
+            <p><strong>Gestar+</strong> - Cuidados Materno-Infantis</p>
+            <p>Este é um e-mail automático, por favor não responda.</p>
+            <p>© 2025 Gestar+. Todos os direitos reservados.</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,15 +1,19 @@
-import { Body, Controller, Post, Res, HttpStatus, Get, UseGuards, Request } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBody, ApiBearerAuth } from '@nestjs/swagger';
+import { Body, Controller, Get, HttpStatus, Post, Request, Res, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
-import { AuthService } from './auth.service';
-import { LoginDto } from './dto/login.dto';
 import { AuthGuard } from './auth.guard';
+import { AuthService } from './auth.service';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { LoginDto } from './dto/login.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
+import { Public } from './public.decorator';
 
 @ApiTags('Autenticação')
 @Controller('auth')
 export class AuthController {
     constructor(private readonly authService: AuthService) {}
 
+    @Public()
     @Post('login')
     @ApiOperation({
         summary: 'Realizar login no sistema',
@@ -72,6 +76,7 @@ export class AuthController {
         });
     }
 
+    @Public()
     @Post('logout')
     @ApiOperation({
         summary: 'Realizar logout do sistema',
@@ -139,5 +144,88 @@ export class AuthController {
             role: user.role,
             sub: user.id,
         };
+    }
+
+    @Public()
+    @Post('forgot-password')
+    @ApiOperation({
+        summary: 'Solicitar redefinição de senha',
+        description:
+            'Envia um e-mail com link para redefinição de senha. ' +
+            'O link contém um token único que expira em 15 minutos e só pode ser usado uma vez. ' +
+            'Por segurança, sempre retorna sucesso mesmo se o e-mail não estiver cadastrado, ' +
+            'evitando que atacantes identifiquem e-mails válidos no sistema.',
+    })
+    @ApiBody({
+        type: ForgotPasswordDto,
+        examples: {
+            paciente: {
+                summary: 'Paciente esqueceu a senha',
+                value: {
+                    email: 'paciente@example.com',
+                },
+            },
+            enfermeira: {
+                summary: 'Enfermeira esqueceu a senha',
+                value: {
+                    email: 'enfermeira@example.com',
+                },
+            },
+        },
+    })
+    @ApiResponse({
+        status: 200,
+        description: 'Solicitação processada com sucesso. E-mail enviado se o endereço existir.',
+        schema: {
+            example: {
+                message:
+                    'If the email exists, you will receive instructions to reset your password.',
+            },
+        },
+    })
+    @ApiResponse({
+        status: 400,
+        description: 'E-mail inválido ou erro ao enviar e-mail.',
+    })
+    async forgotPassword(@Body() forgotPasswordDto: ForgotPasswordDto) {
+        return this.authService.forgotPassword(forgotPasswordDto);
+    }
+
+    @Public()
+    @Post('reset-password')
+    @ApiOperation({
+        summary: 'Redefinir senha com token',
+        description:
+            'Redefine a senha do usuário usando o token recebido por e-mail. ' +
+            'O token é validado para garantir que não expirou (15 minutos) e não foi usado anteriormente. ' +
+            'Após a redefinição bem-sucedida, a senha é atualizada com hash bcrypt e o token é marcado como usado.',
+    })
+    @ApiBody({
+        type: ResetPasswordDto,
+        examples: {
+            exemplo: {
+                summary: 'Redefinir senha',
+                value: {
+                    token: 'a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6',
+                    newPassword: 'minhaNovaSenh@123',
+                },
+            },
+        },
+    })
+    @ApiResponse({
+        status: 200,
+        description: 'Senha redefinida com sucesso.',
+        schema: {
+            example: {
+                message: 'Password reset successfully! You can now log in.',
+            },
+        },
+    })
+    @ApiResponse({
+        status: 400,
+        description: 'Token inválido, expirado ou já utilizado.',
+    })
+    async resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
+        return this.authService.resetPassword(resetPasswordDto);
     }
 }

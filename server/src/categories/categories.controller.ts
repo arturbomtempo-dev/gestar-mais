@@ -1,30 +1,31 @@
 import {
-    Controller,
-    Get,
-    Post,
     Body,
-    Patch,
-    Param,
+    Controller,
     Delete,
-    UseGuards,
+    Get,
     HttpCode,
     HttpStatus,
+    Param,
+    Patch,
+    Post,
+    UseGuards,
 } from '@nestjs/common';
 import {
-    ApiTags,
-    ApiOperation,
-    ApiResponse,
-    ApiParam,
     ApiBearerAuth,
     ApiBody,
+    ApiOperation,
+    ApiParam,
+    ApiResponse,
+    ApiTags,
 } from '@nestjs/swagger';
+import { Roles } from '@prisma/client';
+import { AuthGuard } from '../auth/auth.guard';
+import { Public } from '../auth/public.decorator';
+import { RequiredRoles } from '../auth/required-roles.decorator';
+import { RoleGuard } from '../auth/role/role.guard';
 import { CategoriesService } from './categories.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
-import { AuthGuard } from '../auth/auth.guard';
-import { RoleGuard } from '../auth/role/role.guard';
-import { RequiredRoles } from '../auth/required-roles.decorator';
-import { Roles } from '@prisma/client';
 
 @ApiTags('Categorias')
 @Controller('categories')
@@ -81,6 +82,7 @@ export class CategoriesController {
         return this.categoriesService.create(createCategoryDto);
     }
 
+    @Public()
     @Get()
     @ApiOperation({
         summary: 'Listar todas as categorias',
@@ -91,6 +93,7 @@ export class CategoriesController {
         return this.categoriesService.findAll();
     }
 
+    @Public()
     @Get('with-services')
     @ApiOperation({
         summary: 'Listar categorias com serviços',
@@ -126,6 +129,7 @@ export class CategoriesController {
         return this.categoriesService.findAllWithServices();
     }
 
+    @Public()
     @Get(':id')
     @ApiOperation({
         summary: 'Buscar categoria por ID',
@@ -142,6 +146,7 @@ export class CategoriesController {
         return this.categoriesService.findOne(id);
     }
 
+    @Public()
     @Get(':id/services')
     @ApiOperation({
         summary: 'Listar serviços de uma categoria',

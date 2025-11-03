@@ -10,17 +10,24 @@ import {
     HttpCode,
     HttpStatus,
     BadRequestException,
+    UseGuards,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
 import { SchedulesService } from './schedules.service';
 import { CreateScheduleDto, DayOfWeek } from './dto/create-schedule.dto';
 import { UpdateScheduleDto } from './dto/update-schedule.dto';
+import { AuthGuard } from '../auth/auth.guard';
+import { RoleGuard } from '../auth/role/role.guard';
+import { RequiredRoles } from '../auth/required-roles.decorator';
+import { Roles } from '@prisma/client';
 
 @ApiTags('Horários')
 @Controller('schedules')
 export class SchedulesController {
     constructor(private readonly schedulesService: SchedulesService) {}
 
+    @UseGuards(AuthGuard, RoleGuard)
+    @RequiredRoles(Roles.NURSE, Roles.ADMIN)
     @Post()
     @ApiOperation({
         summary: 'Criar horário de atendimento',
@@ -118,6 +125,8 @@ export class SchedulesController {
         return this.schedulesService.findOne(id);
     }
 
+    @UseGuards(AuthGuard, RoleGuard)
+    @RequiredRoles(Roles.NURSE, Roles.ADMIN)
     @Patch(':id')
     @ApiOperation({
         summary: 'Atualizar horário',
@@ -138,6 +147,8 @@ export class SchedulesController {
         return this.schedulesService.update(id, updateScheduleDto);
     }
 
+    @UseGuards(AuthGuard, RoleGuard)
+    @RequiredRoles(Roles.NURSE, Roles.ADMIN)
     @Delete(':id')
     @ApiOperation({
         summary: 'Deletar horário',

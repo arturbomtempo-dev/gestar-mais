@@ -14,7 +14,6 @@ export class ServicesService {
 
     async create(createServiceDto: CreateServiceDto & { imageUrl?: string }) {
         try {
-            // Verificar se já existe um serviço com o mesmo título
             const existingService = await this.prismaService.service.findFirst({
                 where: {
                     title: createServiceDto.title,
@@ -28,7 +27,7 @@ export class ServicesService {
             return await this.prismaService.service.create({
                 data: {
                     ...createServiceDto,
-                    active: createServiceDto.active ?? true, // Default para true se não especificado
+                    active: createServiceDto.active ?? true,
                 },
             });
         } catch (error) {
@@ -72,10 +71,8 @@ export class ServicesService {
     }
 
     async update(id: string, updateServiceDto: UpdateServiceDto & { imageUrl?: string }) {
-        // Verificar se o serviço existe
         await this.findOne(id);
 
-        // Se está atualizando o título, verificar se não há conflito
         if (updateServiceDto.title) {
             const existingService = await this.prismaService.service.findFirst({
                 where: {
@@ -100,7 +97,6 @@ export class ServicesService {
     }
 
     async remove(id: string) {
-        // Verificar se o serviço existe
         await this.findOne(id);
 
         try {
@@ -112,7 +108,6 @@ export class ServicesService {
         }
     }
 
-    // Método adicional para buscar serviços ativos
     async findAllActive() {
         return await this.prismaService.service.findMany({
             where: { active: true },
@@ -134,12 +129,9 @@ export class ServicesService {
         });
     }
 
-    // Método para associar enfermeira a serviço
     async assignNurseToService(nurseId: string, serviceId: string) {
-        // Verificar se o serviço existe
         await this.findOne(serviceId);
 
-        // Verificar se a enfermeira existe e tem role NURSE
         const nurse = await this.prismaService.user.findUnique({
             where: { id: nurseId },
         });
@@ -148,7 +140,6 @@ export class ServicesService {
             throw new BadRequestException('Usuário não encontrado ou não é enfermeira');
         }
 
-        // Verificar se já existe a associação
         const existingAssociation = await this.prismaService.nurseService.findUnique({
             where: {
                 nurseId_serviceId: {
@@ -170,7 +161,6 @@ export class ServicesService {
         });
     }
 
-    // Método para remover associação enfermeira-serviço
     async removeNurseFromService(nurseId: string, serviceId: string) {
         const association = await this.prismaService.nurseService.findUnique({
             where: {
@@ -195,9 +185,7 @@ export class ServicesService {
         });
     }
 
-    // Método para buscar enfermeiras associadas a um serviço
     async getNursesByService(serviceId: string) {
-        // Verificar se o serviço existe
         await this.findOne(serviceId);
 
         const nursesServices = await this.prismaService.nurseService.findMany({
@@ -215,7 +203,6 @@ export class ServicesService {
             },
         });
 
-        // Retornar apenas os dados das enfermeiras
         return nursesServices.map((ns) => ({
             id: ns.nurse.id,
             name: ns.nurse.name,
@@ -225,11 +212,40 @@ export class ServicesService {
         }));
     }
 
+    async getServicesByNurse(nurseId: string) {
+        const nurse = await this.prismaService.user.findUnique({ where: { id: nurseId } });
+
+        if (!nurse || nurse.role !== 'NURSE') {
+            throw new NotFoundException('Nurse not found');
+        }
+
+        const nurseServices = await this.prismaService.nurseService.findMany({
+            where: { nurseId },
+            include: {
+                service: {
+                    select: {
+                        id: true,
+                        title: true,
+                        description: true,
+                        value: true,
+                        imageUrl: true,
+                    },
+                },
+            },
+        });
+
+        return nurseServices.map((ns) => ({
+            id: ns.service.id,
+            title: ns.service.title,
+            description: ns.service.description,
+            value: ns.service.value,
+            imageUrl: ns.service.imageUrl,
+        }));
+    }
+
     async assignCategoryToService(serviceId: string, categoryId: string) {
-        // Verificar se o serviço existe
         await this.findOne(serviceId);
 
-        // Verificar se a categoria existe
         const category = await this.prismaService.category.findUnique({
             where: { id: categoryId },
         });
@@ -238,7 +254,6 @@ export class ServicesService {
             throw new NotFoundException('Categoria não encontrada');
         }
 
-        // Verificar se já existe a associação
         const existingAssociation = await this.prismaService.categoryService.findUnique({
             where: {
                 categoryId_serviceId: {
@@ -284,9 +299,7 @@ export class ServicesService {
         });
     }
 
-    // Método para buscar categorias associadas a um serviço
     async getCategoriesByService(serviceId: string) {
-        // Verificar se o serviço existe
         await this.findOne(serviceId);
 
         const categoriesServices = await this.prismaService.categoryService.findMany({
@@ -303,7 +316,6 @@ export class ServicesService {
             },
         });
 
-        // Retornar apenas os dados das categorias
         return categoriesServices.map((cs) => ({
             id: cs.category.id,
             title: cs.category.title,

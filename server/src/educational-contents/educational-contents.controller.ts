@@ -7,23 +7,24 @@ import {
     ParseUUIDPipe,
     Patch,
     Post,
+    Req,
     UploadedFile,
     UseGuards,
     UseInterceptors,
-    Req,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import {
-    ApiTags,
-    ApiOperation,
-    ApiResponse,
-    ApiParam,
-    ApiConsumes,
     ApiBearerAuth,
     ApiBody,
+    ApiConsumes,
+    ApiOperation,
+    ApiParam,
+    ApiResponse,
+    ApiTags,
 } from '@nestjs/swagger';
-import { FileInterceptor } from '@nestjs/platform-express';
 import { Roles } from '@prisma/client';
 import { AuthGuard } from '../auth/auth.guard';
+import { Public } from '../auth/public.decorator';
 import { RequiredRoles } from '../auth/required-roles.decorator';
 import { RoleGuard } from '../auth/role/role.guard';
 import { multerConfig } from '../upload/multer.config';
@@ -74,6 +75,7 @@ export class EducationalContentsController {
         return this.educationalContentsService.create(createEducationalContentDto, userId, image);
     }
 
+    @Public()
     @Get()
     @ApiOperation({
         summary: 'Listar todos os conteúdos educacionais',
@@ -84,6 +86,7 @@ export class EducationalContentsController {
         return this.educationalContentsService.findAll();
     }
 
+    @Public()
     @Get('category/:categoryId')
     @ApiOperation({
         summary: 'Listar conteúdos por categoria',
@@ -100,6 +103,7 @@ export class EducationalContentsController {
         return this.educationalContentsService.findByCategory(categoryId);
     }
 
+    @Public()
     @Get(':id')
     @ApiOperation({
         summary: 'Buscar conteúdo por ID',
@@ -156,7 +160,7 @@ export class EducationalContentsController {
         @Body() updateEducationalContentDto: UpdateEducationalContentDto,
         @UploadedFile() image?: Express.Multer.File
     ) {
-        const user = req.user as any;
+        const user = req.user;
         return this.educationalContentsService.update(id, updateEducationalContentDto, user, image);
     }
 
@@ -181,7 +185,7 @@ export class EducationalContentsController {
     })
     @ApiResponse({ status: 404, description: 'Conteúdo não encontrado' })
     remove(@Req() req: any, @Param('id', ParseUUIDPipe) id: string) {
-        const user = req.user as any;
+        const user = req.user;
         return this.educationalContentsService.remove(id, user);
     }
 }

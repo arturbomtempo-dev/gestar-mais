@@ -187,7 +187,6 @@ export class EducationalContentsService {
             throw new NotFoundException('Educational content not found');
         }
 
-        // Authorization: only creator or admin can delete
         if (user.role !== 'ADMIN' && existingContent.userId !== user.id) {
             throw new ForbiddenException('You are not allowed to delete this educational content');
         }

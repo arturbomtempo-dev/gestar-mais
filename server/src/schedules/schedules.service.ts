@@ -26,7 +26,6 @@ export class SchedulesService {
             throw new BadRequestException('Horário de início deve ser anterior ao horário de fim');
         }
 
-        // Verificar conflito de horários
         const conflictingSchedule = await this.checkTimeConflict(
             createScheduleDto.nurseId,
             createScheduleDto.dayOfWeek,

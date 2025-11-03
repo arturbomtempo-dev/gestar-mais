@@ -29,10 +29,22 @@ export class AppointmentsValidator {
     async validateNurse(nurseId: string) {
         const nurse = await this.prisma.user.findUnique({ where: { id: nurseId } });
         if (!nurse) {
-            throw new NotFoundException('Nurse not found.');
+            throw new NotFoundException('Enfermeira não encontrada.');
         }
         if (nurse.role !== 'NURSE' && nurse.role !== 'ADMIN') {
-            throw new BadRequestException('The specified user does not have the nurse role.');
+            throw new BadRequestException(
+                'O usuário especificado não possui o perfil de enfermeira.'
+            );
+        }
+        if (nurse.role === 'NURSE' && nurse.status === 'DEACTIVATED') {
+            throw new BadRequestException(
+                'Esta enfermeira não está mais disponível para agendamentos.'
+            );
+        }
+        if (nurse.role === 'NURSE' && nurse.status !== 'APPROVED') {
+            throw new BadRequestException(
+                'Esta enfermeira ainda não foi aprovada para atendimentos.'
+            );
         }
         return nurse;
     }
@@ -41,10 +53,12 @@ export class AppointmentsValidator {
         const patient = await this.prisma.user.findUnique({ where: { id: patientId } });
 
         if (!patient) {
-            throw new NotFoundException('Patient not found.');
+            throw new NotFoundException('Paciente não encontrada.');
         }
         if (patient.role !== 'PATIENT') {
-            throw new BadRequestException('The specified user does not have the patient role.');
+            throw new BadRequestException(
+                'O usuário especificado não possui o perfil de paciente.'
+            );
         }
 
         return patient;
@@ -54,24 +68,50 @@ export class AppointmentsValidator {
         const service = await this.prisma.service.findUnique({ where: { id: serviceId } });
 
         if (!service) {
-            throw new NotFoundException('Service not found.');
+            throw new NotFoundException('Serviço não encontrado.');
         }
 
         if (!service.active) {
-            throw new BadRequestException('This service is no longer available.');
+            throw new BadRequestException('Este serviço não está mais disponível.');
         }
         return service;
     }
 
-    validateDateRange(dateString: string) {
+    async validateNurseServiceAssociation(nurseId: string, serviceId: string) {
+        const association = await this.prisma.nurseService.findUnique({
+            where: {
+                nurseId_serviceId: {
+                    nurseId,
+                    serviceId,
+                },
+            },
+        });
+
+        if (!association) {
+            throw new BadRequestException(
+                'A enfermeira selecionada não está autorizada a prestar este serviço. Por favor, escolha outra enfermeira ou serviço.'
+            );
+        }
+
+        return association;
+    }
+
+    validateDateRange(dateString: string, isNurseOrAdmin = false) {
+        const [year, month, day] = dateString.split('-').map(Number);
+        const appointmentDate = new Date(year, month - 1, day);
+        appointmentDate.setHours(0, 0, 0, 0);
+
         const today = new Date();
         today.setHours(0, 0, 0, 0);
 
-        const appointmentDate = new Date(dateString);
-        appointmentDate.setHours(0, 0, 0, 0);
-
-        if (appointmentDate < today) {
-            throw new BadRequestException('Appointment date cannot be earlier than today.');
+        if (isNurseOrAdmin) {
+            if (appointmentDate < today) {
+                throw new BadRequestException('A data da consulta não pode ser anterior a hoje.');
+            }
+        } else {
+            if (appointmentDate <= today) {
+                throw new BadRequestException('A data da consulta deve ser futura.');
+            }
         }
 
         const sixMonthsLater = new Date(today);
@@ -80,7 +120,7 @@ export class AppointmentsValidator {
 
         if (appointmentDate > sixMonthsLater) {
             throw new BadRequestException(
-                'Appointment date cannot be more than 6 months from today.'
+                'A data da consulta não pode ser superior a 6 meses a partir de hoje.'
             );
         }
     }
@@ -92,7 +132,7 @@ export class AppointmentsValidator {
 
         if (schedules.length === 0) {
             throw new BadRequestException(
-                `The nurse is not scheduled to work on the selected day (${translateDayOfWeek(dayOfWeek)}).`
+                `A enfermeira não atende no dia selecionado (${translateDayOfWeek(dayOfWeek)}).`
             );
         }
 
@@ -111,11 +151,11 @@ export class AppointmentsValidator {
 
         if (!isTimeValid) {
             const availableTimes = schedules
-                .map((s) => `${s.startTime} to ${s.endTime}`)
+                .map((s) => `${s.startTime} às ${s.endTime}`)
                 .join(', ');
 
             throw new BadRequestException(
-                `The selected time is not available. Available time ranges: ${availableTimes}.`
+                `O horário selecionado não está disponível. Horários disponíveis: ${availableTimes}.`
             );
         }
 
@@ -149,10 +189,10 @@ export class AppointmentsValidator {
 
         if (!fitsInSchedule) {
             const availableTimes = schedules
-                .map((s) => `${s.startTime} to ${s.endTime}`)
+                .map((s) => `${s.startTime} às ${s.endTime}`)
                 .join(', ');
             throw new BadRequestException(
-                `The appointment (${startTime} to ${endTime}) extends beyond the nurse's working hours. Available time ranges: ${availableTimes}.`
+                `A consulta (${startTime} às ${endTime}) ultrapassa o horário de trabalho da enfermeira. Horários disponíveis: ${availableTimes}.`
             );
         }
     }
@@ -167,9 +207,12 @@ export class AppointmentsValidator {
         const startMinutes = timeToMinutes(startTime);
         const endMinutes = timeToMinutes(endTime);
 
+        const normalizedDate = new Date(date);
+        normalizedDate.setHours(0, 0, 0, 0);
+
         const where: any = {
             nurseId,
-            date,
+            date: normalizedDate,
             status: { in: ['SCHEDULED', 'CONFIRMED'] },
         };
 
@@ -192,7 +235,9 @@ export class AppointmentsValidator {
                 (endMinutes > existingBlockStart && endMinutes <= existingBlockEnd) ||
                 (startMinutes <= existingBlockStart && endMinutes >= existingBlockEnd)
             ) {
-                throw new ConflictException('The nurse is not available at the selected time.');
+                throw new ConflictException(
+                    'A enfermeira não está disponível no horário selecionado.'
+                );
             }
         }
     }
@@ -217,13 +262,21 @@ export class AppointmentsValidator {
         return { isPatient, isNurse, isAdmin };
     }
 
-    validateEditableStatus(appointment: any): void {
+    validateEditableStatus(
+        appointment: any,
+        isNurse: boolean = false,
+        isAdmin: boolean = false
+    ): void {
         if (appointment.status === 'CANCELLED') {
             throw new BadRequestException('Cannot edit a cancelled appointment.');
         }
 
         if (appointment.status === 'COMPLETED') {
             throw new BadRequestException('Cannot edit a completed appointment.');
+        }
+
+        if (appointment.status === 'CONFIRMED' && !isNurse && !isAdmin) {
+            throw new BadRequestException('Patients cannot edit a confirmed appointment.');
         }
     }
 
@@ -296,5 +349,80 @@ export class AppointmentsValidator {
                 'Appointments can only be confirmed before the appointment starts.'
             );
         }
+    }
+
+    // Validações para retornos
+    async validateFollowUpEligibility(originAppointmentId: string) {
+        const originAppointment = await this.prisma.appointment.findUnique({
+            where: { id: originAppointmentId },
+            include: { followUpAppointment: true },
+        });
+
+        if (!originAppointment) {
+            throw new NotFoundException('Consulta original não encontrada.');
+        }
+
+        // Verificar se a consulta original foi completada
+        if (originAppointment.status !== 'COMPLETED') {
+            throw new BadRequestException(
+                'Apenas consultas finalizadas (COMPLETED) podem ter retornos agendados.'
+            );
+        }
+
+        // Verificar se já existe um retorno para esta consulta
+        if (originAppointment.followUpAppointment) {
+            throw new BadRequestException('Esta consulta já possui um retorno agendado.');
+        }
+
+        // Verificar se a consulta foi realizada dentro dos últimos 30 dias
+        const appointmentDate = new Date(originAppointment.date);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const daysDifference = Math.floor(
+            (today.getTime() - appointmentDate.getTime()) / (1000 * 60 * 60 * 24)
+        );
+
+        if (daysDifference > 30) {
+            throw new BadRequestException(
+                'Retornos só podem ser agendados para consultas realizadas nos últimos 30 dias.'
+            );
+        }
+
+        return originAppointment;
+    }
+
+    async validateFollowUpPermission(
+        originAppointment: any,
+        userId: string,
+        userRole: string
+    ): Promise<boolean> {
+        console.log('🔍 Validando permissão para retorno:', {
+            originAppointmentId: originAppointment.id,
+            patientId: originAppointment.patientId,
+            nurseId: originAppointment.nurseId,
+            userId: userId,
+            userRole: userRole,
+        });
+
+        const isPatient = originAppointment.patientId === userId;
+        const isNurse = originAppointment.nurseId === userId;
+        const isAdmin = userRole === 'ADMIN';
+
+        console.log('🔍 Resultados da validação:', {
+            isPatient,
+            isNurse,
+            isAdmin,
+        });
+
+        if (!isPatient && !isNurse && !isAdmin) {
+            console.error('❌ Permissão negada para retorno');
+            throw new BadRequestException(
+                'Você não tem permissão para criar um retorno para esta consulta.'
+            );
+        }
+
+        console.log('✅ Permissão concedida para retorno');
+        return true;
     }
 }

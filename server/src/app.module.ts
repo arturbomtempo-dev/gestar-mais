@@ -1,19 +1,30 @@
 import { Module } from '@nestjs/common';
-import { PrismaModule } from './prisma/prisma.module';
-import { UsersModule } from './users/users.module';
-import { UploadModule } from './upload/upload.module';
+import { ConfigModule } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
+import { ScheduleModule } from '@nestjs/schedule';
+import { AppointmentsModule } from './appointments/appointments.module';
+import { AuthGuard } from './auth/auth.guard';
 import { AuthModule } from './auth/auth.module';
-import { SchedulesModule } from './schedules/schedules.module';
-import { ServicesModule } from './services/services.module';
 import { CategoriesModule } from './categories/categories.module';
 import { EducationalContentsModule } from './educational-contents/educational-contents.module';
-import { AppointmentsModule } from './appointments/appointments.module';
+import { MailModule } from './mail/mail.module';
+import { PrismaModule } from './prisma/prisma.module';
+import { SchedulesModule } from './schedules/schedules.module';
+import { ServicesModule } from './services/services.module';
+import { UploadModule } from './upload/upload.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
     imports: [
+        ConfigModule.forRoot({
+            isGlobal: true,
+            envFilePath: '.env',
+        }),
+        ScheduleModule.forRoot(),
         PrismaModule,
         UsersModule,
         UploadModule,
+        MailModule,
         AuthModule,
         SchedulesModule,
         ServicesModule,
@@ -22,6 +33,11 @@ import { AppointmentsModule } from './appointments/appointments.module';
         AppointmentsModule,
     ],
     controllers: [],
-    providers: [],
+    providers: [
+        {
+            provide: APP_GUARD,
+            useClass: AuthGuard,
+        },
+    ],
 })
 export class AppModule {}

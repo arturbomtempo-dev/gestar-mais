@@ -8,6 +8,6 @@ import { UploadModule } from '../upload/upload.module';
     imports: [PrismaModule, UploadModule],
     controllers: [ServicesController],
     providers: [ServicesService],
-    exports: [ServicesService], // Exporta o service para uso em outros módulos
+    exports: [ServicesService],
 })
 export class ServicesModule {}

@@ -1,37 +1,38 @@
 import {
-    Controller,
-    Get,
-    Post,
     Body,
-    Patch,
-    Param,
+    Controller,
     Delete,
-    UseGuards,
-    Request,
+    Get,
     HttpCode,
     HttpStatus,
-    UseInterceptors,
+    Param,
+    Patch,
+    Post,
+    Request,
     UploadedFile,
+    UseGuards,
+    UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import {
-    ApiTags,
-    ApiOperation,
-    ApiResponse,
-    ApiParam,
-    ApiConsumes,
     ApiBearerAuth,
     ApiBody,
+    ApiConsumes,
+    ApiOperation,
+    ApiParam,
+    ApiResponse,
+    ApiTags,
 } from '@nestjs/swagger';
-import { ServicesService } from './services.service';
+import { Roles } from '@prisma/client';
+import { AuthGuard } from '../auth/auth.guard';
+import { Public } from '../auth/public.decorator';
+import { RequiredRoles } from '../auth/required-roles.decorator';
+import { RoleGuard } from '../auth/role/role.guard';
+import { multerConfig } from '../upload/multer.config';
+import { UploadService } from '../upload/upload.service';
 import { CreateServiceDto } from './dto/create-service.dto';
 import { UpdateServiceDto } from './dto/update-service.dto';
-import { AuthGuard } from '../auth/auth.guard';
-import { RoleGuard } from '../auth/role/role.guard';
-import { RequiredRoles } from '../auth/required-roles.decorator';
-import { Roles } from '@prisma/client';
-import { UploadService } from '../upload/upload.service';
-import { multerConfig } from '../upload/multer.config';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { ServicesService } from './services.service';
 
 @ApiTags('Serviços')
 @Controller('services')
@@ -112,6 +113,7 @@ export class ServicesController {
         });
     }
 
+    @Public()
     @Get()
     @ApiOperation({
         summary: 'Listar todos os serviços',
@@ -122,6 +124,7 @@ export class ServicesController {
         return this.servicesService.findAll();
     }
 
+    @Public()
     @Get('active')
     @ApiOperation({
         summary: 'Listar serviços ativos',
@@ -132,6 +135,7 @@ export class ServicesController {
         return this.servicesService.findAllActive();
     }
 
+    @Public()
     @Get(':id')
     @ApiOperation({
         summary: 'Buscar serviço por ID',
@@ -222,6 +226,7 @@ export class ServicesController {
         return this.servicesService.remove(id);
     }
 
+    @Public()
     @Get(':serviceId/nurses')
     @ApiOperation({
         summary: 'Listar enfermeiras que prestam um serviço',
@@ -252,6 +257,7 @@ export class ServicesController {
         return this.servicesService.getNursesByService(serviceId);
     }
 
+    @Public()
     @Get(':serviceId/categories')
     @ApiOperation({
         summary: 'Listar categorias de um serviço',
