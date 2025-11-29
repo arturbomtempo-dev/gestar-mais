@@ -57,10 +57,17 @@ export class EducationalContentsController {
                     type: 'string',
                     example: 'Dicas de alimentação saudável durante a gestação...',
                 },
-                categoryId: { type: 'string', example: '123e4567-e89b-12d3-a456-426614174000' },
+                categoryIds: {
+                    type: 'array',
+                    items: { type: 'string' },
+                    example: [
+                        '123e4567-e89b-12d3-a456-426614174000',
+                        '223e4567-e89b-12d3-a456-426614174001',
+                    ],
+                },
                 image: { type: 'string', format: 'binary' },
             },
-            required: ['title', 'content', 'categoryId'],
+            required: ['title', 'content', 'categoryIds'],
         },
     })
     @ApiResponse({ status: 201, description: 'Conteúdo criado com sucesso' })
@@ -142,7 +149,14 @@ export class EducationalContentsController {
             properties: {
                 title: { type: 'string', example: 'Alimentação na Gestação - Atualizado' },
                 content: { type: 'string', example: 'Dicas atualizadas sobre alimentação...' },
-                categoryId: { type: 'string', example: '123e4567-e89b-12d3-a456-426614174001' },
+                categoryIds: {
+                    type: 'array',
+                    items: { type: 'string' },
+                    example: [
+                        '123e4567-e89b-12d3-a456-426614174000',
+                        '223e4567-e89b-12d3-a456-426614174001',
+                    ],
+                },
                 image: { type: 'string', format: 'binary' },
             },
         },

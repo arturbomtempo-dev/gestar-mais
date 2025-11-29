@@ -1,4 +1,5 @@
 import {
+    BadRequestException,
     Body,
     Controller,
     Delete,
@@ -274,6 +275,31 @@ export class AppointmentsController {
         return this.appointmentsService.update(id, updateAppointmentDto, user.id, user.role);
     }
 
+    @Patch(':id/confirmPayment')
+    @ApiOperation({
+        summary: 'Confirmar que pagamento foi feito',
+        description: 'Permite a enfermeira confirmar que a paciente ja realizou o pagamento da consulta por métodos externos.'
+    })
+    @ApiParam({ name: 'id', description: 'ID da consulta' })
+    @ApiResponse({
+        status: 200,
+        description: 'Confirmação concluida.',
+    })
+    @ApiResponse({
+        status: 400,
+        description: 'Dados inválidos ou tentativa de concluir pagamento cancelada/completa..',
+    })
+    @ApiResponse({
+        status: 403,
+        description: 'Usuário sem permissão.',
+    })
+    markPaymentConfirmed(
+        @Param('id') id: string,
+        @Request() req: any
+    ) {
+        return this.appointmentsService.markPaymentConfirmed(req.user, id);
+    }
+
     @RequiredRoles(Roles.PATIENT)
     @Patch(':id/confirm')
     @HttpCode(HttpStatus.OK)
@@ -465,5 +491,83 @@ export class AppointmentsController {
     @ApiResponse({ status: 404, description: 'Consulta não encontrada' })
     async getFollowUpChain(@Param('id') id: string) {
         return await this.appointmentsService.getFollowUpChain(id);
+    }
+
+    @Get('nurse/:nurseId/monthly-report')
+    @RequiredRoles(Roles.NURSE, Roles.ADMIN)
+    @ApiOperation({
+        summary: '[ENFERMEIRA/ADMIN] Relatório mensal de consultas',
+        description:
+            'Retorna relatório das consultas COMPLETADAS de uma enfermeira em um mês específico. ' +
+            'Inclui nome da paciente, serviço prestado, data, horário, valor e observações. ' +
+            'Enfermeiras podem ver apenas seus próprios relatórios. Admins podem ver de qualquer enfermeira.',
+    })
+    @ApiParam({
+        name: 'nurseId',
+        description: 'ID da enfermeira',
+        example: '123e4567-e89b-12d3-a456-426614174001',
+    })
+    @ApiQuery({
+        name: 'month',
+        required: true,
+        description: 'Mês do relatório (1-12)',
+        example: 10,
+    })
+    @ApiQuery({
+        name: 'year',
+        required: true,
+        description: 'Ano do relatório',
+        example: 2025,
+    })
+    @ApiResponse({
+        status: 200,
+        description: 'Relatório mensal gerado com sucesso',
+        schema: {
+            example: {
+                nurseName: 'Ana Paula Santos',
+                coren: '123456-SP',
+                month: 10,
+                year: 2025,
+                total: 15,
+                totalValue: 1500.0,
+                appointments: [
+                    {
+                        id: '123e4567-e89b-12d3-a456-426614174000',
+                        patientName: 'Maria Silva',
+                        serviceName: 'Consulta de Pré-natal',
+                        serviceValue: 100.0,
+                        date: '2025-10-15T00:00:00.000Z',
+                        startTime: '14:00',
+                        endTime: '15:00',
+                        observation: 'Primeira consulta',
+                    },
+                ],
+            },
+        },
+    })
+    @ApiResponse({ status: 400, description: 'Parâmetros inválidos (mês ou ano)' })
+    @ApiResponse({ status: 403, description: 'Enfermeira tentando acessar relatório de outra' })
+    @ApiResponse({ status: 404, description: 'Enfermeira não encontrada' })
+    async getMonthlyReport(
+        @Param('nurseId') nurseId: string,
+        @Query('month') month: string,
+        @Query('year') year: string,
+        @Request() req: any
+    ) {
+        const userId = req.user.id;
+        const userRole = req.user.role;
+
+        if (userRole === 'NURSE' && userId !== nurseId) {
+            throw new ForbiddenException('Você só pode visualizar seus próprios relatórios');
+        }
+
+        const monthNumber = parseInt(month);
+        const yearNumber = parseInt(year);
+
+        if (isNaN(monthNumber) || isNaN(yearNumber)) {
+            throw new BadRequestException('Mês e ano devem ser números válidos');
+        }
+
+        return await this.appointmentsService.getMonthlyReport(nurseId, monthNumber, yearNumber);
     }
 }

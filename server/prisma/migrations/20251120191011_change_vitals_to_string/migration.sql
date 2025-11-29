@@ -1,0 +1,6 @@
+-- AlterTable
+ALTER TABLE "medical_records" ALTER COLUMN "bloodPressure" SET DATA TYPE TEXT,
+ALTER COLUMN "heartRate" SET DATA TYPE TEXT,
+ALTER COLUMN "temperature" SET DATA TYPE TEXT,
+ALTER COLUMN "respiratoryRate" SET DATA TYPE TEXT,
+ALTER COLUMN "iron" SET DATA TYPE TEXT;

@@ -40,12 +40,12 @@
         "@nestjs/schedule": "^6.0.1",
         "@nestjs/swagger": "^11.2.1",
         "@nestjs/throttler": "^6.4.0",
-        "@prisma/client": "^6.18.0",
+        "@prisma/client": "^6.19.0",
         "@types/cookie-parser": "^1.4.10",
         "bcrypt": "^6.0.0",
         "class-transformer": "^0.5.1",
         "class-validator": "^0.14.2",
-        "cloudinary": "^1.41.3",
+        "cloudinary": "^2.7.0",
         "cookie-parser": "^1.4.7",
         "handlebars": "^4.7.8",
         "helmet": "^8.1.0",
@@ -76,7 +76,7 @@
         "globals": "^16.0.0",
         "jest": "^30.2.0",
         "prettier": "^3.4.2",
-        "prisma": "^6.18.0",
+        "prisma": "^6.19.0",
         "source-map-support": "^0.5.21",
         "supertest": "^7.0.0",
         "ts-jest": "^29.4.5",
@@ -87,6 +87,8 @@
         "typescript-eslint": "^8.46.2"
     },
     "overrides": {
+        "cloudinary": "^2.7.0",
+        "glob": "^10.5.0",
         "mjml": {
             ".": "npm:empty-module@^0.0.2"
         },

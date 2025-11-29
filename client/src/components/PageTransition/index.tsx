@@ -18,42 +18,21 @@ function LoadingSpinner() {
 export function PageTransition({ children }: { children: React.ReactNode }) {
     const pathname = usePathname()
     const [displayChildren, setDisplayChildren] = useState(children)
-    const [showContent, setShowContent] = useState(true)
-    const [isLoading, setIsLoading] = useState(false)
     const previousPathname = useRef(pathname)
     const { isNavigating, finishNavigation } = useNavigation()
 
     useEffect(() => {
         if (previousPathname.current !== pathname) {
-            const transitionTimer = setTimeout(() => {
-                setDisplayChildren(children)
-                setIsLoading(false)
-                finishNavigation()
-                
-                requestAnimationFrame(() => {
-                    setShowContent(true)
-                })
-            }, 100)
-
+            finishNavigation()
+            
+            setDisplayChildren(children)
             previousPathname.current = pathname
-            return () => clearTimeout(transitionTimer)
         }
     }, [pathname, children, finishNavigation])
 
-    useEffect(() => {
-        if (isNavigating && !isLoading) {
-            setShowContent(false)
-            setIsLoading(true)
-        }
-    }, [isNavigating, isLoading])
-
-    if (isLoading || isNavigating) {
+    if (isNavigating) {
         return <LoadingSpinner />
     }
 
-    return (
-        <div className={`transition-all duration-200 ${showContent ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1'}`}>
-            {displayChildren}
-        </div>
-    )
+    return <>{displayChildren}</>
 }

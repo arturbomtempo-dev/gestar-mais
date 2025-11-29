@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conta criada por enfermeira - Gestar+</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; line-height: 1.6; color: #333; background-color: #f5f5f5; }
+        .container { max-width: 600px; margin: 40px auto; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .header { background: linear-gradient(135deg, #b26be4 0%, #7311d4 100%); color: white; padding: 40px 30px; text-align: center; }
+        .header h1 { font-size: 28px; margin-bottom: 8px; }
+        .content { padding: 30px; }
+        .content h2 { font-size: 20px; color: #1f2937; margin-bottom: 12px; }
+        .content p { font-size: 14px; color: #4b5563; margin-bottom: 12px; }
+        .credentials { background: #f9fafb; border-radius: 8px; padding: 16px; margin: 16px 0; }
+        .credentials p { margin: 6px 0; font-weight: 600; color: #111827; }
+        .note { font-size: 13px; color: #6b7280; margin-top: 18px; }
+        .button { display: inline-block; padding: 12px 28px; background: linear-gradient(135deg, #b26be4 0%, #7311d4 100%); color: white; text-decoration: none; border-radius: 8px; font-weight: 600; }
+        .footer { background: #f9fafb; padding: 20px; text-align: center; border-top: 1px solid #e5e7eb; }
+        .footer p { font-size: 12px; color: #6b7280; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Conta criada por enfermeira</h1>
+            <p>Gestar+ — Informações de acesso</p>
+        </div>
+        <div class="content">
+            <h2>Olá, {{patientName}} 👋</h2>
+            <p>Uma conta foi criada para você pela {{nurseName}} na plataforma <strong>Gestar+</strong>.</p>
+
+            <div class="credentials">
+                <p><strong>E-mail:</strong> {{email}}</p>
+                <p><strong>Senha temporária:</strong> {{password}}</p>
+            </div>
+
+            <p class="note">Recomendamos que, ao acessar pela primeira vez, você altere a sua senha nas configurações do perfil para uma senha de sua preferência.</p>
+
+            <div style="text-align:center; margin-top:18px;">
+                <a href="{{loginUrl}}" class="button">Acessar plataforma</a>
+            </div>
+
+            <p style="margin-top:18px; font-size:13px; color:#6b7280;">Se você não solicitou esse cadastro, entre em contato com a equipe de suporte.</p>
+        </div>
+        <div class="footer">
+            <p>Este é um e-mail automático — por favor não responda.</p>
+            <p>© 2025 Gestar+. Todos os direitos reservados.</p>
+        </div>
+    </div>
+</body>
+</html>

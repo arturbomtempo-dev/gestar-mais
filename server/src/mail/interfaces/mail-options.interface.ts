@@ -45,3 +45,13 @@ export interface AppointmentUpdateMailOptions {
     };
     updatedBy: 'patient' | 'nurse' | 'admin';
 }
+
+export interface AppointmentRatingRequestMailOptions {
+    email: string;
+    patientName: string;
+    nurseName: string;
+    serviceName: string;
+    date: string;
+    time: string;
+    appointmentId: string;
+}

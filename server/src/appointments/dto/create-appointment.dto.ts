@@ -75,4 +75,5 @@ export class CreateAppointmentDto {
     @IsString({ message: 'The observation must be a text string.' })
     @MaxLength(150, { message: 'The observation must be at most 150 characters long.' })
     observation?: string;
+
 }

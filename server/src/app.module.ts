@@ -8,7 +8,10 @@ import { AuthModule } from './auth/auth.module';
 import { CategoriesModule } from './categories/categories.module';
 import { EducationalContentsModule } from './educational-contents/educational-contents.module';
 import { MailModule } from './mail/mail.module';
+import { MedicalRecordsModule } from './medical-records/medical-records.module';
+import { MetricsModule } from './metrics/metrics.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { RatingModule } from './rating/rating.module';
 import { SchedulesModule } from './schedules/schedules.module';
 import { ServicesModule } from './services/services.module';
 import { UploadModule } from './upload/upload.module';
@@ -31,6 +34,9 @@ import { UsersModule } from './users/users.module';
         CategoriesModule,
         EducationalContentsModule,
         AppointmentsModule,
+        RatingModule,
+        MetricsModule,
+        MedicalRecordsModule,
     ],
     controllers: [],
     providers: [

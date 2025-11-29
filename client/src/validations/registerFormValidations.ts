@@ -64,10 +64,21 @@ const validation_register_enfermeira = validation_register_send
         path: ['confirmarSenha'],
     })
 
-export const getValidationSchema = (tipoCadastro: 'Enfermeira' | 'Paciente') => {
-    return tipoCadastro === 'Paciente'
-        ? validation_register_paciente
-        : validation_register_enfermeira
+// For the nurse-created patient flow we want a schema that does not require senha/confirmarSenha
+const validation_register_paciente_nurse = validation_register_paciente.omit({
+    senha: true,
+    confirmarSenha: true,
+})
+
+export const getValidationSchema = (
+    tipoCadastro: 'Enfermeira' | 'Paciente',
+    createdByNurse = false
+) => {
+    if (tipoCadastro === 'Paciente') {
+        return createdByNurse ? validation_register_paciente_nurse : validation_register_paciente
+    }
+
+    return validation_register_enfermeira
 }
 
 export const default_values_register_send = {

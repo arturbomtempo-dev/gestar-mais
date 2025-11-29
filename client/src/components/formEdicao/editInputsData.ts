@@ -1,10 +1,12 @@
+import { Placeholder } from "phosphor-react";
+
 type EditInputField = {
-    name: string
-    type: string
-    label: string
-    placeholder: string
-    readonly?: boolean
-}
+    name: string;
+    type: string;
+    label: string;
+    placeholder: string;
+    readonly?: boolean;
+};
 
 export const getEditInputsData = (TipoEdicao: 'Enfermeira' | 'Paciente'): EditInputField[] => {
     const commonFields = [
@@ -75,7 +77,7 @@ export const getEditInputsData = (TipoEdicao: 'Enfermeira' | 'Paciente'): EditIn
             placeholder: 'Senha do usuário',
             readonly: true, // Campo readonly, mas mostra senha real
         },
-    ]
+    ];
 
     // Inserir campo específico após CPF (posição 1)
     const specificField =
@@ -92,14 +94,14 @@ export const getEditInputsData = (TipoEdicao: 'Enfermeira' | 'Paciente'): EditIn
                   label: 'Número do COREN',
                   placeholder: '',
                   readonly: true,
-              }
+              };
 
     // Inserir o campo específico na posição correta
     const fieldsWithSpecific = [
         ...commonFields.slice(0, 2), // nome, CPF
         specificField,
         ...commonFields.slice(2), // resto dos campos
-    ]
+    ];
 
-    return fieldsWithSpecific
-}
+    return fieldsWithSpecific;
+};

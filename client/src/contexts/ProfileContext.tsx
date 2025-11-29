@@ -2,6 +2,7 @@
 
 import { createContext, useContext, ReactNode } from 'react'
 import { useInvalidateUserData } from '@/hooks/use-user-data'
+import { useQueryClient } from '@tanstack/react-query'
 
 interface ProfileContextType {
   triggerProfileRefresh: () => void
@@ -15,10 +16,11 @@ interface ProfileProviderProps {
 
 export function ProfileProvider({ children }: ProfileProviderProps) {
   const invalidateUserData = useInvalidateUserData()
+  const queryClient = useQueryClient()
 
   const triggerProfileRefresh = () => {
-    // Invalida cache do React Query ao invés de usar contador
     invalidateUserData()
+    queryClient.invalidateQueries({ predicate: (query) => Array.isArray(query.queryKey) && query.queryKey[0] === 'nurses' })
   }
 
   return (

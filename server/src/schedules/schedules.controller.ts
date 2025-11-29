@@ -1,25 +1,26 @@
 import {
-    Controller,
-    Get,
-    Post,
+    BadRequestException,
     Body,
-    Patch,
-    Param,
+    Controller,
     Delete,
-    ParseUUIDPipe,
+    Get,
     HttpCode,
     HttpStatus,
-    BadRequestException,
+    Param,
+    ParseUUIDPipe,
+    Patch,
+    Post,
     UseGuards,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
-import { SchedulesService } from './schedules.service';
+import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Roles } from '@prisma/client';
+import { AuthGuard } from '../auth/auth.guard';
+import { Public } from '../auth/public.decorator';
+import { RequiredRoles } from '../auth/required-roles.decorator';
+import { RoleGuard } from '../auth/role/role.guard';
 import { CreateScheduleDto, DayOfWeek } from './dto/create-schedule.dto';
 import { UpdateScheduleDto } from './dto/update-schedule.dto';
-import { AuthGuard } from '../auth/auth.guard';
-import { RoleGuard } from '../auth/role/role.guard';
-import { RequiredRoles } from '../auth/required-roles.decorator';
-import { Roles } from '@prisma/client';
+import { SchedulesService } from './schedules.service';
 
 @ApiTags('Horários')
 @Controller('schedules')
@@ -51,6 +52,7 @@ export class SchedulesController {
         return this.schedulesService.findAll();
     }
 
+    @Public()
     @Get('nurse/:nurseId')
     @ApiOperation({
         summary: 'Buscar horários por enfermeira',

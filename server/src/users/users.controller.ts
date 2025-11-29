@@ -25,13 +25,16 @@ import {
     ApiResponse,
     ApiTags,
 } from '@nestjs/swagger';
+import { Roles } from '@prisma/client';
 import { AuthGuard } from 'src/auth/auth.guard';
 import { Public } from 'src/auth/public.decorator';
+import { RequiredRoles } from 'src/auth/required-roles.decorator';
 import { RoleGuard } from 'src/auth/role/role.guard';
 import { ServicesService } from 'src/services/services.service';
 import { multerConfig } from 'src/upload/multer.config';
 import { UploadService } from 'src/upload/upload.service';
 import { SchedulesService } from '../schedules/schedules.service';
+import { CreateUserByNurseDto } from './dto/create-user-by-nurse.dto';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UsersService } from './users.service';
@@ -127,6 +130,73 @@ export class UsersController {
             ...createUserDto,
             imageUrl,
         });
+    }
+
+    @UseGuards(AuthGuard, RoleGuard)
+    @RequiredRoles('NURSE')
+    @Post('nurses/patients')
+    @UseInterceptors(FileInterceptor('image', multerConfig))
+    @ApiBearerAuth('JWT-auth')
+    @ApiConsumes('multipart/form-data')
+    @ApiOperation({
+        summary: 'Criar paciente (Enfermeira)',
+        description:
+            'Rota protegida onde uma enfermeira autenticada pode criar um paciente. Se a senha não for informada, o backend irá gerar uma senha aleatória e enviar por email para a paciente.',
+    })
+    @ApiBody({
+        description: 'Dados do paciente com imagem opcional (enfermeira criando)',
+        schema: {
+            type: 'object',
+            properties: {
+                name: { type: 'string' },
+                cpf: { type: 'string' },
+                email: { type: 'string' },
+                phone: { type: 'string' },
+                cep: { type: 'string' },
+                street: { type: 'string' },
+                number: { type: 'string' },
+                neighborhood: { type: 'string' },
+                city: { type: 'string' },
+                password: { type: 'string' },
+                birthDate: { type: 'string' },
+                image: { type: 'string', format: 'binary' },
+            },
+        },
+    })
+    async createByNurse(
+        @Body() createUserDto: CreateUserByNurseDto,
+        @UploadedFile() file?: Express.Multer.File,
+        @Request() req?: any
+    ) {
+        let imageUrl: string | undefined;
+
+        if (file) {
+            imageUrl = await this.uploadService.uploadImage(file);
+        }
+
+        const creatorName = req?.user?.name || 'Enfermeira';
+
+        // Ensure role is PATIENT when created by nurse unless explicitly provided.
+        // Build a payload object that matches CreateUserDto shape so typing stays safe.
+        const payload: any = {
+            name: createUserDto.name,
+            cpf: createUserDto.cpf,
+            email: createUserDto.email,
+            phone: createUserDto.phone,
+            cep: createUserDto.cep,
+            street: createUserDto.street,
+            number: createUserDto.number,
+            complement: createUserDto.complement,
+            neighborhood: createUserDto.neighborhood,
+            city: createUserDto.city,
+            password: createUserDto.password,
+            coren: createUserDto.coren,
+            birthDate: createUserDto.birthDate,
+            role: createUserDto.role ?? Roles.PATIENT,
+            imageUrl,
+        };
+
+        return this.usersService.create(payload, { createdBy: 'nurse', creatorName });
     }
 
     @Public()
@@ -242,7 +312,7 @@ export class UsersController {
         }
 
         const updateData = imageUrl ? { ...updateUserDto, imageUrl } : updateUserDto;
-        return this.usersService.update(id, updateData);
+        return this.usersService.update(req.user, updateData);
     }
 
     @UseGuards(AuthGuard, RoleGuard)

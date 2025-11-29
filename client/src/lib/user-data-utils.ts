@@ -22,6 +22,7 @@ export function convertUserDataToFormData(
         return {
             ...baseFormData,
             coren: userData.coren || '',
+            bio: userData.bio || '',
         }
     } else {
         const birthDate = userData.birthDate

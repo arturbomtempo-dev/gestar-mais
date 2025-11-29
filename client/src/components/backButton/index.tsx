@@ -7,9 +7,10 @@ import { FaArrowLeftLong } from 'react-icons/fa6'
 type BackButtonProps = {
     texto?: string
     needLoading?: true
+    redirectTo?: string
 }
 
-export function BackButton({ texto, needLoading }: BackButtonProps) {
+export function BackButton({ texto, needLoading, redirectTo }: BackButtonProps) {
     const { startNavigation } = useNavigation()
     const router = useRouter()
 
@@ -17,7 +18,12 @@ export function BackButton({ texto, needLoading }: BackButtonProps) {
         if (needLoading) { //Para paginas que precisam de mostrar loading de navegação, quando estão voltando para rota anterior, como por exemplo: voltar de cadastrar serviços para serviços
         startNavigation() 
         } //Paginas como login e cadastro, não precisam de mostrar esse loading, pois o retorno ja faz o refresh na pagina, troca de rota e ja faz o loading padrão de página
-        router.back()
+        
+        if (redirectTo) {
+            router.push(redirectTo)
+        } else {
+            router.back()
+        }
     }
 
     return (

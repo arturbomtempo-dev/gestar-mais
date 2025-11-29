@@ -10,6 +10,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { User } from './entities/user.entity';
 
 @Injectable()
 export class UsersService {
@@ -18,7 +19,10 @@ export class UsersService {
         private mailService: MailService
     ) {}
 
-    async create(createUserDto: CreateUserDto & { imageUrl?: string }) {
+    async create(
+        createUserDto: CreateUserDto & { imageUrl?: string },
+        options?: { createdBy?: 'nurse'; creatorName?: string }
+    ) {
         if ((createUserDto as any).bio !== undefined && createUserDto.role !== 'NURSE') {
             throw new ForbiddenException('Only users with role NURSE can have a bio');
         }
@@ -40,10 +44,21 @@ export class UsersService {
 
         const status = createUserDto.role === 'NURSE' ? 'PENDING' : 'APPROVED';
 
+        // If created by a nurse and no password provided, generate a secure random password
+        let generatedPassword: string | undefined = undefined;
+        if (options?.createdBy === 'nurse' && !createUserDto.password) {
+            generatedPassword = this.generateRandomPassword(12);
+        }
+
+        const passwordToHash = generatedPassword ?? (createUserDto.password as string | undefined);
+        if (!passwordToHash) {
+            throw new BadRequestException('Password is required');
+        }
+
         const newUser = await this.prismaService.user.create({
             data: {
                 ...createUserDto,
-                password: bcrypt.hashSync(createUserDto.password, 10),
+                password: bcrypt.hashSync(passwordToHash, 10),
                 imageUrl: createUserDto.imageUrl,
                 birthDate: createUserDto.birthDate ? new Date(createUserDto.birthDate) : undefined,
                 status,
@@ -51,12 +66,22 @@ export class UsersService {
         });
 
         try {
-            await this.mailService.sendWelcomeEmail({
-                email: newUser.email,
-                name: newUser.name,
-                role: newUser.role,
-                userEmail: newUser.email,
-            });
+            if (options?.createdBy === 'nurse') {
+                // Send a special email informing the patient that a nurse created the account and providing credentials
+                await this.mailService.sendPatientCreatedByNurseEmail({
+                    email: newUser.email,
+                    patientName: newUser.name,
+                    nurseName: options.creatorName || 'Enfermeira',
+                    password: generatedPassword || createUserDto.password || '',
+                });
+            } else {
+                await this.mailService.sendWelcomeEmail({
+                    email: newUser.email,
+                    name: newUser.name,
+                    role: newUser.role,
+                    userEmail: newUser.email,
+                });
+            }
         } catch (error) {
             console.error('Erro ao enviar e-mail de boas-vindas:', error);
         }
@@ -64,14 +89,64 @@ export class UsersService {
         return newUser;
     }
 
+    private generateRandomPassword(length = 12): string {
+        const letters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const numbers = '0123456789';
+        const specials = '!@#$%^&*()-_=+[]{};:,.<>?';
+        const all = letters + numbers + specials;
+
+        // ensure at least one of each
+        let password = '';
+        password += letters[Math.floor(Math.random() * letters.length)];
+        password += numbers[Math.floor(Math.random() * numbers.length)];
+        password += specials[Math.floor(Math.random() * specials.length)];
+
+        for (let i = password.length; i < length; i++) {
+            password += all[Math.floor(Math.random() * all.length)];
+        }
+
+        // shuffle
+        return password
+            .split('')
+            .sort(() => 0.5 - Math.random())
+            .join('');
+    }
+
     findAll() {
         return this.prismaService.user.findMany();
     }
 
-    findOne(id: string) {
-        return this.prismaService.user.findUnique({
+    async findOne(id: string) {
+        const user = await this.prismaService.user.findUnique({
             where: { id },
+            include: {
+                nurseServices: {
+                    include: {
+                        service: {
+                            select: {
+                                id: true,
+                                title: true,
+                                description: true,
+                                value: true,
+                                imageUrl: true,
+                            },
+                        },
+                    },
+                },
+            },
         });
+
+        if (!user) return null;
+
+        // Se for enfermeira, mapeia os serviços
+        if (user.role === 'NURSE') {
+            return {
+                ...user,
+                services: user.nurseServices?.map((ns) => ns.service) || [],
+            };
+        }
+
+        return user;
     }
 
     findAllNurses() {
@@ -124,15 +199,20 @@ export class UsersService {
             );
     }
 
-    async update(id: string, updateUserDto: UpdateUserDto & { imageUrl?: string }): Promise<any> {
+    async update(user: User, updateUserDto: UpdateUserDto & { imageUrl?: string }): Promise<any> {
+       
+        const userEntity = Object.assign(new User(), user) as User;
+        
+        const id = userEntity.id
         const existingUser = await this.prismaService.user.findUnique({
             where: { id },
         });
 
+        
         if (!existingUser) {
             throw new NotFoundException(`User with ID ${id} not found`);
         }
-
+        
         const updateData = { ...updateUserDto };
 
         if (updateUserDto.imageUrl) {
@@ -158,7 +238,7 @@ export class UsersService {
         }
 
         if (
-            this.isNurse(existingUser) &&
+            userEntity.isNurse() &&
             updateData.coren &&
             updateData.coren !== existingUser.coren
         ) {
@@ -173,7 +253,7 @@ export class UsersService {
             }
         }
 
-        if (this.isPatient(existingUser) && updateData.birthDate) {
+        if (userEntity.isPatient() && updateData.birthDate) {
             const birthDate = new Date(updateData.birthDate);
             const minBirthDate = new Date();
             minBirthDate.setFullYear(minBirthDate.getFullYear() - 10);
@@ -185,15 +265,15 @@ export class UsersService {
             (updateData as any).birthDate = birthDate;
         }
 
-        if (this.isPatient(existingUser) && updateData.coren) {
+        if (userEntity.isPatient() && updateData.coren) {
             throw new ForbiddenException('Patients cannot edit COREN');
         }
 
-        if (this.isNurse(existingUser) && updateData.birthDate) {
+        if (userEntity.isNurse() && updateData.birthDate) {
             throw new ForbiddenException('Nurses cannot edit birth date');
         }
 
-        if (!this.isNurse(existingUser) && updateData.bio) {
+        if (!userEntity.isNurse() && updateData.bio) {
             throw new ForbiddenException('Only nurses can have bio');
         }
 
@@ -231,13 +311,6 @@ export class UsersService {
         });
     }
 
-    private isPatient(user: any): boolean {
-        return user?.role === 'PATIENT';
-    }
-
-    private isNurse(user: any): boolean {
-        return user?.role === 'NURSE';
-    }
 
     async getAllNurses() {
         return this.prismaService.user.findMany({

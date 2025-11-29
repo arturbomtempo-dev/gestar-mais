@@ -43,7 +43,13 @@ const dayMapping: Record<string, DayOfWeek> = {
     Sábado: 'SATURDAY',
 }
 
-export function SelecionarHorarios() {
+type SelecionarHorariosProps ={
+    viewMode: boolean
+    selectedNurseId?: string
+    nurseName?: string
+}
+
+export function SelecionarHorarios({viewMode, selectedNurseId, nurseName}: SelecionarHorariosProps) {
     const dias = [
         'Segunda-feira',
         'Terça-feira',
@@ -122,11 +128,17 @@ export function SelecionarHorarios() {
     }
 
     useEffect(() => {
+        if (viewMode && selectedNurseId) {
+            setNurseId(selectedNurseId)
+            loadSchedules(selectedNurseId)
+            return
+        }
+
         if (userData?.id && !isPatient) {
             setNurseId(userData.id)
             loadSchedules(userData.id)
         }
-    }, [userData, isPatient])
+    }, [userData, isPatient, viewMode, selectedNurseId])
 
     const loadSchedules = async (userId?: string) => {
         const id = userId || nurseId
@@ -134,7 +146,8 @@ export function SelecionarHorarios() {
 
         try {
             setLoading(true)
-            const response = await api.get(`/users/${id}/schedules`)
+            const endpoint = viewMode ? `/schedules/nurse/${id}` : `/users/${id}/schedules`
+            const response = await api.get(endpoint)
             const schedules: Schedule[] = response.data
 
             const schedulesByDay = dias.reduce(
@@ -345,9 +358,9 @@ export function SelecionarHorarios() {
         }
     }
 
-    if (userLoading) return null
+    if (userLoading && !viewMode) return null
 
-    if (isPatient) return null
+    if (isPatient && !viewMode) return null
 
     return (
         <Dialog
@@ -361,19 +374,22 @@ export function SelecionarHorarios() {
             }}
         >
             <DialogTrigger asChild>
-                <Button className="hover:bg-hover cursor-pointer" onClick={() => setIsOpen(true)}>
-                    Selecionar horários <Clock />
+                <Button className="hover:bg-hover cursor-pointer">
+                    <span className="inline-flex items-center gap-2">
+                        <span className="truncate">{viewMode ? 'Ver horários' : 'Selecionar horários'}</span>
+                        <span className="hidden sm:inline-block"><Clock className="h-4 w-4"/></span>
+                    </span>
                 </Button>
             </DialogTrigger>
             <DialogContent className="[&>button]:hover:bg-primary [&>button]:hover:text-white [&>button]:transition [&>button]:ease-in-out [&>button]:duration [&>button]:rounded-md [&>button]:p-2 [&>button]:cursor-pointer  mx-auto max-h-[85vh] overflow-y-auto sm:max-w-[600px] ">
                 <DialogHeader>
                     <DialogTitle>Horários de atendimento</DialogTitle>
                     <DialogDescription>
-                        Selecione os horários de disponibilidade para cada dia.
+                        {viewMode ? `Horários de atendimento de ${nurseName || 'enfermeira'}` : 'Selecione os horários de disponibilidade para cada dia.'}
                     </DialogDescription>
                 </DialogHeader>
 
-                {loading ? (
+                {loading && !viewMode ? (
                     <div className="flex justify-center py-8">
                         <Loader2 className="h-6 w-6 animate-spin" />
                     </div>
@@ -389,16 +405,18 @@ export function SelecionarHorarios() {
                                         <Label className="flex-1 text-sm font-semibold">
                                             {dia}
                                         </Label>
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={() => addSlot(dia)}
-                                            disabled={saving}
-                                            className="bg-primary hover:bg-hover cursor-pointer text-white hover:text-white"
-                                        >
-                                            Adicionar <Plus className="h-4 w-4 text-white" />
-                                        </Button>
+                                        {!viewMode && (
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() => addSlot(dia)}
+                                                disabled={false}
+                                                className="bg-primary hover:bg-hover cursor-pointer text-white hover:text-white"
+                                            >
+                                                <span className="inline-flex items-center gap-2"><span className="hidden sm:inline-block"><Plus className="h-4 w-4 text-white" /></span>Adicionar</span>
+                                            </Button>
+                                        )}
                                     </div>
 
                                     <div className="space-y-3">
@@ -407,94 +425,122 @@ export function SelecionarHorarios() {
                                                 Sem horários
                                             </p>
                                         ) : (
-                                            horarios[dia].map((schedule) => (
+                                            horarios[dia].filter(schedule => !viewMode || schedule.isAvailable).map((schedule) => (
                                                 <div
                                                     key={schedule.id}
                                                     className="space-y-2 border-b p-1.5 last:border-b-0 sm:p-2"
                                                 >
                                                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                                                        {/* Inputs - aparecem primeiro em mobile */}
+                                                        {/* Horários - texto no viewMode, inputs no modo de edição */}
                                                         <div className="order-1 flex min-w-0 flex-1 items-center gap-1 sm:order-2 sm:gap-2">
-                                                            <div className="relative min-w-0 flex-1">
-                                                                <Clock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground hidden sm:block" />
-                                                                <Input
-                                                                    type="time"
-                                                                    value={schedule.startTime}
-                                                                    onChange={(e) =>
-                                                                        updateSlot(
-                                                                            dia,
-                                                                            schedule,
-                                                                            'startTime',
-                                                                            e.target.value
-                                                                        )
-                                                                    }
-                                                                    className={`${!schedule.isAvailable ? 'text-muted-foreground bg-gray-50' : 'bg-background'} pl-3 sm:pl-10 min-w-0 flex-1 appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none ${validationErrors[schedule.id] ? 'border-red-500' : ''} md:text-base`}
-                                                                    disabled={
-                                                                        saving || !schedule.isAvailable
-                                                                    }
-                                                                />
-                                                            </div>
-                                                            <span
-                                                                className={`${!schedule.isAvailable ? 'text-muted-foreground' : 'text-black'} flex-shrink-0 text-xs whitespace-nowrap`}
-                                                            >
-                                                                às
-                                                            </span>
-                                                            <div className="relative min-w-0 flex-1">
-                                                                <Clock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground hidden sm:block" />
-                                                                <Input
-                                                                    type="time"
-                                                                    value={schedule.endTime}
-                                                                    onChange={(e) =>
-                                                                        updateSlot(
-                                                                            dia,
-                                                                            schedule,
-                                                                            'endTime',
-                                                                            e.target.value
-                                                                        )
-                                                                    }
-                                                                    className={`${!schedule.isAvailable ? 'text-muted-foreground bg-gray-50' : 'bg-background'} pl-3 sm:pl-10 min-w-0 flex-1 appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none ${validationErrors[schedule.id] ? 'border-red-500' : ''} md:text-base`}
-                                                                    disabled={
-                                                                        saving || !schedule.isAvailable
-                                                                    }
-                                                                />
-                                                            </div>
+                                                            {viewMode ? (
+                                                                // Modo de visualização: texto em formato de balões separados
+                                                                <>
+                                                                    <div className="relative min-w-0 flex-1">
+                                                                        <Clock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground hidden sm:block" />
+                                                                        <div className="px-3 py-2 sm:pl-10 bg-gray-50 rounded-md border text-gray-900 font-medium text-sm flex items-center min-h-[40px]">
+                                                                            {schedule.startTime}
+                                                                        </div>
+                                                                    </div>
+                                                                    <span className="text-gray-900 flex-shrink-0 text-xs whitespace-nowrap">
+                                                                        às
+                                                                    </span>
+                                                                    <div className="relative min-w-0 flex-1">
+                                                                        <Clock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground hidden sm:block" />
+                                                                        <div className="px-3 py-2 sm:pl-10 bg-gray-50 rounded-md border text-gray-900 font-medium text-sm flex items-center min-h-[40px]">
+                                                                            {schedule.endTime}
+                                                                        </div>
+                                                                    </div>
+                                                                </>
+                                                            ) : (
+                                                                // Modo de edição: inputs
+                                                                <>
+                                                                    <div className="relative min-w-0 flex-1">
+                                                                        <Clock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground hidden sm:block" />
+                                                                        <Input
+                                                                            type="time"
+                                                                            value={schedule.startTime}
+                                                                            onChange={(e) =>
+                                                                                updateSlot(
+                                                                                    dia,
+                                                                                    schedule,
+                                                                                    'startTime',
+                                                                                    e.target.value
+                                                                                )
+                                                                            }
+                                                                            className={`${!schedule.isAvailable ? 'text-muted-foreground bg-gray-50' : 'bg-background'} pl-3 sm:pl-10 min-w-0 flex-1 appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none ${validationErrors[schedule.id] ? 'border-red-500' : ''} md:text-base`}
+                                                                            disabled={
+                                                                                !schedule.isAvailable
+                                                                            }
+                                                                        />
+                                                                    </div>
+                                                                    <span
+                                                                        className={`${!schedule.isAvailable ? 'text-muted-foreground' : 'text-black'} flex-shrink-0 text-xs whitespace-nowrap`}
+                                                                    >
+                                                                        às
+                                                                    </span>
+                                                                    <div className="relative min-w-0 flex-1">
+                                                                        <Clock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground hidden sm:block" />
+                                                                        <Input
+                                                                            type="time"
+                                                                            value={schedule.endTime}
+                                                                            onChange={(e) =>
+                                                                                updateSlot(
+                                                                                    dia,
+                                                                                    schedule,
+                                                                                    'endTime',
+                                                                                    e.target.value
+                                                                                )
+                                                                            }
+                                                                            className={`${!schedule.isAvailable ? 'text-muted-foreground bg-gray-50' : 'bg-background'} pl-3 sm:pl-10 min-w-0 flex-1 appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none ${validationErrors[schedule.id] ? 'border-red-500' : ''} md:text-base`}
+                                                                            disabled={
+                                                                                !schedule.isAvailable
+                                                                            }
+                                                                        />
+                                                                    </div>
+                                                                </>
+                                                            )}
                                                         </div>
 
                                                         {/* Botões - aparecem depois em mobile, juntos na mesma linha */}
                                                         <div className="order-2 flex items-center gap-2 sm:order-1 sm:contents">
-                                                            <Button
-                                                                type="button"
-                                                                variant="outline"
-                                                                size="sm"
-                                                                onClick={() =>
-                                                                    handleToggleAvailability(
-                                                                        dia,
-                                                                        schedule
-                                                                    )
-                                                                }
-                                                                disabled={saving}
-                                                                className={`h-8 flex-1 cursor-pointer px-2 text-xs whitespace-nowrap sm:h-9 sm:min-w-[110px] sm:flex-none sm:px-3 sm:text-sm ${schedule.isAvailable
-                                                                        ? 'bg-primary hover:bg-hover border-primary text-white hover:text-white'
-                                                                        : 'text-primary hover:bg-primary border-primary bg-white hover:text-white'
-                                                                    }`}
-                                                            >
-                                                                {schedule.isAvailable
-                                                                    ? 'Desabilitar'
-                                                                    : 'Habilitar'}
-                                                            </Button>
+                                                            {!viewMode ? (
+                                                                <>
+                                                                    <Button
+                                                                        type="button"
+                                                                        variant="outline"
+                                                                        size="sm"
+                                                                        onClick={() =>
+                                                                            handleToggleAvailability(
+                                                                                dia,
+                                                                                schedule
+                                                                            )
+                                                                        }
+                                                                        disabled={false}
+                                                                        className={`h-8 flex-1 cursor-pointer px-2 text-xs whitespace-nowrap sm:h-9 sm:min-w-[110px] sm:flex-none sm:px-3 sm:text-sm ${schedule.isAvailable
+                                                                                ? 'bg-primary hover:bg-hover border-primary text-white hover:text-white'
+                                                                                : 'text-primary hover:bg-primary border-primary bg-white hover:text-white'
+                                                                            }`}
+                                                                    >
+                                                                        {schedule.isAvailable
+                                                                            ? 'Desabilitar'
+                                                                            : 'Habilitar'}
+                                                                    </Button>
 
-                                                            <Button
-                                                                type="button"
-                                                                variant="ghost"
-                                                                size="sm"
-                                                                onClick={() =>
-                                                                    removeSlot(dia, schedule)
-                                                                }
-                                                                disabled={saving}
-                                                                className="h-8 w-8 flex-shrink-0 cursor-pointer p-0 hover:bg-red-400 sm:order-3 sm:h-9 sm:w-9"
-                                                            >
-                                                                <Trash2 className="h-4 w-4" />
-                                                            </Button>
+                                                                    <Button
+                                                                        type="button"
+                                                                        variant="ghost"
+                                                                        size="sm"
+                                                                        onClick={() =>
+                                                                            removeSlot(dia, schedule)
+                                                                        }
+                                                                        disabled={false}
+                                                                        className="h-8 w-8 flex-shrink-0 cursor-pointer p-0 hover:bg-red-400 sm:order-3 sm:h-9 sm:w-9"
+                                                                    >
+                                                                        <Trash2 className="h-4 w-4" />
+                                                                    </Button>
+                                                                </>
+                                                            ) : null}
                                                         </div>
                                                     </div>
 
@@ -517,30 +563,32 @@ export function SelecionarHorarios() {
                     <DialogClose asChild>
                         <Button
                             variant="outline"
-                            disabled={saving}
+                            disabled={viewMode ? false : saving}
                             onClick={() => setIsOpen(false)}
                             className="cursor-pointer hover:bg-gray-200"
                         >
-                            Cancelar
+                            {viewMode ? 'Fechar' : 'Cancelar'}
                         </Button>
                     </DialogClose>
-                    <Button
-                        onClick={saveAllChanges}
-                        disabled={saving}
-                        className="hover:bg-hover cursor-pointer"
-                    >
-                        {saving ? (
-                            <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                Salvando...
-                            </>
-                        ) : (
-                            <>
-                                <Save className="h-4 w-4 sm:mr-2" />
-                                Salvar
-                            </>
-                        )}
-                    </Button>
+                    {!viewMode && (
+                        <Button
+                            onClick={saveAllChanges}
+                            disabled={saving}
+                            className="hover:bg-hover cursor-pointer"
+                        >
+                            {saving ? (
+                                <>
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    Salvando...
+                                </>
+                            ) : (
+                                <>
+                                    <Save className="hidden sm:inline-block h-4 w-4 sm:mr-2" />
+                                    Salvar
+                                </>
+                            )}
+                        </Button>
+                    )}
                 </DialogFooter>
             </DialogContent>
         </Dialog>

@@ -10,6 +10,7 @@ import React, { useEffect, useState } from 'react';
 import { LuLoader } from 'react-icons/lu';
 import { getEditInputsData } from '../formEdicao/editInputsData';
 import { SelecionarHorarios } from '../selecionarHorarios';
+import { Pencil } from 'lucide-react';
 
 type ProfileFormProps = {
     TipoPerfil: 'Enfermeira' | 'Paciente';
@@ -95,8 +96,8 @@ export function ProfileForm({ TipoPerfil }: ProfileFormProps) {
     return (
         <div className="bg-muted min-h-screen p-4">
             <div className="mx-auto max-w-4xl rounded-lg bg-white p-6 shadow-lg md:px-10 my-20 md:my-10">
-                <div className="mb-6 flex flex-col items-center gap-6 md:flex-row md:items-start">
-                    <div className="relative mb-0 h-24 w-24 overflow-hidden rounded-full bg-primary-light md:h-28 md:w-28">
+                <div className="mb-6 flex flex-col items-center gap-6 lg:flex-row lg:items-start">
+                    <div className="relative mb-0 h-24 w-24 overflow-hidden rounded-full bg-primary-light lg:h-28 lg:w-28">
                         {profileImage && profileImage !== '/GestarMaisLogo.png' ? (
                             <Image
                                 src={profileImage}
@@ -112,14 +113,16 @@ export function ProfileForm({ TipoPerfil }: ProfileFormProps) {
                         )}
                     </div>
 
-                    <div className="text-center md:my-8 md:text-left">
+                    <div className={`text-center ${!userData?.bio ? 'lg:my-8': ''} lg:text-left`}>
                         <h1 className="text-foreground text-2xl font-bold">
                             {displayName || userDisplayInfo.nome}
                         </h1>
-                        <p className="text-muted-foreground">{userDisplayInfo.subtitulo}</p>
+                        <p className="text-muted-foreground mt-1 max-w-xs sm:max-w-md md:max-w-xl px-4 sm:px-0 lg:max-w-md break-words md:mx-0">
+                            {userData?.bio ? userData.bio : userDisplayInfo.subtitulo}
+                        </p>
                     </div>
 
-                    <div className="md:ml-auto md:mt-2 flex flex-col gap-4">
+                    <div className="flex flex-row gap-4  lg:flex-col lg:ml-auto lg:mt-2">
                         <Button
                             type="button"
                             onClick={() => {
@@ -130,12 +133,14 @@ export function ProfileForm({ TipoPerfil }: ProfileFormProps) {
                                         : '/editar-dados-paciente'
                                 );
                             }}
-                            className="w-max-[200px] bg-primary hover:bg-hover flex-2 cursor-pointer py-3 duration-200 ease-in-out"
+                            className="w-max-[200px] bg-primary hover:bg-hover flex-2 cursor-pointer duration-200 ease-in-out order-2 lg:order-1"
                         >
                             Editar Perfil
+                            <Pencil className="hidden sm:inline-block h-5 w-5 ml-2" />
                         </Button>
-                        <div className=''>
-                        <SelecionarHorarios />
+
+                        <div className="order-1 lg:order-2">
+                            <SelecionarHorarios viewMode={false}/>
                         </div>
                     </div>
                 </div>

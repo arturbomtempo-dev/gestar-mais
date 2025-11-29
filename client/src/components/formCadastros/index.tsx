@@ -1,34 +1,34 @@
 'use client'
-import { Input } from '../ui/input'
-import { MaskedInput } from '../ui/masked-input'
-import { useForm } from 'react-hook-form'
-import { FormControl, FormField, FormItem, FormMessage, Form, FormLabel } from '../ui/form'
-import { Button } from '../ui/button'
-import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
-import { Calendar } from '../ui/calendar'
-import { CalendarIcon } from 'lucide-react'
-import z from 'zod'
-import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { getInputsData } from '@/components/formCadastros/registerInputsData'
+import { ImageUpload } from '@/components/imageUpload'
+import { StepperCadastro } from '@/components/stepperCadastro'
+import { useAuth } from '@/hooks/use-auth'
 import {
     default_values_register_send,
     getValidationSchema,
 } from '@/validations/registerFormValidations'
 import {
-    step1ValidationPaciente,
     step1ValidationEnfermeira,
+    step1ValidationPaciente,
     step2Validation,
     step3Validation,
 } from '@/validations/stepValidations'
-import { getInputsData } from '@/components/formCadastros/registerInputsData'
-import { StepperCadastro } from '@/components/stepperCadastro'
-import { PasswordInput } from '../password-input'
-import { ImageUpload } from '@/components/imageUpload'
-import { api, fetchAddressByCep } from '../../lib/axios'
-import { toast } from 'sonner'
+import { CalendarIcon } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import { useForm } from 'react-hook-form'
 import { FaArrowLeftLong } from 'react-icons/fa6'
+import { toast } from 'sonner'
+import { z } from 'zod'
+import { api, fetchAddressByCep } from '../../lib/axios'
+import { PasswordInput } from '../password-input'
+import { Button } from '../ui/button'
+import { Calendar } from '../ui/calendar'
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '../ui/form'
+import { Input } from '../ui/input'
+import { MaskedInput } from '../ui/masked-input'
+import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
 
-// Função utilitária para criar data local sem problemas de timezone
 const createLocalDate = (dateString: string): Date => {
     const date = new Date(dateString + 'T00:00:00')
     return date
@@ -48,9 +48,23 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
 
     const router = useRouter()
 
-    const validationSchema = getValidationSchema(TipoCadastro)
-    const form = useForm<z.infer<typeof validationSchema>>({
-        defaultValues: default_values_register_send,
+    const { user } = useAuth()
+
+    const isNurseCreatingPatient = !!user && user.role === 'NURSE' && TipoCadastro === 'Paciente'
+
+        // Get validation schema. If a logged-in nurse creates a patient, use the schema without senha fields
+        const validationSchema = getValidationSchema(TipoCadastro, isNurseCreatingPatient)
+
+    // Default values: remove senha fields when nurse creating to avoid sending empty strings
+    const defaultValues = { ...default_values_register_send } as any
+    if (isNurseCreatingPatient) {
+        delete defaultValues.senha
+        delete defaultValues.confirmarSenha
+    }
+
+    // useForm typed against the active validation schema
+    const form = useForm<any>({
+        defaultValues,
         mode: 'onChange',
     })
 
@@ -85,13 +99,13 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
             return 'COREN-'
         }
 
-        let processedInput = afterCoren
+        const processedInput = afterCoren
 
         if (!afterCoren.includes('-')) {
             let letters = ''
             let numbers = ''
 
-            for (let char of afterCoren) {
+            for (const char of afterCoren) {
                 if (/[A-Z]/.test(char) && letters.length < 2) {
                     letters += char
                 } else if (/\d/.test(char) && numbers.length < 5) {
@@ -129,7 +143,7 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
         }
     }
 
-    const handleFormSubmit = async (data: z.infer<typeof validationSchema>) => {
+    const handleFormSubmit = async (data: Record<string, any>) => {
         if (isLastStep) {
             if (isLoading) return
             try {
@@ -143,17 +157,16 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                 }
                 const validationResult = validationSchema.safeParse(dataToValidate)
                 if (!validationResult.success) {
-                    validationResult.error.issues.forEach((issue) => {
+                    validationResult.error.issues.forEach((issue: z.ZodIssue) => {
                         if (issue.path.length > 0) {
-                            const fieldName = issue.path[0] as keyof z.infer<
-                                typeof validationSchema
-                            >
-                            form.setError(fieldName, {
+                            const fieldName = String(issue.path[0])
+                            form.setError(fieldName as any, {
                                 type: 'manual',
                                 message: issue.message,
                             })
                         }
                     })
+                    setIsLoading(false)
                     return
                 }
 
@@ -169,6 +182,7 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                     neighborhood: data.bairro,
                     city: data.cidade,
                     password: data.senha,
+                    bio: undefined, 
                     role: TipoCadastro === 'Paciente' ? 'PATIENT' : 'NURSE',
                     ...('dataNascimento' in data &&
                         data.dataNascimento && {
@@ -190,10 +204,13 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                     formData.append('image', profileImage)
                 }
 
-                await api.post('/users', formData, {
+                const url = isNurseCreatingPatient ? '/users/nurses/patients' : '/users'
+
+                await api.post(url, formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data',
                     },
+                    withCredentials: true,
                 })
                 toast.success('Cadastro realizado com sucesso!', {
                     description: 'Agora você pode fazer login no sistema.',
@@ -217,7 +234,7 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
         }
     }
 
-    const validateCurrentStep = async (data: z.infer<typeof validationSchema>) => {
+    const validateCurrentStep = async (data: Record<string, any>) => {
         form.clearErrors()
 
         try {
@@ -235,9 +252,10 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
             return true
         } catch (error) {
             if (error instanceof z.ZodError) {
-                error.issues.forEach((issue) => {
+                error.issues.forEach((issue: z.ZodIssue) => {
                     if (issue.path.length > 0) {
-                        form.setError(issue.path[0] as keyof z.infer<typeof validationSchema>, {
+                        const fieldName = String(issue.path[0])
+                        form.setError(fieldName as any, {
                             type: 'manual',
                             message: issue.message,
                         })
@@ -312,7 +330,7 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                             <FormField
                                 key={input.name}
                                 control={form.control}
-                                name={input.name as keyof z.infer<typeof validationSchema>}
+                                name={input.name as any}
                                 render={({ field }) => {
                                     const mask = getMask(input.name)
 
@@ -467,7 +485,8 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                         ))}
                         {isLastStep && (
                             <>
-                                <FormField
+                                        { !isNurseCreatingPatient && (
+                                        <FormField
                                     control={form.control}
                                     name="senha"
                                     render={({ field }) => (
@@ -486,7 +505,9 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                                         </FormItem>
                                     )}
                                 />
-                                <FormField
+                                        )}
+                                        { !isNurseCreatingPatient && (
+                                        <FormField
                                     control={form.control}
                                     name="confirmarSenha"
                                     render={({ field }) => (
@@ -505,7 +526,8 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                                         </FormItem>
                                     )}
                                 />
-                            </>
+                                        )}
+                                    </>
                         )}
                     </div>
                     <div className="mt-4">

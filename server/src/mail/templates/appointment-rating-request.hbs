@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avalie sua Consulta - Gestar+</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #b26be4 0%, #7311d4 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .content {
+            padding: 40px 30px;
+        }
+        .content h2 {
+            font-size: 22px;
+            color: #1f2937;
+            margin-bottom: 20px;
+        }
+        .content p {
+            font-size: 15px;
+            color: #4b5563;
+            margin-bottom: 16px;
+        }
+        .appointment-card {
+            background: #f3f4f6;
+            border-left: 4px solid #b26be4;
+            border-radius: 8px;
+            padding: 24px;
+            margin: 24px 0;
+        }
+        .appointment-card h3 {
+            font-size: 18px;
+            color: #7311d4;
+            margin-bottom: 16px;
+        }
+        .appointment-detail {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .appointment-detail:last-child {
+            border-bottom: none;
+        }
+        .appointment-detail .icon {
+            width: 40px;
+            font-size: 20px;
+        }
+        .appointment-detail .label {
+            font-weight: 600;
+            color: #7311d4;
+            min-width: 120px;
+        }
+        .appointment-detail .value {
+            color: #1f2937;
+        }
+        .cta-button {
+            display: block;
+            width: 100%;
+            max-width: 320px;
+            margin: 32px auto;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, #b26be4 0%, #7311d4 100%);
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(114, 17, 212, 0.3);
+        }
+        .info-box {
+            background: #e5d0f3;
+            border-left: 4px solid #b26be4;
+            padding: 16px;
+            margin: 24px 0;
+            border-radius: 6px;
+        }
+        .info-box p {
+            margin: 0;
+            color: #7311d4;
+            font-size: 14px;
+        }
+        .footer {
+            background: #f9fafb;
+            padding: 24px 30px;
+            text-align: center;
+            border-top: 1px solid #e5e7eb;
+        }
+        .footer p {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⭐ Avalie sua Consulta</h1>
+        </div>
+        
+        <div class="content">
+            <h2>Olá, {{patientName}}! 👋</h2>
+            
+            <p>Sua consulta foi concluída com sucesso! Sua opinião é muito importante e nos ajuda a melhorar cada vez mais a eficácia e qualidade dos nossos serviços.</p>
+            
+            <div class="appointment-card">
+                <h3>📋 Consulta Realizada</h3>
+                
+                <div class="appointment-detail">
+                    <div class="icon">🩺</div>
+                    <div class="label">Serviço:</div>
+                    <div class="value">{{serviceName}}</div>
+                </div>
+                
+                <div class="appointment-detail">
+                    <div class="icon">👩‍⚕️</div>
+                    <div class="label">Enfermeira:</div>
+                    <div class="value">{{nurseName}}</div>
+                </div>
+                
+                <div class="appointment-detail">
+                    <div class="icon">📅</div>
+                    <div class="label">Data:</div>
+                    <div class="value">{{date}}</div>
+                </div>
+                
+                <div class="appointment-detail">
+                    <div class="icon">🕒</div>
+                    <div class="label">Horário:</div>
+                    <div class="value">{{time}}</div>
+                </div>
+            </div>
+
+            <p style="text-align: center; font-size: 16px; color: #4b5563; margin: 32px 0 24px 0;">Como foi sua experiência?</p>
+
+            <a href="{{ratingUrl}}" class="cta-button">
+                Avaliar Consulta
+            </a>
+            
+            <div class="info-box">
+                <p><strong>💡 Sua avaliação ajuda:</strong> Outras pacientes a escolher profissionais e a enfermeira a melhorar continuamente seus serviços.</p>
+            </div>
+            
+            <p style="text-align: center; color: #6b7280; font-size: 14px;">Leva menos de 1 minuto para avaliar!</p>
+        </div>
+        
+        <div class="footer">
+            <p><strong>Gestar+</strong> - Cuidados Materno-Infantis</p>
+            <p>Este é um e-mail automático, por favor não responda.</p>
+            <p>© 2025 Gestar+. Todos os direitos reservados.</p>
+        </div>
+    </div>
+</body>
+</html>

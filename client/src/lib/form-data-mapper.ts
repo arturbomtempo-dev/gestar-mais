@@ -19,6 +19,7 @@ export function convertFormDataToBackend(formData: any, tipoEdicao: 'Enfermeira'
 
     if (tipoEdicao === 'Enfermeira') {
         if (formData.coren !== undefined) backendData.coren = formData.coren
+        if (formData.bio !== undefined) backendData.bio = formData.bio;
     } else {
         if (formData.dataNascimento !== undefined) {
             backendData.birthDate = formData.dataNascimento
@@ -57,6 +58,7 @@ export function getChangedFields(
 
     if (tipoEdicao === 'Enfermeira') {
         fieldsToCompare.push('coren')
+        fieldsToCompare.push('bio')
     } else {
         fieldsToCompare.push('birthDate')
     }

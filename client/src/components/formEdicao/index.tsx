@@ -1,38 +1,40 @@
 'use client';
-import { useForm } from 'react-hook-form';
+import DeactivateNurseModal from '@/components/deactivateNurseModal';
+import DeleteModal from '@/components/deleteModal';
+import { ImageUpload } from '@/components/imageUpload';
+import { PasswordInput } from '@/components/password-input';
+import { Button } from '@/components/ui/button';
 import {
+    Form,
     FormControl,
     FormField,
     FormItem,
-    FormMessage,
-    Form,
     FormLabel,
+    FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { MaskedInput } from '@/components/ui/masked-input';
-import { Button } from '@/components/ui/button';
-import { PasswordInput } from '@/components/password-input';
-import { useState, useEffect } from 'react';
-import { LuLoader } from 'react-icons/lu';
-import { ImageUpload } from '@/components/imageUpload';
-import DeleteModal from '@/components/deleteModal';
-import { toast } from 'sonner';
+import { useProfile } from '@/contexts/ProfileContext';
+import { useNavigation } from '@/hooks/use-navigation';
+import { UserData, useUserData } from '@/hooks/use-user-data';
+import { getChangedFields } from '@/lib/form-data-mapper';
+import { convertUserDataToFormData, getUserDisplayInfo } from '@/lib/user-data-utils';
 import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { LuLoader } from 'react-icons/lu';
+import { toast } from 'sonner';
 import { z } from 'zod';
 import { getEditInputsData } from './editInputsData';
-import { useUserData, UserData } from '@/hooks/use-user-data';
-import { convertUserDataToFormData, getUserDisplayInfo } from '@/lib/user-data-utils';
-import { getChangedFields } from '@/lib/form-data-mapper';
-import { useNavigation } from '@/hooks/use-navigation';
-import { useProfile } from '@/contexts/ProfileContext';
 
-import { editNurseValidation, defaultNurseEditValues } from '@/validations/editNurseValidations';
-import {
-    editPatientValidation,
-    defaultPatientEditValues,
-} from '@/validations/editPatientValidations';
 import { api } from '@/lib/axios';
+import { defaultNurseEditValues, editNurseValidation } from '@/validations/editNurseValidations';
+import {
+    defaultPatientEditValues,
+    editPatientValidation,
+} from '@/validations/editPatientValidations';
 import { X } from 'lucide-react';
+import { Textarea } from '../ui/textarea';
 
 type FormEdicaoProps = {
     TipoEdicao: 'Enfermeira' | 'Paciente';
@@ -186,7 +188,6 @@ export function FormEdicao({ TipoEdicao }: FormEdicaoProps) {
                 },
             });
 
-            // Atualiza dados locais
             setOriginalData(response.data);
 
             if (response.data.name) {
@@ -201,7 +202,6 @@ export function FormEdicao({ TipoEdicao }: FormEdicaoProps) {
                 setProfileImage(response.data.imageUrl);
             }
 
-            // React Query cuida automaticamente do refetch
             triggerProfileRefresh();
         } catch (error: unknown) {
             if (error instanceof z.ZodError) {
@@ -230,7 +230,7 @@ export function FormEdicao({ TipoEdicao }: FormEdicaoProps) {
 
     const handleCancel = () => {
         startNavigation();
-        const profileUrl = TipoEdicao === 'Enfermeira' ? '/perfil-enfermeira' : '/perfil-gestante';
+        const profileUrl = TipoEdicao === 'Enfermeira' ? '/perfil-enfermeira' : '/perfil-paciente';
         router.push(profileUrl);
     };
 
@@ -239,7 +239,6 @@ export function FormEdicao({ TipoEdicao }: FormEdicaoProps) {
     return (
         <div className="bg-muted min-h-screen p-4">
             <div className="mx-auto max-w-4xl rounded-lg bg-white p-6 shadow-lg md:px-10 my-20 md:my-10">
-                {/* Header com botão de cancelar */}
                 <div className="mb-6 flex justify-end">
                     <Button
                         variant="ghost"
@@ -247,11 +246,10 @@ export function FormEdicao({ TipoEdicao }: FormEdicaoProps) {
                         onClick={handleCancel}
                         className="text-muted-foreground hover:text-foreground cursor-pointer"
                     >
-                    <X/>
+                        <X />
                     </Button>
                 </div>
 
-                {/* Seção de foto e informações básicas*/}
                 <div className="-mt-12 mb-6 flex flex-col items-center gap-6 md:flex-row md:items-start">
                     <ImageUpload
                         onChange={(file) => {
@@ -280,13 +278,30 @@ export function FormEdicao({ TipoEdicao }: FormEdicaoProps) {
                         </h1>
                         <p className="text-muted-foreground">{userDisplayInfo.subtitulo}</p>
                     </div>
-
-                    
                 </div>
 
-                {/* Formulário */}
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-6">
+                        {TipoEdicao === 'Enfermeira' && (
+                            <FormField
+                                control={form.control}
+                                name="bio"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Bio</FormLabel>
+                                        <FormControl>
+                                            <Textarea
+                                                placeholder="Coloque uma Bio para seu perfil"
+                                                className="resize-y min-h-[100px] max-h-96 overflow-auto"
+                                                {...field}
+                                            />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        )}
+
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                             {inputsData.map((input) => {
                                 if (input.readonly && input.name === 'coren') {
@@ -380,7 +395,6 @@ export function FormEdicao({ TipoEdicao }: FormEdicaoProps) {
                             })}
                         </div>
 
-                        {/* Botões de ação */}
                         <div className="flex flex-col gap-4 pt-1 md:flex-row-reverse">
                             <Button
                                 type="submit"
@@ -388,16 +402,19 @@ export function FormEdicao({ TipoEdicao }: FormEdicaoProps) {
                             >
                                 {isUpdating ? 'Atualizando...' : 'Atualizar'}
                             </Button>
-                            <DeleteModal
-                                type="profile"
-                                triggerVariant="button"
-                                triggerText="Excluir Perfil"
-                                triggerClassName="flex-1 py-3"
-                            />
+                            {userData?.role === 'NURSE' ? (
+                                <DeactivateNurseModal triggerClassName="flex-1 py-3" />
+                            ) : (
+                                <DeleteModal
+                                    type="profile"
+                                    triggerVariant="button"
+                                    triggerText="Excluir Perfil"
+                                    triggerClassName="flex-1 py-3"
+                                />
+                            )}
                         </div>
                     </form>
                 </Form>
-
             </div>
         </div>
     );

@@ -26,14 +26,25 @@ export class CreateEducationalContentDto {
     title: string;
 
     @ApiProperty({
-        description: 'ID da categoria à qual o conteúdo pertence',
-        example: '123e4567-e89b-12d3-a456-426614174000',
-        format: 'uuid',
+        description: 'IDs das categorias às quais o conteúdo pertence',
+        example: ['123e4567-e89b-12d3-a456-426614174000', '223e4567-e89b-12d3-a456-426614174001'],
+        type: [String],
+        isArray: true,
     })
-    @IsString()
+    @Transform(({ value }) => {
+        if (typeof value === 'string') {
+            try {
+                return JSON.parse(value);
+            } catch {
+                return [value];
+            }
+        }
+        return value;
+    })
+    @IsArray()
+    @IsUUID('4', { each: true })
     @IsNotEmpty()
-    @IsUUID()
-    categoryId: string;
+    categoryIds: string[];
 
     @ApiProperty({
         description: 'Descrição resumida do conteúdo educacional',

@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import {
     AppointmentCancellationMailOptions,
     AppointmentMailOptions,
+    AppointmentRatingRequestMailOptions,
     AppointmentUpdateMailOptions,
     PasswordResetMailOptions,
     WelcomeMailOptions,
@@ -381,6 +382,70 @@ export class MailService {
         } catch (error) {
             this.logger.error(`Erro ao enviar e-mail de desassociação para ${email}:`, error);
             throw new Error(`Falha ao enviar e-mail de desassociação: ${error.message}`);
+        }
+    }
+
+    async sendPatientCreatedByNurseEmail(options: {
+        email: string;
+        patientName: string;
+        nurseName: string;
+        password: string;
+    }): Promise<void> {
+        const { email, patientName, nurseName, password } = options;
+        const frontendUrl = this.configService.get<string>('FRONTEND_URL', 'http://localhost:3000');
+        const loginUrl = `${frontendUrl}/login`;
+
+        try {
+            await this.mailerService.sendMail({
+                to: email,
+                subject: 'Conta criada por enfermeira - Gestar+',
+                template: 'patient-created-by-nurse',
+                context: {
+                    patientName,
+                    nurseName,
+                    email,
+                    password,
+                    loginUrl,
+                },
+            });
+
+            this.logger.log(
+                `E-mail de criação de paciente enviado para: ${email} (criado por ${nurseName})`
+            );
+        } catch (error) {
+            this.logger.error(`Erro ao enviar e-mail para ${email}:`, error);
+            throw new Error(`Falha ao enviar e-mail de criação de paciente: ${error.message}`);
+        }
+    }
+
+    async sendAppointmentRatingRequest(
+        options: AppointmentRatingRequestMailOptions
+    ): Promise<void> {
+        const { email, patientName, nurseName, serviceName, date, time, appointmentId } = options;
+        const frontendUrl = this.configService.get<string>('FRONTEND_URL', 'http://localhost:3000');
+        const ratingUrl = `${frontendUrl}/avaliar-consulta?appointmentId=${appointmentId}`;
+
+        try {
+            await this.mailerService.sendMail({
+                to: email,
+                subject: 'Avalie sua Consulta - Gestar+',
+                template: 'appointment-rating-request',
+                context: {
+                    patientName,
+                    nurseName,
+                    serviceName,
+                    date,
+                    time,
+                    ratingUrl,
+                },
+            });
+
+            this.logger.log(
+                `E-mail de solicitação de avaliação enviado para: ${email} (Consulta ID: ${appointmentId})`
+            );
+        } catch (error) {
+            this.logger.error(`Erro ao enviar e-mail de avaliação para ${email}:`, error);
+            throw new Error(`Falha ao enviar e-mail de avaliação: ${error.message}`);
         }
     }
 }

@@ -26,9 +26,10 @@ interface DatePickerProps {
   form: UseFormReturn<TEventFormData>;
   field: ControllerRenderProps<TEventFormData, "endDate" | "startDate">;
   isEditing?: boolean;
+  label?: string; 
 }
 
-export function DateTimePicker({ form, field, isEditing }: DatePickerProps) {
+export function DateTimePicker({ form, field, isEditing, label }: DatePickerProps) {
   const { use24HourFormat } = useCalendar();
   function handleDateSelect(date: Date | undefined) {
     if (date) {
@@ -56,7 +57,7 @@ export function DateTimePicker({ form, field, isEditing }: DatePickerProps) {
     <>
       <FormItem>
         <FormLabel htmlFor={field.name} className="required">
-          {field.name === "startDate" ? "Data inicial" : "Data final"}
+          {label || (field.name === "startDate" ? "Data inicial" : "Data final")}
         </FormLabel>
         <Popover>
           <PopoverTrigger asChild>

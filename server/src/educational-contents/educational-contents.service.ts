@@ -21,12 +21,13 @@ export class EducationalContentsService {
         userId: string,
         image?: Express.Multer.File
     ) {
-        const categoryExists = await this.prisma.category.findUnique({
-            where: { id: createEducationalContentDto.categoryId },
+        // Validate all categories exist
+        const categories = await this.prisma.category.findMany({
+            where: { id: { in: createEducationalContentDto.categoryIds } },
         });
 
-        if (!categoryExists) {
-            throw new BadRequestException('Category not found');
+        if (categories.length !== createEducationalContentDto.categoryIds.length) {
+            throw new BadRequestException('One or more categories not found');
         }
 
         let imageUrl: string | undefined;
@@ -42,11 +43,15 @@ export class EducationalContentsService {
         const educationalContent = await this.prisma.educationalContent.create({
             data: {
                 title: createEducationalContentDto.title,
-                categoryId: createEducationalContentDto.categoryId,
                 imageUrl,
                 description: createEducationalContentDto.description,
                 content: createEducationalContentDto.content,
                 userId,
+                categoryEducationalContents: {
+                    create: createEducationalContentDto.categoryIds.map((categoryId) => ({
+                        categoryId,
+                    })),
+                },
                 links: createEducationalContentDto.links
                     ? {
                           create: createEducationalContentDto.links.map((url) => ({ url })),
@@ -54,6 +59,11 @@ export class EducationalContentsService {
                     : undefined,
             },
             include: {
+                categoryEducationalContents: {
+                    include: {
+                        category: true,
+                    },
+                },
                 links: true,
             },
         });
@@ -63,7 +73,14 @@ export class EducationalContentsService {
 
     async findAll() {
         return this.prisma.educationalContent.findMany({
-            include: { links: true },
+            include: {
+                categoryEducationalContents: {
+                    include: {
+                        category: true,
+                    },
+                },
+                links: true,
+            },
             orderBy: {
                 createdAt: 'desc',
             },
@@ -73,7 +90,14 @@ export class EducationalContentsService {
     async findOne(id: string) {
         const educationalContent = await this.prisma.educationalContent.findUnique({
             where: { id },
-            include: { links: true },
+            include: {
+                categoryEducationalContents: {
+                    include: {
+                        category: true,
+                    },
+                },
+                links: true,
+            },
         });
 
         if (!educationalContent) {
@@ -93,8 +117,21 @@ export class EducationalContentsService {
         }
 
         return this.prisma.educationalContent.findMany({
-            where: { categoryId },
-            include: { links: true },
+            where: {
+                categoryEducationalContents: {
+                    some: {
+                        categoryId,
+                    },
+                },
+            },
+            include: {
+                categoryEducationalContents: {
+                    include: {
+                        category: true,
+                    },
+                },
+                links: true,
+            },
             orderBy: {
                 createdAt: 'desc',
             },
@@ -119,13 +156,13 @@ export class EducationalContentsService {
             throw new ForbiddenException('You are not allowed to update this educational content');
         }
 
-        if (updateEducationalContentDto.categoryId) {
-            const categoryExists = await this.prisma.category.findUnique({
-                where: { id: updateEducationalContentDto.categoryId },
+        if (updateEducationalContentDto.categoryIds) {
+            const categories = await this.prisma.category.findMany({
+                where: { id: { in: updateEducationalContentDto.categoryIds } },
             });
 
-            if (!categoryExists) {
-                throw new BadRequestException('Category not found');
+            if (categories.length !== updateEducationalContentDto.categoryIds.length) {
+                throw new BadRequestException('One or more categories not found');
             }
         }
 
@@ -158,11 +195,23 @@ export class EducationalContentsService {
             }
         }
 
+        if (updateEducationalContentDto.categoryIds !== undefined) {
+            await this.prisma.categoryEducationalContent.deleteMany({
+                where: { educationalContentId: id },
+            });
+            if (updateEducationalContentDto.categoryIds.length > 0) {
+                await this.prisma.categoryEducationalContent.createMany({
+                    data: updateEducationalContentDto.categoryIds.map((categoryId) => ({
+                        educationalContentId: id,
+                        categoryId,
+                    })),
+                });
+            }
+        }
+
         const dataToUpdate: any = {};
         if (updateEducationalContentDto.title !== undefined)
             dataToUpdate.title = updateEducationalContentDto.title;
-        if (updateEducationalContentDto.categoryId !== undefined)
-            dataToUpdate.categoryId = updateEducationalContentDto.categoryId;
         if (updateEducationalContentDto.description !== undefined)
             dataToUpdate.description = updateEducationalContentDto.description;
         if (updateEducationalContentDto.content !== undefined)
@@ -172,7 +221,14 @@ export class EducationalContentsService {
         const educationalContent = await this.prisma.educationalContent.update({
             where: { id },
             data: dataToUpdate,
-            include: { links: true },
+            include: {
+                categoryEducationalContents: {
+                    include: {
+                        category: true,
+                    },
+                },
+                links: true,
+            },
         });
 
         return educationalContent;

@@ -13,6 +13,7 @@ export const editNurseValidation = z.object({
     bairro: z.string().min(1, 'Campo de bairro deve ser preenchido.'),
     email: z.email('Deve ser um email válido.'),
     senha: z.string().min(8, 'Senha deve possuir no mínimo 8 caracteres.').optional(),
+    bio: z.string().optional()
 })
 
 export const defaultNurseEditValues = {
@@ -28,4 +29,5 @@ export const defaultNurseEditValues = {
     bairro: 'Esplanada',
     email: 'milenaparecida@gmail.com',
     senha: 'Senha123',
+    bio: '',
 }

@@ -6,6 +6,7 @@ import {
     UnauthorizedException,
 } from '@nestjs/common';
 import bcrypt from 'bcrypt';
+import { User } from 'src/users/entities/user.entity';
 import { MailService } from '../mail/mail.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { ChatbotAppointmentDto } from './dto/chatbot-Chatbot-appointment.dto';
@@ -438,6 +439,47 @@ export class AppointmentsService {
         };
     }
 
+    async markPaymentConfirmed(user: User, id: string) {
+        const userEntity = Object.assign(new User(), user) as User;
+
+        const appointment = await this.findOne(id);
+
+        if (!appointment) {
+            throw new NotFoundException('Appointment not found.');
+        }
+
+        if (userEntity.isNurse()) {
+            if (appointment.nurseId !== userEntity.id) {
+                throw new ForbiddenException(
+                    'You are not allowed to confirm payment for this appointment.'
+                );
+            }
+        } else if (!userEntity.isAdmin()) {
+            throw new ForbiddenException('Only nurses or admins can confirm payments.');
+        }
+
+        if (appointment.status === 'CANCELLED' || appointment.status === 'SCHEDULED') {
+            throw new BadRequestException(
+                'Payment can only be confirmed for appointments with status CONFIRMED or COMPLETED.'
+            );
+        }
+
+        if (appointment.status === 'CONFIRMED' || appointment.status === 'COMPLETED') {
+            const updated = await this.prisma.appointment.update({
+                where: { id },
+                data: {
+                    paymentConfirmed: true,
+                    updatedAt: new Date(),
+                },
+            });
+
+            return {
+                message: 'Payment confirmed successfully.',
+                appointment: updated,
+            };
+        }
+    }
+
     async confirmPublic(id: string) {
         const appointment = await this.findOne(id);
 
@@ -490,6 +532,26 @@ export class AppointmentsService {
                         in: ['SCHEDULED', 'CONFIRMED'],
                     },
                 },
+                include: {
+                    patient: {
+                        select: {
+                            id: true,
+                            name: true,
+                            email: true,
+                        },
+                    },
+                    nurse: {
+                        select: {
+                            id: true,
+                            name: true,
+                        },
+                    },
+                    service: {
+                        select: {
+                            title: true,
+                        },
+                    },
+                },
                 orderBy: [{ date: 'asc' }, { startTime: 'asc' }],
             });
 
@@ -517,6 +579,26 @@ export class AppointmentsService {
                         },
                     });
                     updatedCount++;
+
+                    try {
+                        const formattedDate = formatDateBR(appointment.date);
+                        const formattedTime = `${appointment.startTime} - ${appointment.endTime}`;
+
+                        await this.mailService.sendAppointmentRatingRequest({
+                            email: appointment.patient.email,
+                            patientName: appointment.patient.name,
+                            nurseName: appointment.nurse.name,
+                            serviceName: appointment.service.title,
+                            date: formattedDate,
+                            time: formattedTime,
+                            appointmentId: appointment.id,
+                        });
+                    } catch (emailError) {
+                        console.error(
+                            `Erro ao enviar e-mail de avaliação para consulta ${appointment.id}:`,
+                            emailError
+                        );
+                    }
                 }
             }
 
@@ -761,5 +843,80 @@ export class AppointmentsService {
         }
 
         return chain;
+    }
+
+    async getMonthlyReport(nurseId: string, month: number, year: number) {
+        await this.validator.validateNurse(nurseId);
+
+        if (month < 1 || month > 12) {
+            throw new BadRequestException('Mês deve estar entre 1 e 12');
+        }
+
+        if (year < 2000 || year > 2100) {
+            throw new BadRequestException('Ano inválido');
+        }
+
+        const nurse = await this.prisma.user.findUnique({
+            where: { id: nurseId },
+            select: { name: true, coren: true },
+        });
+
+        const startDate = new Date(Date.UTC(year, month - 1, 1, 0, 0, 0, 0));
+        const endDate = new Date(Date.UTC(year, month, 0, 23, 59, 59, 999));
+
+        const appointments = await this.prisma.appointment.findMany({
+            where: {
+                nurseId,
+                date: {
+                    gte: startDate,
+                    lte: endDate,
+                },
+                status: 'COMPLETED',
+            },
+            include: {
+                nurse: {
+                    select: {
+                        name: true,
+                        coren: true,
+                    },
+                },
+                patient: {
+                    select: {
+                        name: true,
+                    },
+                },
+                service: {
+                    select: {
+                        title: true,
+                        value: true,
+                    },
+                },
+            },
+            orderBy: [{ date: 'asc' }, { startTime: 'asc' }],
+        });
+
+        const totalValue = appointments.reduce(
+            (sum, appointment) => sum + Number(appointment.service.value),
+            0
+        );
+
+        return {
+            nurseName: nurse?.name || '',
+            coren: nurse?.coren || '',
+            month,
+            year,
+            total: appointments.length,
+            totalValue,
+            appointments: appointments.map((appointment) => ({
+                id: appointment.id,
+                patientName: appointment.patient.name,
+                serviceName: appointment.service.title,
+                serviceValue: appointment.service.value,
+                date: appointment.date,
+                startTime: appointment.startTime,
+                endTime: appointment.endTime,
+                observation: appointment.observation,
+            })),
+        };
     }
 }

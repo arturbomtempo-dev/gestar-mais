@@ -1,13 +1,15 @@
+import { api } from '@/lib/axios';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { addMinutes, format } from 'date-fns';
+import { addMinutes, format, parse, setHours, setMinutes } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-import { Button } from './ui/button';
+import { useCalendar } from './calendar-context';
 import { ChangeConfirmationDialog } from './change-confirmation-dialog';
 import { DateTimePicker } from './date-time-picker';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from './ui/form';
-import { Input } from './ui/input';
+import { useDisclosure } from './hooks';
+import type { IEvent } from './interfaces';
 import {
     Modal,
     ModalClose,
@@ -18,14 +20,11 @@ import {
     ModalTitle,
     ModalTrigger,
 } from './responsive-modal';
+import { eventSchema, type TEventFormData } from './schemas';
+import { Button } from './ui/button';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from './ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Textarea } from './ui/textarea';
-import { COLORS } from './constants';
-import { useCalendar } from './calendar-context';
-import { useDisclosure } from './hooks';
-import type { IEvent } from './interfaces';
-import { eventSchema, type TEventFormData } from './schemas';
-import { NURSES, SERVICES } from './types/services';
 
 interface IProps {
     children: ReactNode;
@@ -34,12 +33,148 @@ interface IProps {
     event?: IEvent;
 }
 
+interface Nurse {
+    id: string;
+    name: string;
+    email: string;
+    coren: string;
+    imageUrl: string;
+    picturePath?: string;
+}
+
+interface Service {
+    id: string;
+    title: string;
+    duration: number;
+    price: number;
+    description: string;
+    active: boolean;
+}
+
+interface Schedule {
+    id: string;
+    nurseId: string;
+    dayOfWeek: string;
+    startTime: string;
+    endTime: string;
+    isAvailable: boolean;
+    createdAt: string;
+    updatedAt: string;
+}
+
+function convertWeekDay(day: string): number {
+    const weekDays = {
+        SUNDAY: 0,
+        MONDAY: 1,
+        TUESDAY: 2,
+        WEDNESDAY: 3,
+        THURSDAY: 4,
+        FRIDAY: 5,
+        SATURDAY: 6,
+    };
+    return weekDays[day as keyof typeof weekDays] ?? -1;
+}
+
+function generateTimeSlotsForDay(daySchedules: { startTime: string; endTime: string }[]): string[] {
+    const slots: string[] = [];
+
+    for (const schedule of daySchedules) {
+        const [startHour, startMinute] = schedule.startTime.split(':').map(Number);
+        const [endHour, endMinute] = schedule.endTime.split(':').map(Number);
+
+        let currentHour = startHour;
+        let currentMinute = startMinute;
+
+        while (currentHour < endHour || (currentHour === endHour && currentMinute < endMinute)) {
+            const timeString = `${String(currentHour).padStart(2, '0')}:${String(currentMinute).padStart(2, '0')}`;
+            slots.push(timeString);
+
+            currentMinute += 30;
+            if (currentMinute >= 60) {
+                currentMinute = 0;
+                currentHour += 1;
+            }
+        }
+    }
+
+    return slots;
+}
+
+function isDayAvailable(date: Date, schedules: Schedule[]): boolean {
+    const dayOfWeek = date.getDay();
+    const weekDay = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'][
+        dayOfWeek
+    ];
+
+    return schedules.some((schedule) => schedule.dayOfWeek === weekDay && schedule.isAvailable);
+}
+
+function getWeekdayName(date: Date): string {
+    return format(date, 'EEEE', { locale: ptBR });
+}
+
+function getAvailableDaysText(schedules: Schedule[]): string {
+    const availableDays = new Set<number>();
+
+    for (const schedule of schedules) {
+        if (schedule.isAvailable) {
+            const dayNumber = convertWeekDay(schedule.dayOfWeek);
+            if (dayNumber !== -1) {
+                availableDays.add(dayNumber);
+            }
+        }
+    }
+
+    return Array.from(availableDays)
+        .sort()
+        .map((day) => getWeekdayName(new Date(2023, 0, day + 1)))
+        .join(', ');
+}
+
 export function AddEditEventDialog({ children, startDate, startTime, event }: IProps) {
     const { isOpen, onClose, onToggle } = useDisclosure();
     const { addEvent, updateEvent } = useCalendar();
     const isEditing = !!event;
     const [isConfirmationOpen, setIsConfirmationOpen] = useState(false);
     const [formValues, setFormValues] = useState<TEventFormData | null>(null);
+    const [services, setServices] = useState<Service[]>([]);
+    const [nurses, setNurses] = useState<Nurse[]>([]);
+    const [nurseSchedules, setNurseSchedules] = useState<Schedule[]>([]);
+    const [availableTimes, setAvailableTimes] = useState<string[]>([]);
+    const [selectedNurseId, setSelectedNurseId] = useState<string>('');
+    const [selectedServiceId, setSelectedServiceId] = useState<string>('');
+
+    useEffect(() => {
+        if (isOpen) {
+            const fetchServices = async () => {
+                try {
+                    const response = await api.get<Service[]>('/services/active');
+
+                    const servicesWithNurses = await Promise.all(
+                        response.data.map(async (service) => {
+                            const nursesResponse = await api.get<Nurse[]>(
+                                `/services/${service.id}/nurses`
+                            );
+                            return {
+                                service,
+                                hasNurses: nursesResponse.data.length > 0,
+                            };
+                        })
+                    );
+
+                    const filteredServices = servicesWithNurses
+                        .filter((item) => item.hasNurses)
+                        .map((item) => item.service);
+
+                    setServices(filteredServices);
+                } catch (error) {
+                    console.error('Erro ao buscar serviços:', error);
+                    toast.error('Erro ao carregar os serviços disponíveis');
+                }
+            };
+            fetchServices();
+        }
+    }, [isOpen]);
 
     const initialDates = useMemo(() => {
         if (!isEditing && !event) {
@@ -77,6 +212,32 @@ export function AddEditEventDialog({ children, startDate, startTime, event }: IP
     });
 
     useEffect(() => {
+        const selectedService = services.find((s) => s.title === form.getValues('service'));
+        if (selectedService) {
+            const fetchNurses = async () => {
+                try {
+                    const response = await api.get<Nurse[]>(
+                        `/services/${selectedService.id}/nurses`
+                    );
+                    setNurses(response.data);
+
+                    if (response.data.length === 0) {
+                        form.setValue('nurse', '', { shouldValidate: true });
+                    }
+                } catch (error) {
+                    console.error('Erro ao buscar enfermeiras:', error);
+                    toast.error('Erro ao carregar enfermeiras disponíveis');
+                    setNurses([]);
+                }
+            };
+            fetchNurses();
+        } else {
+            setNurses([]);
+            form.setValue('nurse', '', { shouldValidate: true });
+        }
+    }, [services, form.getValues('service')]);
+
+    useEffect(() => {
         if (isOpen) {
             const getSafeDate = (date: unknown) => {
                 if (date instanceof Date) return date;
@@ -111,7 +272,6 @@ export function AddEditEventDialog({ children, startDate, startTime, event }: IP
                       color: 'blue',
                   };
 
-            // Resetar o formulário com os valores corretos
             form.reset(formValues, {
                 keepDefaultValues: true,
             });
@@ -119,31 +279,22 @@ export function AddEditEventDialog({ children, startDate, startTime, event }: IP
     }, [event, initialDates, form, isOpen]);
 
     const onSubmit = async (values: TEventFormData) => {
-        // Validação adicional das datas
         if (!(values.startDate instanceof Date) || !(values.endDate instanceof Date)) {
             toast.error('Datas inválidas');
             return;
         }
 
-        // Validar se a data de início é menor que a data de fim
         if (values.startDate >= values.endDate) {
             toast.error('A data de início deve ser menor que a data de fim');
             return;
         }
 
-        // Validar a duração do evento com base no serviço selecionado
-        const selectedService = SERVICES.find((s) => s.name === values.service);
-        if (selectedService) {
-            const duration = (values.endDate.getTime() - values.startDate.getTime()) / (1000 * 60); // em minutos
-            if (duration !== selectedService.duration) {
-                toast.error(
-                    `A duração deve ser de ${selectedService.duration} minutos para ${selectedService.name}`
-                );
-                return;
-            }
+        const duration = (values.endDate.getTime() - values.startDate.getTime()) / (1000 * 60);
+        if (duration <= 0) {
+            toast.error('A duração da consulta deve ser maior que zero');
+            return;
         }
 
-        // Se estiver editando, mostrar confirmação para qualquer mudança
         if (isEditing && event) {
             const hasChanges =
                 values.startDate.getTime() !== new Date(event.startDate).getTime() ||
@@ -164,7 +315,6 @@ export function AddEditEventDialog({ children, startDate, startTime, event }: IP
 
     const handleSaveEvent = (values: TEventFormData) => {
         try {
-            // Garantir que temos objetos Date válidos
             const startDate =
                 values.startDate instanceof Date ? values.startDate : new Date(values.startDate);
             const endDate =
@@ -213,7 +363,6 @@ export function AddEditEventDialog({ children, startDate, startTime, event }: IP
     const handleCancelDateChange = () => {
         setIsConfirmationOpen(false);
         setFormValues(null);
-        // Restaurar valores originais
         if (event) {
             form.setValue('startDate', new Date(event.startDate));
             form.setValue('endDate', new Date(event.endDate));
@@ -243,79 +392,82 @@ export function AddEditEventDialog({ children, startDate, startTime, event }: IP
                             <FormField
                                 control={form.control}
                                 name="service"
-                                render={({ field }) => (
-                                    <FormItem className="w-full">
-                                        <FormLabel className="required">Tipo da Consulta</FormLabel>
-                                        <Select
-                                            onValueChange={(value) => {
-                                                const selectedService = SERVICES.find(
-                                                    (s) => s.name === value
-                                                );
-                                                if (selectedService) {
-                                                    // Atualiza o serviço
+                                render={({ field }) => {
+                                    return (
+                                        <FormItem className="w-full">
+                                            <FormLabel className="required">
+                                                Tipo da Consulta
+                                            </FormLabel>
+                                            <Select
+                                                onValueChange={(value: string) => {
+                                                    const selectedService = services.find(
+                                                        (s) => s.title === value
+                                                    );
                                                     field.onChange(value);
-
-                                                    // Atualiza o título para corresponder ao serviço
                                                     form.setValue('title', value, {
                                                         shouldDirty: true,
                                                     });
 
-                                                    // Ajusta a duração com base no serviço selecionado
-                                                    const startDate = form.getValues('startDate');
-                                                    if (startDate instanceof Date) {
-                                                        const endDate = addMinutes(
-                                                            startDate,
-                                                            selectedService.duration
-                                                        );
-                                                        form.setValue('endDate', endDate, {
-                                                            shouldDirty: true,
-                                                            shouldValidate: true,
-                                                        });
+                                                    if (selectedService) {
+                                                        const startDate =
+                                                            form.getValues('startDate');
+                                                        if (startDate instanceof Date) {
+                                                            const endDate = addMinutes(
+                                                                startDate,
+                                                                selectedService.duration
+                                                            );
+                                                            form.setValue('endDate', endDate, {
+                                                                shouldDirty: true,
+                                                                shouldValidate: true,
+                                                            });
+                                                        }
                                                     }
-
-                                                    // Se não houver enfermeira selecionada, seleciona a primeira disponível
-                                                    const currentNurse = form.getValues('nurse');
-                                                    if (!currentNurse && NURSES.length > 0) {
-                                                        form.setValue('nurse', NURSES[0].name, {
-                                                            shouldDirty: true,
-                                                            shouldValidate: true,
-                                                        });
-                                                    }
-                                                }
-                                            }}
-                                            value={field.value}
-                                        >
-                                            <FormControl>
+                                                }}
+                                                value={field.value}
+                                            >
                                                 <SelectTrigger className="w-full">
-                                                    <SelectValue placeholder="Selecione o tipo da consulta" />
+                                                    <SelectValue placeholder="Selecione um tipo de consulta" />
                                                 </SelectTrigger>
-                                            </FormControl>
-                                            <SelectContent>
-                                                {SERVICES.map((service) => (
-                                                    <SelectItem
-                                                        key={service.id}
-                                                        value={service.name}
-                                                    >
-                                                        <div>
-                                                            <div>{service.name}</div>
-                                                            <div className="text-xs text-muted-foreground">
-                                                                {service.duration}min
-                                                            </div>
+                                                <SelectContent>
+                                                    {services.length > 0 ? (
+                                                        services.map((service) => (
+                                                            <SelectItem
+                                                                key={service.id}
+                                                                value={service.title}
+                                                            >
+                                                                <div className="flex flex-col gap-1">
+                                                                    <span className="font-medium">
+                                                                        {service.title}
+                                                                    </span>
+                                                                    <span className="text-xs text-muted-foreground">
+                                                                        Duração: {service.duration}{' '}
+                                                                        minutos
+                                                                    </span>
+                                                                </div>
+                                                            </SelectItem>
+                                                        ))
+                                                    ) : (
+                                                        <div className="relative flex items-center justify-center py-4">
+                                                            <p className="text-sm text-muted-foreground">
+                                                                {isEditing
+                                                                    ? 'Não há serviços disponíveis'
+                                                                    : 'Não há serviços com enfermeiras disponíveis'}
+                                                            </p>
                                                         </div>
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
+                                                    )}
+                                                </SelectContent>
+                                            </Select>
+                                            <FormMessage />
+                                        </FormItem>
+                                    );
+                                }}
                             />
                             <FormField
                                 control={form.control}
                                 name="nurse"
                                 render={({ field }) => (
                                     <FormItem className="w-full">
-                                        <FormLabel className="required">Enfermeira</FormLabel>
+                                        <FormLabel className="required">Resposável</FormLabel>
                                         <Select
                                             onValueChange={field.onChange}
                                             value={field.value}
@@ -323,15 +475,40 @@ export function AddEditEventDialog({ children, startDate, startTime, event }: IP
                                         >
                                             <FormControl>
                                                 <SelectTrigger className="w-full">
-                                                    <SelectValue placeholder="Selecione a enfermeira" />
+                                                    <SelectValue
+                                                        placeholder="Selecione a enfermeira"
+                                                        {...(isEditing && event?.nurse
+                                                            ? { children: event.nurse }
+                                                            : {})}
+                                                    />
                                                 </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
-                                                {NURSES.map((nurse) => (
-                                                    <SelectItem key={nurse.id} value={nurse.name}>
-                                                        {nurse.name}
-                                                    </SelectItem>
-                                                ))}
+                                                {nurses.length > 0 ? (
+                                                    nurses.map((nurse) => (
+                                                        <SelectItem
+                                                            key={nurse.id}
+                                                            value={nurse.name}
+                                                        >
+                                                            <div className="flex flex-col">
+                                                                <span>{nurse.name}</span>
+                                                                <span className="text-xs text-muted-foreground">
+                                                                    COREN: {nurse.coren}
+                                                                </span>
+                                                            </div>
+                                                        </SelectItem>
+                                                    ))
+                                                ) : (
+                                                    <div className="relative flex items-center justify-center py-4">
+                                                        <p className="text-sm text-muted-foreground">
+                                                            {isEditing
+                                                                ? 'Não há enfermeiras cadastradas'
+                                                                : form.getValues('service')
+                                                                  ? 'Não há enfermeiras disponíveis para este serviço'
+                                                                  : 'Selecione um serviço primeiro'}
+                                                        </p>
+                                                    </div>
+                                                )}
                                             </SelectContent>
                                         </Select>
                                         <FormMessage />
@@ -367,64 +544,8 @@ export function AddEditEventDialog({ children, startDate, startTime, event }: IP
                                         form={form}
                                         field={field}
                                         isEditing={isEditing}
+                                        label="Data e Horário"
                                     />
-                                )}
-                            />
-                            <FormField
-                                control={form.control}
-                                name="endDate"
-                                render={({ field }) => (
-                                    <DateTimePicker
-                                        form={form}
-                                        field={field}
-                                        isEditing={isEditing}
-                                    />
-                                )}
-                            />
-                            <FormField
-                                control={form.control}
-                                name="color"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel className="required">Cor</FormLabel>
-                                        <Select onValueChange={field.onChange} value={field.value}>
-                                            <FormControl>
-                                                <SelectTrigger>
-                                                    <SelectValue placeholder="Selecione uma cor" />
-                                                </SelectTrigger>
-                                            </FormControl>
-                                            <SelectContent>
-                                                {COLORS.map((color) => (
-                                                    <SelectItem
-                                                        key={color.value}
-                                                        value={color.value}
-                                                    >
-                                                        <div className="flex items-center gap-2">
-                                                            <div
-                                                                className={`size-4 rounded-full ${
-                                                                    color.value === 'blue'
-                                                                        ? 'bg-blue-500'
-                                                                        : color.value === 'green'
-                                                                          ? 'bg-green-500'
-                                                                          : color.value === 'red'
-                                                                            ? 'bg-red-500'
-                                                                            : color.value ===
-                                                                                'yellow'
-                                                                              ? 'bg-yellow-500'
-                                                                              : color.value ===
-                                                                                  'purple'
-                                                                                ? 'bg-purple-500'
-                                                                                : 'bg-orange-500'
-                                                                }`}
-                                                            />
-                                                            {color.label}
-                                                        </div>
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                        <FormMessage />
-                                    </FormItem>
                                 )}
                             />
                         </form>

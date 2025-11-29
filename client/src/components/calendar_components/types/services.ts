@@ -29,35 +29,4 @@ export const NURSES: Nurse[] = [
   },
 ];
 
-export const SERVICES: Service[] = [
-  {
-    id: "pre-natal",
-    name: "Consulta Pré-natal",
-    description: "Acompanhamento gestacional",
-    duration: 60,
-  },
-  {
-    id: "pos-parto",
-    name: "Consulta Pós-parto",
-    description: "Acompanhamento pós-parto",
-    duration: 60,
-  },
-  {
-    id: "amamentacao",
-    name: "Consultoria em Amamentação",
-    description: "Orientação para amamentação",
-    duration: 45,
-  },
-  {
-    id: "planejamento-familiar",
-    name: "Planejamento Familiar",
-    description: "Orientação contraceptiva",
-    duration: 45,
-  },
-  {
-    id: "saude-mulher",
-    name: "Saúde da Mulher",
-    description: "Consulta geral",
-    duration: 45,
-  },
-];
+export const SERVICES: Service[] = [];
