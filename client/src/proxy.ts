@@ -28,7 +28,7 @@ function getRoutePermission(pathname: string): { isPrivate: boolean; requiredRol
     return { isPrivate: false };
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
     if (pathname.startsWith('/_next') || pathname.startsWith('/api') || pathname.includes('.')) {
