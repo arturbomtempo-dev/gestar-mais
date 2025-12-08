@@ -1,13 +1,13 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { 
-    IsNotEmpty, 
-    IsNumber, 
-    IsOptional, 
-    IsString, 
-    IsUUID, 
-    Max, 
-    MaxLength, 
-    Min 
+import {
+    IsNotEmpty,
+    IsNumber,
+    IsOptional,
+    IsString,
+    IsUUID,
+    Max,
+    MaxLength,
+    Min,
 } from 'class-validator';
 
 export class CreateRatingDto {
@@ -20,7 +20,7 @@ export class CreateRatingDto {
     })
     @IsNotEmpty({ message: 'A nota é obrigatória' })
     @IsNumber(
-        { maxDecimalPlaces: 1 }, 
+        { maxDecimalPlaces: 1 },
         { message: 'A nota deve ser um número com no máximo 1 casa decimal' }
     )
     @Min(1, { message: 'A nota mínima é 1' })
@@ -29,7 +29,8 @@ export class CreateRatingDto {
 
     @ApiPropertyOptional({
         description: 'Comentário sobre a consulta (opcional, máximo 500 caracteres)',
-        example: 'Excelente atendimento! A enfermeira foi muito atenciosa e esclareceu todas as minhas dúvidas.',
+        example:
+            'Excelente atendimento! A enfermeira foi muito atenciosa e esclareceu todas as minhas dúvidas.',
         maxLength: 500,
         required: false,
     })

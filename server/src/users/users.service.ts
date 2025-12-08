@@ -200,19 +200,17 @@ export class UsersService {
     }
 
     async update(user: User, updateUserDto: UpdateUserDto & { imageUrl?: string }): Promise<any> {
-       
         const userEntity = Object.assign(new User(), user) as User;
-        
-        const id = userEntity.id
+
+        const id = userEntity.id;
         const existingUser = await this.prismaService.user.findUnique({
             where: { id },
         });
 
-        
         if (!existingUser) {
             throw new NotFoundException(`User with ID ${id} not found`);
         }
-        
+
         const updateData = { ...updateUserDto };
 
         if (updateUserDto.imageUrl) {
@@ -237,11 +235,7 @@ export class UsersService {
             }
         }
 
-        if (
-            userEntity.isNurse() &&
-            updateData.coren &&
-            updateData.coren !== existingUser.coren
-        ) {
+        if (userEntity.isNurse() && updateData.coren && updateData.coren !== existingUser.coren) {
             const corenExists = await this.prismaService.user.findFirst({
                 where: {
                     coren: updateData.coren,
@@ -310,7 +304,6 @@ export class UsersService {
             where: { id },
         });
     }
-
 
     async getAllNurses() {
         return this.prismaService.user.findMany({

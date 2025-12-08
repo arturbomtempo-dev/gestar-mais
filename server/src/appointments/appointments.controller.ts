@@ -278,7 +278,8 @@ export class AppointmentsController {
     @Patch(':id/confirmPayment')
     @ApiOperation({
         summary: 'Confirmar que pagamento foi feito',
-        description: 'Permite a enfermeira confirmar que a paciente ja realizou o pagamento da consulta por métodos externos.'
+        description:
+            'Permite a enfermeira confirmar que a paciente ja realizou o pagamento da consulta por métodos externos.',
     })
     @ApiParam({ name: 'id', description: 'ID da consulta' })
     @ApiResponse({
@@ -293,10 +294,7 @@ export class AppointmentsController {
         status: 403,
         description: 'Usuário sem permissão.',
     })
-    markPaymentConfirmed(
-        @Param('id') id: string,
-        @Request() req: any
-    ) {
+    markPaymentConfirmed(@Param('id') id: string, @Request() req: any) {
         return this.appointmentsService.markPaymentConfirmed(req.user, id);
     }
 

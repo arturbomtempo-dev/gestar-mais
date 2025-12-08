@@ -27,16 +27,15 @@ export class User {
 
     public updatedAt?: Date;
 
-    public isPatient(): boolean{
-        return this.role === UserRole.PATIENT
+    public isPatient(): boolean {
+        return this.role === UserRole.PATIENT;
     }
 
-    public isNurse(): boolean{
-        return this.role === UserRole.NURSE
-    }
-    
-    public isAdmin(): boolean{
-        return this.role === UserRole.ADMIN
+    public isNurse(): boolean {
+        return this.role === UserRole.NURSE;
     }
 
+    public isAdmin(): boolean {
+        return this.role === UserRole.ADMIN;
+    }
 }
