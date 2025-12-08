@@ -1,18 +1,18 @@
-'use client'
+'use client';
 
-import { useState } from 'react'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { useAuth } from '@/hooks/use-auth'
-import { useSmartNavigation } from '@/hooks/use-navigation'
-import { HiMenu, HiX } from 'react-icons/hi'
-import { cn } from '@/lib/utils'
-import Image from 'next/image'
+import { useAuth } from '@/hooks/use-auth';
+import { useSmartNavigation } from '@/hooks/use-navigation';
+import { cn } from '@/lib/utils';
+import Image from 'next/image';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useState } from 'react';
+import { HiMenu, HiX } from 'react-icons/hi';
 
 type NavigationItem = {
-    label: string
-    href: string
-}
+    label: string;
+    href: string;
+};
 
 const navigationItems: NavigationItem[] = [
     {
@@ -24,10 +24,14 @@ const navigationItems: NavigationItem[] = [
         href: '/sobre',
     },
     {
-        label: 'Login',
-        href: '/login',
+        label: 'Serviços',
+        href: '/servicos',
     },
-]
+    {
+        label: 'Conteúdos Educacionais',
+        href: '/conteudos-educacionais',
+    },
+];
 
 const authItems: NavigationItem[] = [
     {
@@ -38,37 +42,41 @@ const authItems: NavigationItem[] = [
         label: 'Cadastro Paciente',
         href: '/cadastro-paciente',
     },
-]
+    {
+        label: 'Login',
+        href: '/login',
+    },
+];
 
 export default function PublicHeader() {
-    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-    const pathname = usePathname()
-    const { user } = useAuth()
-    const { handleNavigation } = useSmartNavigation()
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+    const pathname = usePathname();
+    const { user } = useAuth();
+    const { handleNavigation } = useSmartNavigation();
 
     // Páginas onde não deve aparecer nenhum header
-    const noHeaderPages = ['/login', '/cadastro-paciente', '/cadastro-enfermeira']
+    const noHeaderPages = ['/login', '/cadastro-paciente', '/cadastro-enfermeira'];
 
     // Se estiver em uma página que não deve ter header, não renderiza nada
     if (noHeaderPages.includes(pathname)) {
-        return null
+        return null;
     }
 
     // Se o usuário estiver logado, não renderiza o header público
     if (user) {
-        return null
+        return null;
     }
 
     const toggleMobileMenu = () => {
-        setIsMobileMenuOpen(!isMobileMenuOpen)
-    }
+        setIsMobileMenuOpen(!isMobileMenuOpen);
+    };
 
     const isActiveLink = (href: string) => {
         if (href === '/') {
-            return pathname === '/'
+            return pathname === '/';
         }
-        return pathname.startsWith(href)
-    }
+        return pathname.startsWith(href);
+    };
 
     return (
         <header className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 shadow-sm">
@@ -78,22 +86,18 @@ export default function PublicHeader() {
                     <Link
                         href="/"
                         onClick={(e) => handleNavigation(e, '/')}
-                        className="flex items-center gap-3 hover:opacity-80 transition-opacity">
+                        className="flex items-center gap-3 hover:opacity-80 transition-opacity"
+                    >
                         <Image
                             src="/GestarMaisLogo.png"
                             alt="Logo Gestar+"
                             width={64}
                             height={64}
                             priority={true}
-
                         />
                         <div className="flex flex-col">
-                            <h1 className="text-xl font-bold text-primary-dark">
-                                Gestar+
-                            </h1>
-                            <p className="text-xs text-muted-foreground -mt-1">
-                                Cuidando de você
-                            </p>
+                            <h1 className="text-xl font-bold text-primary-dark">Gestar+</h1>
+                            <p className="text-xs text-muted-foreground -mt-1">Cuidando de você</p>
                         </div>
                     </Link>
 
@@ -106,9 +110,7 @@ export default function PublicHeader() {
                                 onClick={(e) => handleNavigation(e, item.href)}
                                 className={cn(
                                     'text-sm font-medium transition-colors hover:text-primary',
-                                    isActiveLink(item.href)
-                                        ? 'text-primary'
-                                        : 'text-text-strong'
+                                    isActiveLink(item.href) ? 'text-primary' : 'text-text-strong'
                                 )}
                             >
                                 {item.label}
@@ -118,21 +120,26 @@ export default function PublicHeader() {
 
                     {/* Desktop Auth Buttons */}
                     <div className="hidden md:flex items-center gap-3">
-                        {authItems.map((item) => (
-                            <Link
-                                key={item.href}
-                                href={item.href}
-                                onClick={(e) => handleNavigation(e, item.href)}
-                                className={cn(
-                                    'px-4 py-2 text-sm font-medium rounded-lg transition-colors',
-                                    isActiveLink(item.href)
-                                        ? 'bg-primary text-white'
-                                        : 'bg-primary-light/20 text-primary-dark hover:bg-[var(--primary-light-color)]/30'
-                                )}
-                            >
-                                {item.label}
-                            </Link>
-                        ))}
+                        {authItems.map((item) => {
+                            const isLogin = item.href === '/login';
+                            return (
+                                <Link
+                                    key={item.href}
+                                    href={item.href}
+                                    onClick={(e) => handleNavigation(e, item.href)}
+                                    className={cn(
+                                        'px-4 py-2 text-sm font-medium rounded-lg transition-colors',
+                                        isLogin
+                                            ? 'bg-primary text-white hover:bg-primary/90'
+                                            : isActiveLink(item.href)
+                                              ? 'bg-primary text-white'
+                                              : 'bg-primary-light/20 text-primary-dark hover:bg-[var(--primary-light-color)]/30'
+                                    )}
+                                >
+                                    {item.label}
+                                </Link>
+                            );
+                        })}
                     </div>
 
                     {/* Mobile Menu Button */}
@@ -160,8 +167,8 @@ export default function PublicHeader() {
                                     key={item.href}
                                     href={item.href}
                                     onClick={(e) => {
-                                        handleNavigation(e, item.href)
-                                        setIsMobileMenuOpen(false)
+                                        handleNavigation(e, item.href);
+                                        setIsMobileMenuOpen(false);
                                     }}
                                     className={cn(
                                         'block px-3 py-2 text-base font-medium rounded-lg transition-colors',
@@ -177,28 +184,33 @@ export default function PublicHeader() {
 
                         {/* Auth Buttons */}
                         <div className="pt-4 border-t border-gray-200 space-y-2">
-                            {authItems.map((item) => (
-                                <Link
-                                    key={item.href}
-                                    href={item.href}
-                                    onClick={(e) => {
-                                        handleNavigation(e, item.href)
-                                        setIsMobileMenuOpen(false)
-                                    }}
-                                    className={cn(
-                                        'block px-3 py-2 text-base font-medium rounded-lg transition-colors text-center',
-                                        isActiveLink(item.href)
-                                            ? 'bg-primary text-white'
-                                            : 'bg-primary-light/20 text-primary-dark hover:bg-primary-light/30'
-                                    )}
-                                >
-                                    {item.label}
-                                </Link>
-                            ))}
+                            {authItems.map((item) => {
+                                const isLogin = item.href === '/login';
+                                return (
+                                    <Link
+                                        key={item.href}
+                                        href={item.href}
+                                        onClick={(e) => {
+                                            handleNavigation(e, item.href);
+                                            setIsMobileMenuOpen(false);
+                                        }}
+                                        className={cn(
+                                            'block px-3 py-2 text-base font-medium rounded-lg transition-colors text-center',
+                                            isLogin
+                                                ? 'bg-primary text-white hover:bg-primary/90'
+                                                : isActiveLink(item.href)
+                                                  ? 'bg-primary text-white'
+                                                  : 'bg-primary-light/20 text-primary-dark hover:bg-primary-light/30'
+                                        )}
+                                    >
+                                        {item.label}
+                                    </Link>
+                                );
+                            })}
                         </div>
                     </div>
                 </div>
             )}
         </header>
-    )
+    );
 }
