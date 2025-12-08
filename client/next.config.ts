@@ -10,7 +10,11 @@ const nextConfig: NextConfig = {
                 pathname: '/**',
             },
         ],
+        formats: ['image/avif', 'image/webp'],
     },
+    compress: true,
+    poweredByHeader: false,
+    trailingSlash: false,
 };
 
 export default nextConfig;
