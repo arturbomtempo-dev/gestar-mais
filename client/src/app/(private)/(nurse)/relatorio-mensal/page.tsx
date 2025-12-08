@@ -8,7 +8,8 @@ import { YearSelector } from '@/components/monthly-report/YearSelector';
 import { useAuth } from '@/hooks/use-auth';
 import { MonthlyReportData } from '@/interfaces/monthly-report/monthly-report.types';
 import { api } from '@/lib/axios';
-import { useEffect, useState } from 'react';
+import { asAxiosError } from '@/types/axios-error';
+import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function MonthlyReportPage() {
@@ -18,13 +19,7 @@ export default function MonthlyReportPage() {
     const [loading, setLoading] = useState<boolean>(false);
     const { user } = useAuth();
 
-    useEffect(() => {
-        if (user?.sub) {
-            fetchReportData();
-        }
-    }, [selectedMonth, selectedYear, user?.sub]);
-
-    const fetchReportData = async () => {
+    const fetchReportData = useCallback(async () => {
         if (!user?.sub) {
             console.log('❌ Usuário não autenticado');
             return;
@@ -47,17 +42,18 @@ export default function MonthlyReportPage() {
 
             console.log('✅ Relatório recebido:', response.data);
             setReportData(response.data);
-        } catch (error: any) {
+        } catch (error: unknown) {
+            const err = asAxiosError(error);
             console.error('❌ Erro ao buscar relatório:', error);
             console.error('Detalhes do erro:', {
-                status: error.response?.status,
-                data: error.response?.data,
-                message: error.message
+                status: err.response?.status,
+                data: err.response?.data,
+                message: err.message
             });
             
-            if (error.response?.status === 403) {
+            if (err.response?.status === 403) {
                 toast.error('Você não tem permissão para acessar este relatório');
-            } else if (error.response?.status === 404) {
+            } else if (err.response?.status === 404) {
                 toast.error('Enfermeira não encontrada');
             } else {
                 toast.error('Erro ao carregar relatório. Tente novamente.');
@@ -67,7 +63,13 @@ export default function MonthlyReportPage() {
         } finally {
             setLoading(false);
         }
-    };
+    }, [user?.sub, selectedMonth, selectedYear]);
+
+    useEffect(() => {
+        if (user?.sub) {
+            fetchReportData();
+        }
+    }, [selectedMonth, selectedYear, user?.sub, fetchReportData]);
 
     const groupedByDate =
         reportData?.appointments.reduce(
@@ -129,7 +131,7 @@ export default function MonthlyReportPage() {
 
                             {/* Appointments Timeline */}
                             <div className="space-y-8">
-                                {sortedDates.map((dateKey, dateIndex) => {
+                                {sortedDates.map((dateKey) => {
                                     const appointments = groupedByDate[dateKey];
 
                                     return (

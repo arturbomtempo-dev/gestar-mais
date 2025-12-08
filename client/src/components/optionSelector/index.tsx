@@ -18,7 +18,6 @@ interface OptionSelectorProps {
 }
 
 export default function OptionSelector({
-    label,
     options,
     selectedOptions = [],
     onSelect,

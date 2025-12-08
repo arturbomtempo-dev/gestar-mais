@@ -28,7 +28,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import { UsersThree } from 'phosphor-react';
 import { useEffect, useState } from 'react';
 import { MdCategory } from 'react-icons/md';
-import { toast } from 'sonner';
 
 type NavigationItem = {
     title: string;
@@ -128,7 +127,6 @@ export function NavBar() {
     const pathname = usePathname();
     const [open, setOpen] = useState(false);
     const [tooltipKey, setTooltipKey] = useState(0);
-    const [showMobileButton, setShowMobileButton] = useState(true);
     const [isMobile, setIsMobile] = useState(false);
     const [isClient, setIsClient] = useState(false);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -147,9 +145,6 @@ export function NavBar() {
         if (savedState !== null) {
             const isOpen = JSON.parse(savedState);
             setOpen(isOpen);
-            if (isOpen) {
-                setShowMobileButton(false);
-            }
         }
 
         return () => window.removeEventListener('resize', checkMobile);
@@ -221,7 +216,6 @@ export function NavBar() {
                 <Button
                     onClick={() => {
                         setOpen(true);
-                        setShowMobileButton(false);
                     }}
                     className="fixed top-4 left-4 z-40 w-12 h-12 p-0 flex items-center justify-center bg-white border shadow-md sm:hidden hover:bg-purple-100 animate-in fade-in duration-100"
                     variant={'ghost'}
@@ -234,7 +228,6 @@ export function NavBar() {
                 <div
                     onClick={() => {
                         setOpen(false);
-                        setShowMobileButton(true);
                     }}
                     className="fixed top-0 left-0 h-full w-full z-20 bg-black/20 sm:hidden"
                 ></div>
@@ -257,7 +250,6 @@ export function NavBar() {
                                     navigateTo('/');
                                     if (isMobile) {
                                         setOpen(false);
-                                        setShowMobileButton(true);
                                     }
                                 }}
                                 onMouseEnter={() => prefetchRoute('/')}
@@ -293,12 +285,6 @@ export function NavBar() {
                                     const newOpenState = !open;
                                     setOpen(newOpenState);
                                     setTooltipKey((prev) => prev + 1);
-
-                                    if (isMobile) {
-                                        if (!newOpenState) {
-                                            setShowMobileButton(true);
-                                        }
-                                    }
                                 }}
                                 variant={'ghost'}
                             >
@@ -353,17 +339,15 @@ export function NavBar() {
                             <Tooltip key={`${item.url}-${tooltipKey}`}>
                                 <TooltipTrigger asChild>
                                     <Button
-                                        className={`hover:bg-purple-100 text-primary-dark hover:text-primary-dark cursor-pointer h-12 p-0 flex items-center justify-start overflow-visible ${isActive ? 'bg-purple-100' : 'bg-transparent'}`}
+                                        className={`hover:bg-purple-100 text-primary-dark hover:text-primary-dark cursor-pointer h-12 p-0 flex items-center justify-start ${isActive ? 'bg-purple-100' : 'bg-transparent'} ${open ? 'w-[calc(100%)]' : 'w-12'}`}
                                         onMouseEnter={() => prefetchRoute(item.url)}
                                         onClick={() => {
                                             navigateTo(item.url);
                                             if (isMobile) {
                                                 setOpen(false);
-                                                setShowMobileButton(true);
                                             }
                                         }}
                                         variant={'ghost'}
-                                        style={{ width: 'calc(100% + 16px)', marginRight: '-16px' }}
                                     >
                                         <div className="w-12 h-12 flex items-center justify-center flex-shrink-0">
                                             <IconComponent size={20} />
@@ -371,7 +355,7 @@ export function NavBar() {
                                         <div className={`text-left whitespace-nowrap pr-3 transition-all duration-300 ease-in-out overflow-hidden ${open ? 'opacity-100 max-w-full' : 'opacity-0 max-w-0'}`}>
                                             <div>{item.title}</div>
                                             <div className="text-xs text-muted-foreground">
-                                                {item.description}
+                                                <p className='text-[10px]'>{item.description}</p>
                                             </div>
                                         </div>
                                     </Button>

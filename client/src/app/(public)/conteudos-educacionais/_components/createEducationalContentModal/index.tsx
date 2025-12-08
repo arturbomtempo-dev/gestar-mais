@@ -10,7 +10,6 @@ import {
 } from '@/components/ui/command';
 import {
     Dialog,
-    DialogClose,
     DialogContent,
     DialogDescription,
     DialogHeader,
@@ -25,7 +24,8 @@ import { useAuth } from '@/hooks/use-auth';
 import { api } from '@/lib/axios';
 import { cn } from '@/lib/utils';
 import { Check, ChevronDown, ChevronUp, CloudUpload, Plus, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FaRegEdit } from 'react-icons/fa';
 import { toast } from 'sonner';
 
@@ -54,7 +54,7 @@ export default function EducationalContentRegistrationModal({
     contentId,
 }: CategoryModalProps) {
     const [internalOpen, setInternalOpen] = useState(false);
-    const [editingContent, setEditingContent] = useState<any | null>(null);
+    const [editingContent, setEditingContent] = useState<unknown>(null);
 
     const isControlled = controlledOpen !== undefined;
     const isOpen = isControlled ? controlledOpen! : internalOpen;
@@ -78,10 +78,8 @@ export default function EducationalContentRegistrationModal({
 
     const [categories, setCategories] = useState<Category[]>([]);
     const [selectedCategories, setSelectedCategories] = useState<Category[]>([]);
-    const [isCategoriesLoading, setIsCategoriesLoading] = useState(false);
     const [categoryPopoverOpen, setCategoryPopoverOpen] = useState(false);
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
-    const [selectedFileName, setSelectedFileName] = useState('');
     const [filePreview, setFilePreview] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [links, setLinks] = useState<string[]>([]);
@@ -92,7 +90,7 @@ export default function EducationalContentRegistrationModal({
 
     const isEditing = mode === 'edit' || (isControlled && !!category);
 
-    const handleEditClick = async () => {
+    const handleEditClick = useCallback(async () => {
         if (mode === 'edit' && (contentId || category?.id)) {
             try {
                 const id = contentId || category?.id;
@@ -104,7 +102,7 @@ export default function EducationalContentRegistrationModal({
                     data.links.length &&
                     typeof data.links[0] === 'object'
                 ) {
-                    data.links = data.links.map((l: any) => l.url);
+                    data.links = data.links.map((link: { url?: string }) => link.url);
                 }
                 setEditingContent(data);
                 setInternalOpen(true);
@@ -113,7 +111,7 @@ export default function EducationalContentRegistrationModal({
                 toast.error('Erro ao carregar dados do conteúdo');
             }
         }
-    };
+    }, [mode, contentId, category?.id]);
 
     useEffect(() => {
         if (isOpen) {
@@ -123,41 +121,38 @@ export default function EducationalContentRegistrationModal({
             }
 
             const contentToUse = editingContent || category;
-            setTitle(contentToUse?.title || '');
-            setDescription((contentToUse as any)?.description || '');
-            setContent((contentToUse as any)?.content || '');
+            setTitle((contentToUse as { title?: string })?.title || '');
+            setDescription((contentToUse as { description?: string })?.description || '');
+            setContent((contentToUse as { content?: string })?.content || '');
 
             // Handle multiple categories
-            const categoryEducationalContents = (contentToUse as any)
+            const categoryEducationalContents = (contentToUse as { categoryEducationalContents?: Array<{ category: Category }> })
                 ?.categoryEducationalContents;
             if (categoryEducationalContents && Array.isArray(categoryEducationalContents)) {
                 const cats = categoryEducationalContents
-                    .map((cec: any) => cec.category)
+                    .map((cec) => cec.category)
                     .filter(Boolean);
                 setSelectedCategories(cats);
             } else {
                 setSelectedCategories([]);
             }
 
-            const rawLinks = (contentToUse as any)?.links;
+            const rawLinks = (contentToUse as { links?: unknown })?.links;
             let normalizedLinks: string[] = [];
             if (Array.isArray(rawLinks)) {
                 normalizedLinks = rawLinks
-                    .map((l: any) => (typeof l === 'string' ? l : l?.url))
-                    .filter(Boolean);
+                    .map((link: unknown) => (typeof link === 'string' ? link : (link as { url?: string })?.url))
+                    .filter((link): link is string => Boolean(link));
             }
             setLinks(normalizedLinks);
             setErrors({});
 
             (async () => {
-                setIsCategoriesLoading(true);
                 try {
                     const res = await api.get('/categories');
                     setCategories(res.data || []);
-                } catch (err) {
-                    console.error('Erro ao buscar categorias', err);
-                } finally {
-                    setIsCategoriesLoading(false);
+                } catch {
+                    console.error('Erro ao buscar categorias');
                 }
             })();
         } else {
@@ -168,13 +163,12 @@ export default function EducationalContentRegistrationModal({
             setLinks([]);
             setErrors({});
             setSelectedFile(null);
-            setSelectedFileName('');
             setFilePreview(null);
             if (mode === 'edit') {
                 setEditingContent(null);
             }
         }
-    }, [isOpen, category, editingContent, mode, contentId]);
+    }, [isOpen, category, editingContent, mode, contentId, handleEditClick]);
 
     const validateTitle = (value: string) => {
         if (!value.trim()) return 'Título do conteúdo é obrigatório';
@@ -196,15 +190,11 @@ export default function EducationalContentRegistrationModal({
         return null;
     };
 
-    const isUUID = (v: string) => {
-        return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
-    };
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const f = e.target.files?.[0] || null;
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const f = event.target.files?.[0] || null;
 
         if (!f) {
             setSelectedFile(null);
-            setSelectedFileName('');
             setFilePreview(null);
             return;
         }
@@ -214,18 +204,16 @@ export default function EducationalContentRegistrationModal({
             toast.error('Apenas arquivos de imagem são permitidos.');
             // clear the input
             try {
-                e.currentTarget.value = '';
-            } catch (err) {
+                event.currentTarget.value = '';
+            } catch {
                 /* ignore */
             }
             setSelectedFile(null);
-            setSelectedFileName('');
             setFilePreview(null);
             return;
         }
 
         setSelectedFile(f);
-        setSelectedFileName(f?.name || '');
 
         const reader = new FileReader();
         reader.onloadend = () => {
@@ -262,7 +250,6 @@ export default function EducationalContentRegistrationModal({
                 return;
             }
 
-            let response;
             const categoryIds = selectedCategories.map((cat) => cat.id);
 
             if (selectedFile) {
@@ -275,10 +262,10 @@ export default function EducationalContentRegistrationModal({
                 formData.append('links', JSON.stringify(links));
 
                 if (isEditing) {
-                    const id = contentId || editingContent?.id || category?.id;
-                    response = await api.patch(`/educational-contents/${id}`, formData);
+                    const id = contentId || (editingContent as { id?: string })?.id || category?.id;
+                    await api.patch(`/educational-contents/${id}`, formData);
                 } else {
-                    response = await api.post('/educational-contents', formData);
+                    await api.post('/educational-contents', formData);
                 }
             } else {
                 const payload = {
@@ -290,10 +277,10 @@ export default function EducationalContentRegistrationModal({
                 };
 
                 if (isEditing) {
-                    const id = contentId || editingContent?.id || category?.id;
-                    response = await api.patch(`/educational-contents/${id}`, payload);
+                    const id = contentId || (editingContent as { id?: string })?.id || category?.id;
+                    await api.patch(`/educational-contents/${id}`, payload);
                 } else {
-                    response = await api.post('/educational-contents', payload);
+                    await api.post('/educational-contents', payload);
                 }
             }
 
@@ -305,32 +292,33 @@ export default function EducationalContentRegistrationModal({
 
             onSuccess?.();
             closeModal();
-        } catch (error: any) {
+        } catch (error) {
             console.error('Erro ao salvar Conteúdo Educacional:', error);
 
-            const respData = error.response?.data;
+            const err = error as { response?: { status?: number; data?: { message?: unknown } } };
+            const respData = err.response?.data;
             if (respData && respData.message && typeof respData.message === 'object') {
-                const fieldErrors: any = {};
+                const fieldErrors: Record<string, unknown> = {};
                 if (Array.isArray(respData.message)) {
-                    respData.message.forEach((m: any) => {
-                        if (m.property && m.constraints) {
-                            const first = Object.values(m.constraints)[0];
-                            fieldErrors[m.property] = first;
+                    (respData.message as Array<{ property?: string; constraints?: Record<string, unknown> }>).forEach((messageItem) => {
+                        if (messageItem.property && messageItem.constraints) {
+                            const first = Object.values(messageItem.constraints)[0];
+                            fieldErrors[messageItem.property] = first;
                         }
                     });
                 } else {
                     Object.assign(fieldErrors, respData.message);
                 }
 
-                setErrors((s) => ({ ...s, ...fieldErrors }));
-            } else if (error.response?.status === 401) {
+                setErrors((previousErrors) => ({ ...previousErrors, ...fieldErrors }));
+            } else if (err.response?.status === 401) {
                 toast.error('Sessão expirada. Faça login novamente.');
-            } else if (error.response?.status === 403) {
+            } else if (err.response?.status === 403) {
                 toast.error('Você não tem permissão para realizar esta ação');
-            } else if (error.response?.status === 409) {
+            } else if (err.response?.status === 409) {
                 toast.error('Já existe uma Conteúdo Educacional com este nome');
             } else {
-                toast.error(respData?.message || 'Erro interno do servidor');
+                toast.error((respData?.message as string) || 'Erro interno do servidor');
             }
         } finally {
             setIsLoading(false);
@@ -352,7 +340,7 @@ export default function EducationalContentRegistrationModal({
 
         try {
             new URL(v);
-        } catch (err) {
+        } catch {
             setLinkError('URL inválida. Use https:// ou http://');
             return;
         }
@@ -362,13 +350,13 @@ export default function EducationalContentRegistrationModal({
             return;
         }
 
-        setLinks((s) => [...s, v]);
+        setLinks((previousLinks) => [...previousLinks, v]);
         setLinkInput('');
         setLinkError('');
     };
 
     const removeLink = (index: number) => {
-        setLinks((s) => s.filter((_, i) => i !== index));
+        setLinks((previousLinks) => previousLinks.filter((_, linkIndex) => linkIndex !== index));
     };
 
     const handleLinkKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -403,12 +391,11 @@ export default function EducationalContentRegistrationModal({
 
     const removeFile = () => {
         setSelectedFile(null);
-        setSelectedFileName('');
         setFilePreview(null);
         // clear native input so selecting the same file again will fire change
         try {
             if (fileInputRef.current) fileInputRef.current.value = '';
-        } catch (err) {
+        } catch {
             /* ignore */
         }
     };
@@ -605,30 +592,29 @@ export default function EducationalContentRegistrationModal({
 
                     <div className="space-y-2">
                         <Label className="text-sm font-medium">Imagem (opcional)</Label>
-                        <div className="flex gap-4 items-start">
-                            {filePreview && (
-                                <div className="relative w-32 h-32 flex-shrink-0">
-                                    <img
-                                        src={filePreview}
-                                        alt="Preview"
-                                        className="w-full h-full object-cover rounded-lg border border-gray-300"
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={removeFile}
-                                        className="absolute -top-2 -right-2 bg-primary cursor-pointer text-white rounded-full p-1 hover:bg-hover transition-colors"
-                                    >
-                                        <X className="w-4 h-4" />
-                                    </button>
-                                </div>
-                            )}
-                            <label
-                                className={`flex items-center justify-center hover:border-primary transition ease-in-out duration-200 cursor-pointer border-2 border-dashed border-gray-300 rounded-lg cursor-pointertransition-colors flex-1 ${filePreview ? 'h-32' : 'p-4'}`}
-                            >
+                        {filePreview ? (
+                            <div className="relative w-32 h-32">
+                                <Image
+                                    src={filePreview}
+                                    alt="Preview"
+                                    className="w-full h-full object-cover rounded-lg border border-gray-300"
+                                    width={128}
+                                    height={128}
+                                />
+                                <button
+                                    type="button"
+                                    onClick={removeFile}
+                                    className="absolute -top-2 -right-2 bg-primary cursor-pointer text-white rounded-full p-1 hover:bg-hover transition-colors"
+                                >
+                                    <X className="w-4 h-4" />
+                                </button>
+                            </div>
+                        ) : (
+                            <label className="flex items-center justify-center hover:border-primary transition ease-in-out duration-200 cursor-pointer border-2 border-dashed border-gray-300 rounded-lg p-4">
                                 <div className="flex flex-col items-center space-y-2">
-                                    <CloudUpload className="w-8 h-8 text-gray-400 " />
+                                    <CloudUpload className="w-8 h-8 text-gray-400" />
                                     <span className="text-sm text-gray-600 text-center">
-                                        {selectedFileName || 'Clique para selecionar um arquivo'}
+                                        Clique para selecionar um arquivo
                                     </span>
                                 </div>
                                 <input
@@ -639,7 +625,7 @@ export default function EducationalContentRegistrationModal({
                                     accept="image/*"
                                 />
                             </label>
-                        </div>
+                        )}
                     </div>
 
                     <div className="space-y-2">

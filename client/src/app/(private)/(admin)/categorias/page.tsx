@@ -17,7 +17,7 @@ interface Category {
 }
 
 export default function CategoriasPage() {
-    const { user, loading } = useAuth();
+    const { loading } = useAuth();
     const [categories, setCategories] = useState<Category[] | null>(null);
     const [error, setError] = useState<string | null>(null);
 
@@ -26,7 +26,7 @@ export default function CategoriasPage() {
             const response = await api.get('/categories');
             setCategories(response.data || []);
             setError(null);
-        } catch (error: any) {
+        } catch (error) {
             console.error('Erro ao carregar categorias:', error);
             setError('Erro ao carregar categorias');
         }

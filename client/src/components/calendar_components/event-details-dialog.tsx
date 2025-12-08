@@ -3,6 +3,7 @@
 import { useAuth } from '@/hooks/use-auth';
 import { useAppointments } from '@/hooks/useAppointments';
 import { api } from '@/lib/axios';
+import { asAxiosError } from '@/types/axios-error';
 import { differenceInHours, format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import {
@@ -10,7 +11,6 @@ import {
     Calendar,
     CircleDollarSign,
     Clock,
-    HandCoins,
     Text,
     User,
     CalendarPlus,
@@ -26,7 +26,6 @@ import type { IEvent } from './interfaces';
 import { Button } from './ui/button';
 import {
     Dialog,
-    DialogClose,
     DialogContent,
     DialogDescription,
     DialogHeader,
@@ -62,12 +61,25 @@ export function EventDetailsDialog({ event, children }: IProps) {
     const [canCancel, setCanCancel] = useState(true);
     const [canEdit, setCanEdit] = useState(false);
 
-    const [appointmentDetail, setAppointmentDetail] = useState<any>(null);
+    const [appointmentDetail, setAppointmentDetail] = useState<{
+        id?: string;
+        isFollowUp?: boolean;
+        nurseId?: string;
+        patientId?: string;
+        serviceId?: string;
+        paymentConfirmed?: boolean;
+        status?: string;
+        originAppointment?: unknown;
+    } | null>(null);
     const [currentEvent, setCurrentEvent] = useState<IEvent>(event);
     const [followUpEligibility, setFollowUpEligibility] = useState<FollowUpEligibility | null>(
         null
     );
-    const [originAppointmentInfo, setOriginAppointmentInfo] = useState<any>(null);
+    const [originAppointmentInfo, setOriginAppointmentInfo] = useState<{
+        date?: string;
+        startTime?: string;
+        endTime?: string;
+    } | null>(null);
     const [isRatingOpen, setIsRatingOpen] = useState(false);
     const [hasRating, setHasRating] = useState(false);
 
@@ -81,7 +93,7 @@ export function EventDetailsDialog({ event, children }: IProps) {
                 try {
                     const response = await api.get(`/appointments/${event.id}`);
                     const appointment = response.data;
-                    setAppointmentDetail(appointment as any);
+                    setAppointmentDetail(appointment);
 
                     setCurrentEvent((prev) => ({
                         ...prev,
@@ -146,7 +158,7 @@ export function EventDetailsDialog({ event, children }: IProps) {
                         }
                     }
                 } catch (err: unknown) {
-                    console.error('Erro ao carregar detalhes da consulta:', err as any);
+                    console.error('Erro ao carregar detalhes da consulta:', err);
                 }
             })();
 
@@ -168,43 +180,6 @@ export function EventDetailsDialog({ event, children }: IProps) {
             })();
         }
     }, [isOpen, event, user]);
-
-    const loadAppointmentDetail = async () => {};
-
-    const checkCancellationEligibility = (appointment?: unknown) => {
-        const source: any = (appointment as any) || event;
-        const status = source.status ?? event.status;
-        if (status === 'CANCELLED') {
-            setCanCancel(false);
-            setCanEdit(false);
-            return;
-        }
-
-        const isNurseViewer = user?.role === 'NURSE' || user?.role === 'ENFERMEIRA';
-        const isAdmin = user?.role === 'ADMIN';
-
-        if (isNurseViewer || isAdmin) {
-            setCanCancel(status !== 'COMPLETED');
-            setCanEdit(status !== 'CANCELLED' && status !== 'COMPLETED');
-            return;
-        }
-
-        const appointmentDateTime = appointment
-            ? parseISO((appointment as any).startDate)
-            : parseISO(event.startDate);
-        const now = new Date();
-        const hoursUntilAppointment = differenceInHours(appointmentDateTime, now);
-
-        if (hoursUntilAppointment < 48) {
-            setCanCancel(false);
-            setCanEdit(false);
-        } else {
-            setCanCancel(true);
-            setCanEdit(status !== 'CONFIRMED' && status !== 'CANCELLED');
-        }
-    };
-
-    const loadCancellationReason = async () => {};
 
     const handleDeleteOpenChange = (open: boolean) => {
         const isNurseViewer = user?.role === 'NURSE' || user?.role === 'ENFERMEIRA';
@@ -398,13 +373,17 @@ export function EventDetailsDialog({ event, children }: IProps) {
                                             Retorno da consulta ocorrida em:
                                         </p>
                                         <p className="text-sm text-muted-foreground">
-                                            {format(
+                                            {originAppointmentInfo.date && format(
                                                 new Date(originAppointmentInfo.date),
                                                 "dd 'de' MMMM 'de' yyyy",
                                                 { locale: ptBR }
                                             )}
-                                            {' -'} De {originAppointmentInfo.startTime} às{' '}
-                                            {originAppointmentInfo.endTime}
+                                            {originAppointmentInfo.startTime && originAppointmentInfo.endTime && (
+                                                <>
+                                                    {' -'} De {originAppointmentInfo.startTime} às{' '}
+                                                    {originAppointmentInfo.endTime}
+                                                </>
+                                            )}
                                         </p>
                                     </div>
                                 </div>
@@ -495,7 +474,11 @@ export function EventDetailsDialog({ event, children }: IProps) {
             />
 
             <RatingModal
-                appointment={appointmentDetail}
+                appointment={appointmentDetail && appointmentDetail.id && appointmentDetail.nurseId && appointmentDetail.patientId ? {
+                    id: appointmentDetail.id,
+                    nurseId: appointmentDetail.nurseId,
+                    patientId: appointmentDetail.patientId
+                } : { id: '', nurseId: '', patientId: '' }}
                 isOpen={isRatingOpen}
                 onClose={() => setIsRatingOpen(false)}
                 onSuccess={() => setHasRating(true)}
@@ -530,7 +513,7 @@ export function EventDetailsDialog({ event, children }: IProps) {
                     } catch (error: unknown) {
                         toast.dismiss('cancel-appointment');
 
-                        const err = error as any;
+                        const err = asAxiosError(error);
                         if (err?.response?.data?.message) {
                             const errorMsg = err.response.data.message;
                             if (typeof errorMsg === 'string') {

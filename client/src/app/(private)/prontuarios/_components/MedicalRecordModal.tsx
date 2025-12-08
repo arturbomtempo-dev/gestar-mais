@@ -21,8 +21,9 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/use-auth';
 import { api } from '@/lib/axios';
+import { asAxiosError } from '@/types/axios-error';
 import { AlertCircle, Plus } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 interface Patient {
@@ -107,15 +108,7 @@ export default function MedicalRecordModal({ onSuccess }: MedicalRecordModalProp
 
     const [errors, setErrors] = useState<FormErrors>({});
 
-    useEffect(() => {
-        if (open) {
-            fetchPatientsWithoutRecords();
-            fetchNurseName();
-        } else {
-            resetForm();
-        }
-    }, [open]);
-
+    
     const resetForm = () => {
         setFormData({
             patientId: '',
@@ -142,8 +135,8 @@ export default function MedicalRecordModal({ onSuccess }: MedicalRecordModalProp
         });
         setErrors({});
     };
-
-    const fetchNurseName = async () => {
+    
+    const fetchNurseName = useCallback(async () => {
         if (!user?.sub) return;
         try {
             const response = await api.get(`/users/${user.sub}`);
@@ -151,9 +144,9 @@ export default function MedicalRecordModal({ onSuccess }: MedicalRecordModalProp
         } catch (error) {
             console.error('Erro ao buscar nome da enfermeira:', error);
         }
-    };
-
-    const fetchPatientsWithoutRecords = async () => {
+    }, [user?.sub]);
+    
+    const fetchPatientsWithoutRecords = useCallback(async () => {
         if (!user?.sub) return;
 
         try {
@@ -163,11 +156,11 @@ export default function MedicalRecordModal({ onSuccess }: MedicalRecordModalProp
                 total: number;
                 appointments: Array<{ patientId: string }>;
             }>(`/appointments/nurse/${user.sub}`);
-
+            
             const appointments = appointmentsResponse.data.appointments;
-
+            
             const uniquePatientIds = [...new Set(appointments.map((apt) => apt.patientId))];
-
+            
             const patientsPromises = uniquePatientIds.map((id) =>
                 api.get<{ id: string; name: string }>(`/users/${id}`).catch((err) => {
                     console.error(`Erro ao buscar paciente ${id}:`, err);
@@ -176,12 +169,12 @@ export default function MedicalRecordModal({ onSuccess }: MedicalRecordModalProp
             );
             const patientsResponses = await Promise.all(patientsPromises);
             const uniquePatients = patientsResponses
-                .filter((res) => res !== null)
+            .filter((res) => res !== null)
                 .map((res) => res!.data);
 
             const recordsResponse = await api.get<Array<{ patientId: string }>>('/medical-records');
             const existingRecords = recordsResponse.data;
-
+            
             const patientIdsWithRecords = new Set(
                 existingRecords.map((record) => record.patientId)
             );
@@ -189,15 +182,23 @@ export default function MedicalRecordModal({ onSuccess }: MedicalRecordModalProp
             const patientsWithout = uniquePatients.filter(
                 (patient) => !patientIdsWithRecords.has(patient.id)
             );
-
+            
             setPatientsWithoutRecords(patientsWithout);
         } catch (error) {
             console.error('Erro ao buscar pacientes:', error);
         } finally {
             setLoadingPatients(false);
         }
-    };
-
+    }, [user?.sub]);
+    useEffect(() => {
+        if (open) {
+            fetchPatientsWithoutRecords();
+            fetchNurseName();
+        } else {
+            resetForm();
+        }
+    }, [open, fetchPatientsWithoutRecords, fetchNurseName]);
+    
     const handleInputChange = (field: keyof FormData, value: string) => {
         setFormData((prev) => ({ ...prev, [field]: value }));
         if (errors[field]) {
@@ -306,9 +307,10 @@ export default function MedicalRecordModal({ onSuccess }: MedicalRecordModalProp
             toast.success('Prontuário criado com sucesso!');
             setOpen(false);
             onSuccess?.();
-        } catch (error: any) {
+        } catch (error) {
             console.error('Erro ao criar prontuário:', error);
-            toast.error(error.response?.data?.message || 'Erro ao criar prontuário');
+            const err = asAxiosError(error);
+            toast.error(err.response?.data?.message || 'Erro ao criar prontuário');
         } finally {
             setIsLoading(false);
         }

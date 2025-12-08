@@ -42,6 +42,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+import { asAxiosError } from '@/types/axios-error';
 import { BackButton } from '../backButton';
 import { Textarea } from '../ui/textarea';
 
@@ -164,7 +165,7 @@ export default function FormService({ mode, service }: FormServiceProps) {
 
             // Verificar se já existe um serviço com este título
             const exists = services.some(
-                (s: any) => s.title.toLowerCase().trim() === title.toLowerCase().trim()
+                (s: { title: string }) => s.title.toLowerCase().trim() === title.toLowerCase().trim()
             );
 
             return exists;
@@ -241,7 +242,7 @@ export default function FormService({ mode, service }: FormServiceProps) {
             }
 
             console.log('FormData sendo enviado:');
-            for (let [key, value] of formData.entries()) {
+            for (const [key, value] of formData.entries()) {
                 console.log(key, value);
             }
 
@@ -271,27 +272,29 @@ export default function FormService({ mode, service }: FormServiceProps) {
                     invalidateServices();
 
                     router.push('/servicos');
-                } catch (error: any) {
+                } catch (error: unknown) {
+                    const err = asAxiosError(error);
                     console.error('Erro completo:', error);
                     console.error(
                         'Erro ao criar serviço:',
-                        error.response?.status,
-                        error.response?.data
+                        err?.response?.status,
+                        err?.response?.data
                     );
 
-                    if (error.response?.status === 409) {
+                    if (err?.response?.status === 409) {
                         form.setError('title', {
                             type: 'manual',
                             message: 'Este título já existe. Tente outro.',
                         });
                         toast.error('Título duplicado! Já existe um serviço com este nome.');
-                    } else if (error.response?.status === 403) {
+                    } else if (err?.response?.status === 403) {
                         toast.error('Você não tem permissão para criar serviços');
-                    } else if (error.response?.status === 400) {
-                        const errorMessage = error.response?.data?.message || 'Dados inválidos';
+                    } else if (err?.response?.status === 400) {
+                        const errorMessage = err?.response?.data?.message || 'Dados inválidos';
                         toast.error(`Validação: ${errorMessage}`);
                     } else {
-                        toast.error(`Erro ao cadastrar: ${error.message || 'Tente novamente'}`);
+                        const errorMsg = err?.message || 'Tente novamente';
+                        toast.error(`Erro ao cadastrar: ${errorMsg}`);
                     }
                 }
             } else if (service) {
@@ -329,30 +332,32 @@ export default function FormService({ mode, service }: FormServiceProps) {
                     invalidateServices();
 
                     router.push('/servicos');
-                } catch (error: any) {
+                } catch (error: unknown) {
+                    const err = asAxiosError(error);
                     console.error(
                         'Erro ao atualizar:',
-                        error.response?.status,
-                        error.response?.data
+                        err?.response?.status,
+                        err?.response?.data
                     );
 
-                    if (error.response?.status === 409) {
+                    if (err?.response?.status === 409) {
                         form.setError('title', {
                             type: 'manual',
                             message: 'Este título já existe. Tente outro.',
                         });
                         toast.error('Título já utilizado por outro serviço!');
-                    } else if (error.response?.status === 403) {
+                    } else if (err?.response?.status === 403) {
                         toast.error('Você não tem permissão para atualizar este serviço');
-                    } else if (error.response?.status === 400) {
-                        const errorMessage = error.response?.data?.message || 'Dados inválidos';
+                    } else if (err?.response?.status === 400) {
+                        const errorMessage = err?.response?.data?.message || 'Dados inválidos';
                         toast.error(`Validação: ${errorMessage}`);
                     } else {
-                        toast.error(`Erro: ${error.message || 'Tente novamente'}`);
+                        const errorMsg = err?.message || 'Tente novamente';
+                        toast.error(`Erro: ${errorMsg}`);
                     }
                 }
             }
-        } catch (error: any) {
+        } catch (error) {
             console.error('Erro inesperado:', error);
             toast.error('Erro inesperado. Tente novamente.');
         } finally {
@@ -427,7 +432,7 @@ export default function FormService({ mode, service }: FormServiceProps) {
                                 <FormField
                                     control={form.control}
                                     name="categories"
-                                    render={({ field, fieldState }) => (
+                                    render={({ fieldState }) => (
                                         <FormItem className="cursor-pointer">
                                             <FormLabel>Categorias</FormLabel>
                                             <FormControl>

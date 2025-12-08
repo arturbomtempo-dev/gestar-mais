@@ -1,6 +1,6 @@
 import { COLORS } from "./constants";
 import type { IEvent, IUser } from "./interfaces";
-import { SERVICES } from "./types/services";
+import { NURSES, SERVICES } from "./types/services";
 
 export const USERS_MOCK: IUser[] = [
   {
@@ -46,11 +46,7 @@ const mockGenerator = (numberOfEvents: number): IEvent[] => {
   const result: IEvent[] = [];
   let currentId = 1;
 
-  const randomNurse = require("./types/services").NURSES[
-    Math.floor(
-      Math.random() * require("./types/services").NURSES.length
-    )
-  ];
+  const randomNurse = NURSES[Math.floor(Math.random() * NURSES.length)];
 
   // Date range: 30 days before and after now
   const now = new Date();

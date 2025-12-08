@@ -3,12 +3,14 @@
 import { useAuth } from '@/hooks/use-auth';
 import { api } from '@/lib/axios';
 import { cn } from '@/lib/utils';
+import { asAxiosError } from '@/types/axios-error';
 import { parseUTCDateAsLocal } from '@/utils/dateUtils';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { CalendarIcon } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import Image from 'next/image';
+import { useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -134,7 +136,7 @@ export function EditAppointmentDialog({ event, isOpen, onClose }: IProps) {
     const [patientInfo, setPatientInfo] = useState<Patient | null>(null);
     const [nurseSchedules, setNurseSchedules] = useState<Schedule[]>([]);
     const [availableTimes, setAvailableTimes] = useState<string[]>([]);
-    const [appointmentData, setAppointmentData] = useState<any>(null);
+    const [appointmentData, setAppointmentData] = useState<{ isFollowUp?: boolean; nurseId?: string; patientId?: string; serviceId?: string; date?: string; startTime?: string; observation?: string } | null>(null);
 
     const form = useForm<EditFormData>({
         resolver: zodResolver(editSchema),
@@ -146,61 +148,7 @@ export function EditAppointmentDialog({ event, isOpen, onClose }: IProps) {
         },
     });
 
-    useEffect(() => {
-        if (isOpen && event) {
-            loadAppointmentData();
-        }
-    }, [isOpen, event]);
-
-    const loadAppointmentData = async () => {
-        try {
-            const appointmentResponse = await api.get(`/appointments/${event.id}`);
-            const appointment = appointmentResponse.data;
-            setAppointmentData(appointment);
-
-            const nurseResponse = await api.get<Nurse>(`/users/${appointment.nurseId}`);
-            setNurseInfo(nurseResponse.data);
-
-            try {
-                const patientResponse = await api.get<Patient>(`/users/${appointment.patientId}`);
-                setPatientInfo(patientResponse.data);
-            } catch (err) {
-                console.warn('Não foi possível carregar dados do paciente:', err);
-            }
-
-            const allServicesResponse = await api.get<Service[]>('/services/active');
-            const nurseServicesPromises = allServicesResponse.data.map(async (service) => {
-                const nursesResponse = await api.get(`/services/${service.id}/nurses`);
-                return nursesResponse.data.some((n: any) => n.id === appointment.nurseId)
-                    ? service
-                    : null;
-            });
-            const nurseServices = (await Promise.all(nurseServicesPromises)).filter(
-                (s) => s !== null
-            ) as Service[];
-            setServices(nurseServices);
-
-            const schedulesResponse = await api.get<Schedule[]>(
-                `/schedules/nurse/${appointment.nurseId}`
-            );
-            setNurseSchedules(schedulesResponse.data);
-
-            const appointmentDate = parseUTCDateAsLocal(appointment.date);
-            form.reset({
-                serviceId: appointment.serviceId,
-                date: appointmentDate,
-                time: appointment.startTime,
-                observation: appointment.observation || '',
-            });
-
-            loadAvailableTimesForDate(appointmentDate, schedulesResponse.data, false);
-        } catch (error) {
-            console.error('Erro ao carregar dados:', error);
-            toast.error('Erro ao carregar dados da consulta');
-        }
-    };
-
-    const loadAvailableTimesForDate = (
+    const loadAvailableTimesForDate = useCallback((
         date: Date,
         schedules: Schedule[] = nurseSchedules,
         showToast: boolean = true
@@ -232,7 +180,7 @@ export function EditAppointmentDialog({ event, isOpen, onClose }: IProps) {
             }
             setAvailableTimes([]);
             if (showToast) {
-                form.setValue('date', undefined as any);
+                form.setValue('date', undefined as unknown as Date);
             }
             return false;
         }
@@ -244,7 +192,7 @@ export function EditAppointmentDialog({ event, isOpen, onClose }: IProps) {
                     ? 'Você não tem horários disponíveis para este dia. Modifique seus horários de atendimento.'
                     : 'Nenhum horário disponível para este dia';
                 toast.error(errorMessage);
-                form.setValue('date', undefined as any);
+                form.setValue('date', undefined as unknown as Date);
             }
             setAvailableTimes([]);
             return false;
@@ -252,7 +200,61 @@ export function EditAppointmentDialog({ event, isOpen, onClose }: IProps) {
 
         setAvailableTimes(slots);
         return true;
-    };
+    }, [nurseSchedules, isNurseViewer, form]);
+
+    const loadAppointmentData = useCallback(async () => {
+        try {
+            const appointmentResponse = await api.get(`/appointments/${event.id}`);
+            const appointment = appointmentResponse.data;
+            setAppointmentData(appointment);
+
+            const nurseResponse = await api.get<Nurse>(`/users/${appointment.nurseId}`);
+            setNurseInfo(nurseResponse.data);
+
+            try {
+                const patientResponse = await api.get<Patient>(`/users/${appointment.patientId}`);
+                setPatientInfo(patientResponse.data);
+            } catch (err) {
+                console.warn('Não foi possível carregar dados do paciente:', err);
+            }
+
+            const allServicesResponse = await api.get<Service[]>('/services/active');
+            const nurseServicesPromises = allServicesResponse.data.map(async (service) => {
+                const nursesResponse = await api.get(`/services/${service.id}/nurses`);
+                return nursesResponse.data.some((nurse: { id?: string }) => nurse.id === appointment.nurseId)
+                    ? service
+                    : null;
+            });
+            const nurseServices = (await Promise.all(nurseServicesPromises)).filter(
+                (serviceItem) => serviceItem !== null
+            ) as Service[];
+            setServices(nurseServices);
+
+            const schedulesResponse = await api.get<Schedule[]>(
+                `/schedules/nurse/${appointment.nurseId}`
+            );
+            setNurseSchedules(schedulesResponse.data);
+
+            const appointmentDate = parseUTCDateAsLocal(appointment.date);
+            form.reset({
+                serviceId: appointment.serviceId,
+                date: appointmentDate,
+                time: appointment.startTime,
+                observation: appointment.observation || '',
+            });
+
+            loadAvailableTimesForDate(appointmentDate, schedulesResponse.data, false);
+        } catch (error) {
+            console.error('Erro ao carregar dados:', error);
+            toast.error('Erro ao carregar dados da consulta');
+        }
+    }, [event, form, loadAvailableTimesForDate]);
+
+    useEffect(() => {
+        if (isOpen && event) {
+            loadAppointmentData();
+        }
+    }, [isOpen, event, loadAppointmentData]);
 
     const onSubmit = async (data: EditFormData) => {
         try {
@@ -272,7 +274,7 @@ export function EditAppointmentDialog({ event, isOpen, onClose }: IProps) {
 
             const isNurse = user?.role === 'NURSE' || user?.role === 'ENFERMEIRA';
 
-            const payload: any = isNurse
+            const payload: { date: string; startTime: string; serviceId?: string; observation?: string } = isNurse
                 ? {
                       date: format(data.date, 'yyyy-MM-dd'),
                       startTime: data.time,
@@ -294,25 +296,26 @@ export function EditAppointmentDialog({ event, isOpen, onClose }: IProps) {
             setTimeout(() => {
                 window.location.href = '/calendario';
             }, 500);
-        } catch (error: any) {
+        } catch (error) {
             console.error('Erro ao atualizar consulta:', error);
             toast.dismiss('updating-appointment');
+            const err = asAxiosError(error);
 
-            if (error.response?.data?.message) {
-                const errorMsg = error.response.data.message;
+            if (err?.response?.data?.message) {
+                const errorMsg = err.response.data.message;
 
                 if (typeof errorMsg === 'string') {
                     toast.error(errorMsg);
                 } else if (Array.isArray(errorMsg)) {
-                    errorMsg.forEach((msg) => toast.error(msg));
+                    errorMsg.forEach((msg) => toast.error(typeof msg === 'string' ? msg : String(msg)));
                 } else {
                     toast.error('Não foi possível atualizar a consulta.');
                 }
-            } else if (error.response?.status === 400) {
+            } else if (err?.response?.status === 400) {
                 toast.error('Dados inválidos. Verifique as informações e tente novamente.');
-            } else if (error.response?.status === 403) {
+            } else if (err?.response?.status === 403) {
                 toast.error('Você não tem permissão para editar esta consulta.');
-            } else if (error.response?.status === 404) {
+            } else if (err?.response?.status === 404) {
                 toast.error('Consulta não encontrada.');
             } else {
                 toast.error('Erro ao atualizar a consulta. Tente novamente.');
@@ -338,17 +341,27 @@ export function EditAppointmentDialog({ event, isOpen, onClose }: IProps) {
                             <FormLabel>{isNurseViewer ? 'Paciente' : 'Enfermeira'}</FormLabel>
                             <div className="flex items-center gap-2 h-10 px-3 border rounded-md bg-muted">
                                 {/* show patient info to nurse viewers; otherwise show nurse info */}
-                                {(isNurseViewer ? patientInfo : nurseInfo)?.imageUrl && (
-                                    <img
-                                        src={(isNurseViewer ? patientInfo : nurseInfo)?.imageUrl!}
-                                        alt={(isNurseViewer ? patientInfo : nurseInfo)?.name!}
-                                        className="w-6 h-6 rounded-full object-cover"
-                                    />
-                                )}
-                                <span className="text-sm">
-                                    {(isNurseViewer ? patientInfo : nurseInfo)?.name ||
-                                        'Carregando...'}
-                                </span>
+                                {(() => {
+                                    const personInfo = isNurseViewer ? patientInfo : nurseInfo;
+                                    const imageUrl = personInfo?.imageUrl;
+                                    const personName = personInfo?.name;
+                                    return (
+                                        <>
+                                            {imageUrl && personName && (
+                                                <Image
+                                                    src={imageUrl}
+                                                    alt={personName}
+                                                    width={24}
+                                                    height={24}
+                                                    className="rounded-full object-cover"
+                                                />
+                                            )}
+                                            <span className="text-sm">
+                                                {personName || 'Carregando...'}
+                                            </span>
+                                        </>
+                                    );
+                                })()}
                             </div>
                         </div>
 

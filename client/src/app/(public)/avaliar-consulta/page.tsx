@@ -6,6 +6,7 @@ import { RatingModal } from '@/components/calendar_components/rating/RatingModal
 import { Loader2 } from 'lucide-react';
 import { api } from '@/lib/axios';
 import { toast } from 'sonner';
+import { asAxiosError } from '@/types/axios-error';
 
 export default function AvaliarConsultaPage() {
     const router = useRouter();
@@ -44,9 +45,10 @@ export default function AvaliarConsultaPage() {
                     toast.info('Esta consulta já foi avaliada.');
                     router.push('/');
                     return;
-                } catch (error: any) {
+                } catch (error) {
+                    const err = asAxiosError(error);
                     // Se der 404, significa que não foi avaliada ainda (OK)
-                    if (error.response?.status !== 404) {
+                    if (err.response?.status !== 404) {
                         throw error;
                     }
                 }

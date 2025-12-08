@@ -1,11 +1,9 @@
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { CalendarIcon } from "lucide-react";
-import { useState } from "react";
 import type { ControllerRenderProps, UseFormReturn } from "react-hook-form";
 import { Button } from "./ui/button";
 import { Calendar } from "./ui/calendar";
-import { DateChangeConfirmationDialog } from "./date-change-confirmation-dialog";
 import {
   FormControl,
   FormItem,
@@ -17,9 +15,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "./ui/popover";
-import { ScrollArea, ScrollBar } from "./ui/scroll-area";
 import { cn } from "@/lib/utils";
-import { useCalendar } from "./calendar-context";
 import type { TEventFormData } from "./schemas";
 
 interface DatePickerProps {
@@ -30,7 +26,6 @@ interface DatePickerProps {
 }
 
 export function DateTimePicker({ form, field, isEditing, label }: DatePickerProps) {
-  const { use24HourFormat } = useCalendar();
   function handleDateSelect(date: Date | undefined) {
     if (date) {
       const newDate = new Date(date);

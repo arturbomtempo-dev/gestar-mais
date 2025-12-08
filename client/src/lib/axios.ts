@@ -73,7 +73,7 @@ export const fetchAddressByCep = async (cep: string): Promise<ViaCepResponse | n
         }
 
         return response.data;
-    } catch (error) {
+    } catch {
         return null;
     }
 };

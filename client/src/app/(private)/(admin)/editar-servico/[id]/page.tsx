@@ -2,6 +2,7 @@
 
 import FormService from '@/components/formService';
 import { api } from '@/lib/axios';
+import { asAxiosError } from '@/types/axios-error';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -45,10 +46,11 @@ export default function EditarServicoPage() {
                     ...response.data,
                     categories: categoriesResponse.data,
                 });
-            } catch (error: any) {
+            } catch (error: unknown) {
                 console.error('Erro ao buscar serviço:', error);
-
-                if (error.response?.status === 404) {
+                const err = asAxiosError(error)
+                
+                if (err.response?.status === 404) {
                     toast.error('Serviço não encontrado');
                 } else {
                     toast.error('Erro ao carregar dados do serviço');

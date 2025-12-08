@@ -12,11 +12,10 @@ interface EducationContentCardProps {
     contentImage: string;
     title: string;
     description: string;
-    nurseImage: string;
+    nurseImage: string | null | undefined;
     nurseName: string;
     userId: string;
     date?: string;
-    onEdit?: (id: string) => void;
     onEditSuccess?: () => void;
     onDeleteSuccess?: () => void;
 }
@@ -30,7 +29,6 @@ export function EducationContentCard({
     nurseName,
     userId,
     date,
-    onEdit,
     onEditSuccess,
     onDeleteSuccess,
 }: EducationContentCardProps) {
@@ -41,7 +39,7 @@ export function EducationContentCard({
         (user.role === 'ADMIN' || (user.role === 'NURSE' && user.sub === userId))
     );
 
-    const isProbablyImageUrl = (src?: string) => {
+    const isProbablyImageUrl = (src?: string | null) => {
         if (!src) return false;
         const s = src.trim();
         if (s.startsWith('/') || s.startsWith('http://') || s.startsWith('https://')) return true;
@@ -83,7 +81,7 @@ export function EducationContentCard({
                             <>
                                 <div className="flex items-center">
                                     <div className="mr-2 flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border relative bg-white">
-                                        {hasNurseImage ? (
+                                        {hasNurseImage && nurseImage ? (
                                             <Image
                                                 src={nurseImage}
                                                 alt="Imagem"

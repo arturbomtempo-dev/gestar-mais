@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarProvider, useCalendar } from '@/components/calendar_components/calendar-context';
+import { CalendarProvider} from '@/components/calendar_components/calendar-context';
 import { Button } from '@/components/calendar_components/ui/button';
 import { Calendar } from '@/components/calendar_components/ui/calendar';
 import {
@@ -26,22 +26,18 @@ import {
 import { Textarea } from '@/components/calendar_components/ui/textarea';
 import { AuthContext } from '@/contexts/AuthContext';
 import { api } from '@/lib/axios';
+import Image from 'next/image';
 import { cn } from '@/lib/utils';
+import { asAxiosError } from '@/types/axios-error';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useRouter, useSearchParams } from 'next/navigation';
 import type { ReactElement } from 'react';
-import { useContext, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
-
-interface IUser {
-    id: string;
-    name: string;
-    picturePath: string | null;
-}
 
 type FormData = z.infer<typeof agendamentoSchema>;
 
@@ -99,11 +95,6 @@ function convertWeekDay(day: string): number {
         SATURDAY: 6,
     };
     return weekDays[day as keyof typeof weekDays] || 0;
-}
-
-interface AvailableTime {
-    time: string;
-    available: boolean;
 }
 
 function getWeekdayName(date: Date): string {
@@ -168,18 +159,6 @@ function isDayAvailable(date: Date, schedules: Schedule[]): boolean {
     return schedules.some((schedule) => convertWeekDay(schedule.dayOfWeek) === dayOfWeek);
 }
 
-function getDaySchedules(
-    dayOfWeek: number,
-    schedules: Schedule[]
-): { startTime: string; endTime: string }[] {
-    return schedules
-        .filter((schedule) => convertWeekDay(schedule.dayOfWeek) === dayOfWeek)
-        .map((schedule) => ({
-            startTime: schedule.startTime,
-            endTime: schedule.endTime,
-        }));
-}
-
 function getAvailableDaysText(schedules: Schedule[]): string {
     const availableSchedules = schedules.filter((s) => s.isAvailable);
     const availableDays = new Set(availableSchedules.map((s) => convertWeekDay(s.dayOfWeek)));
@@ -200,7 +179,6 @@ function AgendarPageContent(): ReactElement {
     const [nurseSchedules, setNurseSchedules] = useState<Schedule[]>([]);
     const [availableTimes, setAvailableTimes] = useState<string[]>([]);
     const router = useRouter();
-    const { addEvent } = useCalendar();
     const [services, setServices] = useState<Service[]>([]);
     const [nurses, setNurses] = useState<Nurse[]>([]);
     const [isLoadingServices, setIsLoadingServices] = useState(true);
@@ -214,6 +192,18 @@ function AgendarPageContent(): ReactElement {
     }
     const { user } = authContext;
     const isNurseUser = user?.role === 'NURSE' || user?.role === 'ENFERMEIRA';
+
+    const form = useForm<FormData>({
+        resolver: zodResolver(agendamentoSchema),
+        defaultValues: {
+            nurseId: '',
+            serviceId: '',
+            color: 'blue',
+            date: undefined as unknown as Date,
+            time: '',
+            notes: '',
+        },
+    });
 
     const loadNursesForService = async (serviceId: string) => {
         setIsLoadingNurses(true);
@@ -233,40 +223,9 @@ function AgendarPageContent(): ReactElement {
         }
     };
 
-    const loadNurseSchedules = async (nurseId: string) => {
-        try {
-            const response = await api.get<Schedule[]>(`/schedules/nurse/${nurseId}`);
-
-            console.log('Horários carregados:', response.data);
-            if (response.data.length === 0) {
-                toast.error('Enfermeira não possui horários cadastrados');
-                return;
-            }
-
-            setNurseSchedules(response.data);
-
-            form.setValue('time', '');
-
-            const availableSchedules = response.data.filter((s) => s.isAvailable);
-
-            if (availableSchedules.length === 0) {
-                toast.error('Enfermeira não possui horários disponíveis no momento');
-                return;
-            }
-
-            const availableDays = getAvailableDaysText(response.data);
-            toast.success(`Atende: ${availableDays}`, { duration: 3000 });
-
-            const currentDate = form.getValues('date');
-            if (currentDate) {
-                loadAvailableTimesForDate(currentDate);
-            }
-        } catch (error) {
-            console.error('Erro ao carregar horários:', error);
-            toast.error('Erro ao carregar horários da enfermeira');
-        }
-    };
-    const loadAvailableTimesForDate = (date: Date): boolean => {
+    
+    
+    const loadAvailableTimesForDate = useCallback((date: Date): boolean => {
         if (!date) {
             setAvailableTimes([]);
             return false;
@@ -326,7 +285,41 @@ function AgendarPageContent(): ReactElement {
 
         setAvailableTimes(slots);
         return true;
-    };
+    }, [form, nurseSchedules, isNurseUser]);
+
+    const loadNurseSchedules = useCallback(async (nurseId: string) => {
+        try {
+            const response = await api.get<Schedule[]>(`/schedules/nurse/${nurseId}`);
+
+            console.log('Horários carregados:', response.data);
+            if (response.data.length === 0) {
+                toast.error('Enfermeira não possui horários cadastrados');
+                return;
+            }
+
+            setNurseSchedules(response.data);
+
+            form.setValue('time', '');
+
+            const availableSchedules = response.data.filter((s) => s.isAvailable);
+
+            if (availableSchedules.length === 0) {
+                toast.error('Enfermeira não possui horários disponíveis no momento');
+                return;
+            }
+
+            const availableDays = getAvailableDaysText(response.data);
+            toast.success(`Atende: ${availableDays}`, { duration: 3000 });
+
+            const currentDate = form.getValues('date');
+            if (currentDate) {
+                loadAvailableTimesForDate(currentDate);
+            }
+        } catch (error) {
+            console.error('Erro ao carregar horários:', error);
+            toast.error('Erro ao carregar horários da enfermeira');
+        }
+    }, [form, loadAvailableTimesForDate]);
 
     useEffect(() => {
         async function loadServices() {
@@ -362,19 +355,7 @@ function AgendarPageContent(): ReactElement {
             }
         }
         loadServices();
-    }, [isFollowUpMode]);
-
-    const form = useForm<FormData>({
-        resolver: zodResolver(agendamentoSchema),
-        defaultValues: {
-            nurseId: '',
-            serviceId: '',
-            color: 'blue',
-            date: undefined as unknown as Date,
-            time: '',
-            notes: '',
-        },
-    });
+    }, [isFollowUpMode])
 
     // Pre-fill nurse/patient and service when in follow-up mode
     useEffect(() => {
@@ -439,7 +420,7 @@ function AgendarPageContent(): ReactElement {
         };
 
         loadData();
-    }, [isFollowUpMode, preselectedServiceId, preselectedNurseId, preselectedPatientId, isNurseUser, user?.sub]);
+    }, [isFollowUpMode, preselectedServiceId, preselectedNurseId, preselectedPatientId, isNurseUser, user?.sub, loadNurseSchedules, form]);
 
     async function onSubmit(data: FormData) {
         try {
@@ -556,14 +537,15 @@ function AgendarPageContent(): ReactElement {
                 toast.success(isFollowUpMode ? 'Retorno agendado com sucesso!' : 'Consulta agendada com sucesso!');
 
                 router.push('/calendario');
-            } catch (error: any) {
+            } catch (error) {
+                const err = asAxiosError(error);
                 console.error('Erro ao agendar consulta (raw):', error);
-                console.error('Erro response.data:', error?.response?.data);
+                console.error('Erro response.data:', err?.response?.data);
 
                 let errorMessage = 'Não foi possível agendar a consulta. Tente novamente.';
 
-                if (error?.response?.data) {
-                    const resp = error.response.data;
+                if (err?.response?.data) {
+                    const resp = err.response.data;
                     if (Array.isArray(resp.message)) {
                         errorMessage = resp.message.join('; ');
                     } else if (resp.message) {
@@ -571,11 +553,11 @@ function AgendarPageContent(): ReactElement {
                     } else {
                         errorMessage = JSON.stringify(resp);
                     }
-                } else if (error.response?.status === 409) {
+                } else if (err.response?.status === 409) {
                     errorMessage = 'A enfermeira não está disponível no horário selecionado.';
-                } else if (error.response?.status === 400) {
+                } else if (err.response?.status === 400) {
                     errorMessage = 'Dados inválidos. Verifique as informações e tente novamente.';
-                } else if (error.response?.status === 404) {
+                } else if (err.response?.status === 404) {
                     errorMessage = 'Serviço ou enfermeira não encontrados.';
                 }
 
@@ -735,12 +717,14 @@ function AgendarPageContent(): ReactElement {
                                                             {selectedNurse && (
                                                                 <div className="flex items-center gap-2">
                                                                     {selectedNurse.imageUrl && (
-                                                                        <img
+                                                                        <Image
                                                                             src={
                                                                                 selectedNurse.imageUrl
                                                                             }
                                                                             alt={selectedNurse.name}
                                                                             className="w-6 h-6 rounded-full object-cover"
+                                                                            width={24}
+                                                                            height={24}
                                                                         />
                                                                     )}
                                                                     <span>
@@ -760,10 +744,12 @@ function AgendarPageContent(): ReactElement {
                                                             >
                                                                 <div className="flex items-center gap-2">
                                                                     {nurse.imageUrl && (
-                                                                        <img
+                                                                        <Image
                                                                             src={nurse.imageUrl}
                                                                             alt={nurse.name}
                                                                             className="w-6 h-6 rounded-full object-cover"
+                                                                            width={24}
+                                                                            height={24}
                                                                         />
                                                                     )}
                                                                     <div>

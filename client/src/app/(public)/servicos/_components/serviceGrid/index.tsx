@@ -12,7 +12,7 @@ import { useState } from 'react';
 export default function ServiceGrid() {
     const { user } = useAuth();
     const { services, loading, error, refetch } = useServices();
-    const { handleNavigation, navigateTo } = useSmartNavigation();
+    const { navigateTo } = useSmartNavigation();
     const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
 
     const isAdmin = user?.role === 'ADMIN';

@@ -3,7 +3,7 @@ import { UserData, useApproveNurse, useRejectNurse } from '@/hooks/use-user-data
 import { formatPhone } from '@/utils/formatData';
 import { getRatingStats } from '@/utils/getAverageValue';
 import { getUserInitials } from '@/utils/getUserInitials';
-import { Ban, CheckCircle, Clock, Eye, Mail, Phone, Star, XCircle } from 'lucide-react';
+import { Ban, CheckCircle, Clock, Eye, Mail, Phone, XCircle } from 'lucide-react';
 import Image from 'next/image';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -64,7 +64,7 @@ export function NurseCard({ nurse, isAdminView = false }: NurseCardProp) {
     const statusConfig = getStatusConfig(nurse.status);
     const StatusIcon = statusConfig.icon;
 
-    const { data: ratings = [], isLoading: loadingRatings, error } = useRating(nurse.id);
+    const { data: ratings = []} = useRating(nurse.id);
 
     const { average: media, percentage: percent } = getRatingStats(ratings);
 

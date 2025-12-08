@@ -12,7 +12,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { api } from '@/lib/axios';
-import { AlertCircle, Loader2 } from 'lucide-react';
+import { asAxiosError } from '@/types/axios-error';
+import { Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -250,10 +251,11 @@ export default function EditMedicalRecordModal({
             toast.success('Prontuário atualizado com sucesso!');
             onOpenChange(false);
             onSuccess?.();
-        } catch (error: any) {
+        } catch (error) {
             console.error('Erro ao atualizar prontuário:', error);
+            const err = asAxiosError(error);
             const errorMessage =
-                error.response?.data?.message || 'Erro ao atualizar prontuário. Tente novamente.';
+                err.response?.data?.message || 'Erro ao atualizar prontuário. Tente novamente.';
             toast.error(errorMessage);
         } finally {
             setIsLoading(false);

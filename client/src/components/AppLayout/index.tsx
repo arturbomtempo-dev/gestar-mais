@@ -15,15 +15,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     const [showContent, setShowContent] = useState(false);
     const pathname = usePathname();
 
-    if (!authContext) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-white">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
-            </div>
-        );
-    }
-
-    const { user, loading } = authContext;
+    const { user, loading } = authContext || { user: null, loading: true };
 
     useEffect(() => {
         if (!loading) {
@@ -31,6 +23,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             return () => clearTimeout(timer);
         }
     }, [loading]);
+
+    if (!authContext) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-white">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+            </div>
+        );
+    }
 
     const noHeaderPages = [
         '/login',

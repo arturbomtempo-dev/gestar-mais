@@ -5,6 +5,7 @@ import { api } from "@/lib/axios";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { asAxiosError } from "@/types/axios-error";
 
 interface ConfirmPaymentModalProps {
     appointmentId: string | number;
@@ -32,11 +33,13 @@ export function ConfirmPaymentModal({ appointmentId, paymentConfirmed, status, o
             if (onSuccess) {
                 onSuccess();
             }
-        } catch (error: any) {
+        } catch (error) {
             toast.dismiss('confirm-payment');
 
-            if (error?.response?.status === 400) {
-                const errorMsg = error.response.data?.message;
+            const err = asAxiosError(error);
+
+            if (err?.response?.status === 400) {
+                const errorMsg = err.response.data?.message;
 
                 if (typeof errorMsg === 'string') {
                     toast.error("O pagamento não pode ser confirmado, se a consulta foi cancelada ou não foi confirmada pela paciente");
@@ -45,8 +48,8 @@ export function ConfirmPaymentModal({ appointmentId, paymentConfirmed, status, o
                 } else {
                     toast.error('Não foi possível confirmar o pagamento.');
                 }
-            } else if (error?.response?.data?.message) {
-                const errorMsg = error.response.data.message;
+            } else if (err?.response?.data?.message) {
+                const errorMsg = err.response.data.message;
 
                 if (typeof errorMsg === 'string') {
                     toast.error(errorMsg);

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { Button } from '../ui/button'
 import {
     Dialog,
@@ -12,10 +12,11 @@ import {
 } from '../ui/dialog'
 import { Input } from '../ui/input'
 import { Label } from '../ui/label'
-import { Plus, Trash2, Save, Loader2, Clock, X } from 'lucide-react'
+import { Plus, Trash2, Save, Loader2, Clock } from 'lucide-react'
 import { toast } from 'sonner'
 import { api } from '@/lib/axios'
 import { useUserData } from '@/hooks/use-user-data'
+import { asAxiosError } from '@/types/axios-error'
 
 type DayOfWeek = 'SUNDAY' | 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY'
 
@@ -50,7 +51,7 @@ type SelecionarHorariosProps ={
 }
 
 export function SelecionarHorarios({viewMode, selectedNurseId, nurseName}: SelecionarHorariosProps) {
-    const dias = [
+    const dias = useMemo(() => [
         'Segunda-feira',
         'Terça-feira',
         'Quarta-feira',
@@ -58,7 +59,7 @@ export function SelecionarHorarios({viewMode, selectedNurseId, nurseName}: Selec
         'Sexta-feira',
         'Sábado',
         'Domingo',
-    ]
+    ], [])
 
     const [horarios, setHorarios] = useState<Record<string, Schedule[]>>({})
     const [loading, setLoading] = useState(false)
@@ -127,6 +128,40 @@ export function SelecionarHorarios({viewMode, selectedNurseId, nurseName}: Selec
         return null
     }
 
+    
+    const loadSchedules = useCallback(async (userId?: string) => {
+        const id = userId || nurseId
+        if (!id) return
+
+        try {
+            setLoading(true)
+            const endpoint = viewMode ? `/schedules/nurse/${id}` : `/users/${id}/schedules`
+            const response = await api.get(endpoint)
+            const schedules: Schedule[] = response.data
+            
+            const schedulesByDay = dias.reduce(
+                (acc, dia) => {
+                    const dayEnum = dayMapping[dia]
+                    acc[dia] = schedules.filter(
+                        (existingSchedule) => existingSchedule.dayOfWeek === dayEnum
+                    )
+                    return acc
+                },
+                {} as Record<string, Schedule[]>
+            )
+            
+            setHorarios(schedulesByDay)
+        } catch (error: unknown) {
+            console.error('Erro ao carregar horários:', error)
+            const err = asAxiosError(error);
+            if (err.response?.status === 404) {
+                setHorarios({})
+            }
+        } finally {
+            setLoading(false)
+        }
+    }, [nurseId, viewMode, dias])
+    
     useEffect(() => {
         if (viewMode && selectedNurseId) {
             setNurseId(selectedNurseId)
@@ -138,40 +173,8 @@ export function SelecionarHorarios({viewMode, selectedNurseId, nurseName}: Selec
             setNurseId(userData.id)
             loadSchedules(userData.id)
         }
-    }, [userData, isPatient, viewMode, selectedNurseId])
-
-    const loadSchedules = async (userId?: string) => {
-        const id = userId || nurseId
-        if (!id) return
-
-        try {
-            setLoading(true)
-            const endpoint = viewMode ? `/schedules/nurse/${id}` : `/users/${id}/schedules`
-            const response = await api.get(endpoint)
-            const schedules: Schedule[] = response.data
-
-            const schedulesByDay = dias.reduce(
-                (acc, dia) => {
-                    const dayEnum = dayMapping[dia]
-                    acc[dia] = schedules.filter(
-                        (existingSchedule) => existingSchedule.dayOfWeek === dayEnum
-                    )
-                    return acc
-                },
-                {} as Record<string, Schedule[]>
-            )
-
-            setHorarios(schedulesByDay)
-        } catch (error: any) {
-            console.error('Erro ao carregar horários:', error)
-            if (error.response?.status === 404) {
-                setHorarios({})
-            }
-        } finally {
-            setLoading(false)
-        }
-    }
-
+    }, [userData, isPatient, viewMode, selectedNurseId, loadSchedules])
+    
     const saveSchedule = async (dia: string, startTime: string, endTime: string) => {
         const dayEnum = dayMapping[dia]
         await api.post('/schedules', {

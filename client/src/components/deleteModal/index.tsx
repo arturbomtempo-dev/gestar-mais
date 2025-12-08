@@ -19,6 +19,7 @@ import { api } from '@/lib/axios'
 import { useAuth } from '@/hooks/use-auth'
 import { useRouter } from 'next/navigation'
 import { truncateText } from '@/utils/truncateText'
+import { asAxiosError } from '@/types/axios-error'
 
 
 type DeleteType = 'service' | 'category' | 'profile' | 'educationalContent'
@@ -153,18 +154,19 @@ export default function DeleteModal({
                 onSuccess?.()
                 setIsOpen(false)
             }
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error(`Erro ao excluir ${type}:`, error)
+            const err = asAxiosError(error);
 
-            if (error.response?.status === 401) {
+            if (err?.response?.status === 401) {
                 toast.error('Sessão expirada. Faça login novamente.')
-            } else if (error.response?.status === 403) {
+            } else if (err?.response?.status === 403) {
                 toast.error('Você não tem permissão para realizar esta ação')
-            } else if (error.response?.status === 404) {
+            } else if (err?.response?.status === 404) {
                 toast.error(`${config.title.split(' ')[1]} não encontrado`)
             } else {
                 toast.error(
-                    error.response?.data?.message || `Erro ao excluir ${type}. Tente novamente.`
+                    err?.response?.data?.message || `Erro ao excluir ${type}. Tente novamente.`
                 )
             }
         } finally {

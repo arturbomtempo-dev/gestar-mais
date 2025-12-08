@@ -2,10 +2,11 @@
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel'
 import Autoplay from "embla-carousel-autoplay"
 import { useEffect, useState } from 'react'
+import type { EmblaCarouselType } from 'embla-carousel'
 
 export function InfoAndTipsCarousel() {
 
-    const [embla, setEmbla] = useState<any>(null)
+    const [embla, setEmbla] = useState<EmblaCarouselType | undefined>(undefined)
     const [selectedIndex, setSelectedIndex] = useState(0)
 
     useEffect(() => {
@@ -13,7 +14,9 @@ export function InfoAndTipsCarousel() {
         const onSelect = () => setSelectedIndex(embla.selectedScrollSnap())
         embla.on("select", onSelect)
         onSelect()
-        return () => embla.off("select", onSelect)
+        return () => {
+            embla.off("select", onSelect)
+        }
     }, [embla])
 
     const textosCarousel = [

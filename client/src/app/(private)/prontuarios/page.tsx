@@ -2,11 +2,11 @@
 
 import { useAuth } from '@/hooks/use-auth';
 import { api } from '@/lib/axios';
-import { FileText, Loader2, Plus } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { FileText, Loader2 } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
 import MedicalRecordModal from './_components/MedicalRecordModal';
 import MedicalRecordAccordion from './_components/MedicalRecordAccordion';
-import { Button } from '@/components/ui/button';
+import { asAxiosError } from '@/types/axios-error';
 
 interface Appointment {
     id: string;
@@ -78,7 +78,7 @@ export default function ProntuariosPage() {
     const isNurse = user?.role === 'NURSE';
     const isPatient = user?.role === 'PATIENT';
 
-    const fetchMedicalRecords = async () => {
+    const fetchMedicalRecords = useCallback(async () => {
         if (!user?.sub) return;
 
         try {
@@ -110,7 +110,8 @@ export default function ProntuariosPage() {
                         `/medical-records/patient/${user.sub}`
                     );
                     setMedicalRecords([recordResponse.data]);
-                } catch (err: any) {
+                } catch (error) {
+                    const err = asAxiosError(error);
                     if (err.response?.status === 404) {
                         // Paciente não tem prontuário ainda
                         setMedicalRecords([]);
@@ -119,17 +120,17 @@ export default function ProntuariosPage() {
                     }
                 }
             }
-        } catch (err: unknown) {
+        } catch (err) {
             console.error('Erro ao buscar prontuários:', err);
             setError('Erro ao carregar prontuários');
         } finally {
             setLoading(false);
         }
-    };
+    }, [user?.sub, isNurse, isPatient]);
 
     useEffect(() => {
         fetchMedicalRecords();
-    }, [user?.sub, isNurse, isPatient]);
+    }, [user?.sub, isNurse, isPatient, fetchMedicalRecords]);
 
     if (loading) {
         return (

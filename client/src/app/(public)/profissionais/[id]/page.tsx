@@ -6,11 +6,12 @@ import { api } from '@/lib/axios';
 import { toast } from 'sonner';
 import NurseProfile from '../_components/NurseProfile';
 import { RatingGrid } from '../_components/RatingGrid';
+import { UserData } from '@/hooks/use-user-data';
 
 export default function ProfissionalPage() {
     const params = useParams();
     const id = params?.id as string | undefined;
-    const [nurse, setNurse] = useState<any | null>(null);
+    const [nurse, setNurse] = useState<UserData | null>(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -21,7 +22,7 @@ export default function ProfissionalPage() {
             try {
                 const res = await api.get(`/users/${id}`);
                 if (mounted) setNurse(res.data);
-            } catch (err: any) {
+            } catch (err) {
                 console.error('Erro ao buscar enfermeira:', err);
                 toast.error('Não foi possível carregar os dados do profissional.');
             } finally {

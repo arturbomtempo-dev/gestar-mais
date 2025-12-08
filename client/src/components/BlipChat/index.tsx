@@ -2,6 +2,17 @@
 
 import { useEffect } from 'react';
 
+interface BlipChatInstance {
+    withAppKey: (key: string) => BlipChatInstance;
+    withButton: (options: { color: string; icon: string }) => BlipChatInstance;
+    withCustomCommonUrl: (url: string) => BlipChatInstance;
+    build: () => void;
+}
+
+interface BlipChatConstructor {
+    new (): BlipChatInstance;
+}
+
 export default function BlipChat() {
     const APP_KEY = process.env.NEXT_PUBLIC_BLIP_APP_KEY;
     const CUSTOM_URL = process.env.NEXT_PUBLIC_BLIP_CUSTOM_URL;
@@ -14,7 +25,7 @@ export default function BlipChat() {
             return;
         }
 
-        const win = window as any;
+        const win = window as Window & { __blipChatInitialized?: boolean; BlipChat?: BlipChatConstructor };
         if (win.__blipChatInitialized) return;
 
         const existing = document.getElementById('blip-chat-script');
@@ -28,7 +39,7 @@ export default function BlipChat() {
                 if (win.__blipChatInitialized) return;
 
                 new win.BlipChat()
-                    .withAppKey(APP_KEY)
+                    .withAppKey(APP_KEY!)
                     .withButton({ color: '#b26be4', icon: '' })
                     .withCustomCommonUrl(CUSTOM_URL || '')
                     .build();
@@ -40,7 +51,7 @@ export default function BlipChat() {
         }
 
         if (existing) {
-            if ((window as any).BlipChat) initBlip();
+            if ((window as Window & { BlipChat?: BlipChatConstructor }).BlipChat) initBlip();
             return;
         }
 

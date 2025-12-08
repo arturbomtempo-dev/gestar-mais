@@ -2,8 +2,9 @@
 
 import { api } from '@/lib/axios';
 import { useSearchParams } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { SuccessCheckmark } from './_components/SuccessCheckmark';
+import { asAxiosError } from '@/types/axios-error';
 
 export default function ConfirmationAppointment() {
     const searchParams = useSearchParams();
@@ -12,23 +13,13 @@ export default function ConfirmationAppointment() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
 
-    useEffect(() => {
-        if (!appointmentId) {
-            setError(true);
-            setLoading(false);
-            return;
-        }
-
-        confirmAppointment();
-    }, [appointmentId]);
-
-    async function confirmAppointment() {
+    const confirmAppointment = useCallback(async () => {
         try {
             await api.patch(`/appointments/public/${appointmentId}/confirm`);
             setLoading(false);
-        } catch (err: any) {
-            console.error('Erro ao confirmar consulta:', err);
-
+        } catch (error) {
+            console.error('Erro ao confirmar consulta:', error);
+            const err = asAxiosError(error);
             const errorMessage = err?.response?.data?.message || '';
             if (errorMessage.includes('already confirmed')) {
                 console.log('Consulta já estava confirmada. Exibindo sucesso.');
@@ -39,7 +30,17 @@ export default function ConfirmationAppointment() {
             setError(true);
             setLoading(false);
         }
-    }
+    }, [appointmentId]);
+
+    useEffect(() => {
+        if (!appointmentId) {
+            setError(true);
+            setLoading(false);
+            return;
+        }
+
+        confirmAppointment();
+    }, [appointmentId, confirmAppointment]);
 
     if (loading) {
         return (

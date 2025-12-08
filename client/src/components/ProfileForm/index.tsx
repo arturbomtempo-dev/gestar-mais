@@ -156,7 +156,7 @@ export function ProfileForm({ TipoPerfil }: ProfileFormProps) {
                                         </label>
                                         <Input
                                             type="text"
-                                            value={(formData as any).coren || 'Não informado'}
+                                            value={(formData as Record<string, unknown>).coren as string || 'Não informado'}
                                             readOnly
                                             className="bg-muted w-full cursor-not-allowed py-3"
                                         />
@@ -166,15 +166,16 @@ export function ProfileForm({ TipoPerfil }: ProfileFormProps) {
 
                             if (input.type === 'password') return null;
 
-                            const rawValue = (formData as any)[input.name] ?? '';
-                            let value = rawValue;
+                            const rawValue = (formData as Record<string, unknown>)[input.name] ?? '';
+                            const stringValue = typeof rawValue === 'string' ? rawValue : String(rawValue);
+                            let value = stringValue;
 
                             if (input.name === 'CPF') {
-                                value = formatCPF(rawValue);
+                                value = formatCPF(stringValue);
                             } else if (input.name === 'telefone') {
-                                value = formatPhone(rawValue);
+                                value = formatPhone(stringValue);
                             } else if (input.name === 'CEP') {
-                                value = formatCEP(rawValue);
+                                value = formatCEP(stringValue);
                             }
 
                             return (

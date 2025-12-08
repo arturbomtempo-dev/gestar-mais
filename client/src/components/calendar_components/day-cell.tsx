@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { useMemo, useCallback } from "react";
 
 import { cn } from "@/lib/utils";
-import { staggerContainer, transition } from "./animations";
+import { transition } from "./animations";
 import { EventListDialog } from "./events-list-dialog";
 
 import { getMonthCellEvents } from "./helpers";
@@ -14,9 +14,6 @@ import { useMediaQuery } from "./hooks";
 import type { ICalendarCell, IEvent } from "./interfaces";
 import { EventBullet } from "./event-bullet";
 import { MonthEventBadge } from "./month-event-badge";
-import { AddEditEventDialog } from "./add-edit-event-dialog";
-import { Button } from "./ui/button";
-import { Plus } from "lucide-react";
 
 interface IProps {
   cell: ICalendarCell;
@@ -187,6 +184,7 @@ export function DayCell({ cell, events, eventPositions }: IProps) {
       showDesktopMore,
       showMoreCount,
       renderEventAtPosition,
+      isMobile,
     ]
   );
 

@@ -7,7 +7,6 @@ import {
     AccordionItem,
     AccordionTrigger,
 } from '@/components/ui/accordion';
-import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
 import { pdf } from '@react-pdf/renderer';
 import { format } from 'date-fns';

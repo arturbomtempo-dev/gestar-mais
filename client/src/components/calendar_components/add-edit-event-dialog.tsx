@@ -1,7 +1,6 @@
 import { api } from '@/lib/axios';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { addMinutes, format, parse, setHours, setMinutes } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import { addMinutes, format } from 'date-fns';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -51,86 +50,6 @@ interface Service {
     active: boolean;
 }
 
-interface Schedule {
-    id: string;
-    nurseId: string;
-    dayOfWeek: string;
-    startTime: string;
-    endTime: string;
-    isAvailable: boolean;
-    createdAt: string;
-    updatedAt: string;
-}
-
-function convertWeekDay(day: string): number {
-    const weekDays = {
-        SUNDAY: 0,
-        MONDAY: 1,
-        TUESDAY: 2,
-        WEDNESDAY: 3,
-        THURSDAY: 4,
-        FRIDAY: 5,
-        SATURDAY: 6,
-    };
-    return weekDays[day as keyof typeof weekDays] ?? -1;
-}
-
-function generateTimeSlotsForDay(daySchedules: { startTime: string; endTime: string }[]): string[] {
-    const slots: string[] = [];
-
-    for (const schedule of daySchedules) {
-        const [startHour, startMinute] = schedule.startTime.split(':').map(Number);
-        const [endHour, endMinute] = schedule.endTime.split(':').map(Number);
-
-        let currentHour = startHour;
-        let currentMinute = startMinute;
-
-        while (currentHour < endHour || (currentHour === endHour && currentMinute < endMinute)) {
-            const timeString = `${String(currentHour).padStart(2, '0')}:${String(currentMinute).padStart(2, '0')}`;
-            slots.push(timeString);
-
-            currentMinute += 30;
-            if (currentMinute >= 60) {
-                currentMinute = 0;
-                currentHour += 1;
-            }
-        }
-    }
-
-    return slots;
-}
-
-function isDayAvailable(date: Date, schedules: Schedule[]): boolean {
-    const dayOfWeek = date.getDay();
-    const weekDay = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'][
-        dayOfWeek
-    ];
-
-    return schedules.some((schedule) => schedule.dayOfWeek === weekDay && schedule.isAvailable);
-}
-
-function getWeekdayName(date: Date): string {
-    return format(date, 'EEEE', { locale: ptBR });
-}
-
-function getAvailableDaysText(schedules: Schedule[]): string {
-    const availableDays = new Set<number>();
-
-    for (const schedule of schedules) {
-        if (schedule.isAvailable) {
-            const dayNumber = convertWeekDay(schedule.dayOfWeek);
-            if (dayNumber !== -1) {
-                availableDays.add(dayNumber);
-            }
-        }
-    }
-
-    return Array.from(availableDays)
-        .sort()
-        .map((day) => getWeekdayName(new Date(2023, 0, day + 1)))
-        .join(', ');
-}
-
 export function AddEditEventDialog({ children, startDate, startTime, event }: IProps) {
     const { isOpen, onClose, onToggle } = useDisclosure();
     const { addEvent, updateEvent } = useCalendar();
@@ -139,10 +58,6 @@ export function AddEditEventDialog({ children, startDate, startTime, event }: IP
     const [formValues, setFormValues] = useState<TEventFormData | null>(null);
     const [services, setServices] = useState<Service[]>([]);
     const [nurses, setNurses] = useState<Nurse[]>([]);
-    const [nurseSchedules, setNurseSchedules] = useState<Schedule[]>([]);
-    const [availableTimes, setAvailableTimes] = useState<string[]>([]);
-    const [selectedNurseId, setSelectedNurseId] = useState<string>('');
-    const [selectedServiceId, setSelectedServiceId] = useState<string>('');
 
     useEffect(() => {
         if (isOpen) {
@@ -182,7 +97,7 @@ export function AddEditEventDialog({ children, startDate, startTime, event }: IP
                 const now = new Date();
                 return { startDate: now, endDate: addMinutes(now, 30) };
             }
-            let start = new Date(startDate);
+            const start = new Date(startDate);
             if (startTime) {
                 start.setHours(startTime.hour);
                 start.setMinutes(startTime.minute);
@@ -235,7 +150,7 @@ export function AddEditEventDialog({ children, startDate, startTime, event }: IP
             setNurses([]);
             form.setValue('nurse', '', { shouldValidate: true });
         }
-    }, [services, form.getValues('service')]);
+    }, [services, form]);
 
     useEffect(() => {
         if (isOpen) {

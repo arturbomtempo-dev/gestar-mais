@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { api } from '../lib/axios';
 
@@ -23,7 +23,6 @@ export const AuthContext = createContext<AuthContextValue | undefined>(undefined
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
-    const router = useRouter();
     const pathname = usePathname();
 
     const logout = () => {
@@ -40,7 +39,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 if (mounted && resp?.data) {
                     setUser(resp.data);
                 }
-            } catch (err) {
+            } catch {
                 if (mounted && pathname && !pathname.startsWith('/login')) {
                     setUser(null);
                 }

@@ -27,7 +27,7 @@ export const MaskedInput = React.forwardRef<HTMLInputElement, MaskedInputProps>(
                     'w-full bg-white py-5 font-semibold',
                     className
                 )}
-                onAccept={(value, mask) => {
+                onAccept={(value) => {
                     // Criar um evento sintético para compatibilidade
                     if (onChange) {
                         const syntheticEvent = {

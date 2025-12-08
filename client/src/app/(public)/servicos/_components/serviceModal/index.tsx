@@ -15,7 +15,7 @@ import { api } from '@/lib/axios';
 import { formatDuration, formatModality } from '@/lib/service-utils';
 import { Clock, Monitor, Users, X } from 'lucide-react';
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { MdOutlineHomeWork } from 'react-icons/md';
 import { toast } from 'sonner';
 import NurseCarousel from '../NurseCarousel';
@@ -73,13 +73,7 @@ export default function ServiceModal({ isOpen, onClose, serviceId }: ServiceModa
         }
     };
 
-    useEffect(() => {
-        if (isOpen && serviceId) {
-            fetchServiceDetails();
-        }
-    }, [isOpen, serviceId]);
-
-    const fetchServiceDetails = async () => {
+    const fetchServiceDetails = useCallback(async () => {
         setLoading(true);
         try {
             // Buscar dados do serviço
@@ -92,13 +86,19 @@ export default function ServiceModal({ isOpen, onClose, serviceId }: ServiceModa
             setService(serviceResponse.data);
             setCategories(categoriesResponse.data);
             setNurses(nursesResponse.data);
-        } catch (error: any) {
+        } catch (error) {
             console.error('Erro ao buscar detalhes do serviço:', error);
             toast.error('Erro ao carregar informações do serviço');
         } finally {
             setLoading(false);
         }
-    };
+    }, [serviceId]);
+
+    useEffect(() => {
+        if (isOpen && serviceId) {
+            fetchServiceDetails();
+        }
+    }, [isOpen, serviceId, fetchServiceDetails]);
 
     const handleClose = () => {
         onClose();
@@ -145,7 +145,7 @@ export default function ServiceModal({ isOpen, onClose, serviceId }: ServiceModa
                         {categories.length > 0 && (
                             <div>
                                 <div className="flex flex-wrap gap-2">
-                                    {categories.map((category, index) => (
+                                    {categories.map((category) => (
                                         <span
                                             key={category.id}
                                             className="rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-primary"

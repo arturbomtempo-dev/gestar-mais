@@ -1,9 +1,7 @@
-import NurseProfile from '@/app/(public)/profissionais/_components/NurseProfile';
 import ServiceModal from '@/app/(public)/servicos/_components/serviceModal';
 import { UserData } from '@/hooks/use-user-data';
-import { formatPhone } from '@/utils/formatData';
 import { getUserInitials } from '@/utils/getUserInitials';
-import { Eye, Mail, Phone } from 'lucide-react';
+import { Eye } from 'lucide-react';
 import Image from 'next/image';
 import { useState } from 'react';
 import { Button } from '../calendar_components/ui/button';
@@ -21,7 +19,7 @@ export function NurseHomeCard({ nurse }: NurseHomeCardProps) {
     const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
     const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
 
-    const { data: ratings = [], isLoading: loadingRatings, error } = useRating(nurse.id);
+    const { data: ratings = [] } = useRating(nurse.id);
     const { average: media, percentage: percent } = getRatingStats(ratings);
 
     return (
@@ -95,23 +93,6 @@ export function NurseHomeCard({ nurse }: NurseHomeCardProps) {
                         )}
                     </div>
                 </div>
-
-
-                {/* <div className="px-6 pt-4">
-                    <div className="mb-2 flex items-start justify-center">
-                        <div className="flex flex-col text-muted-foreground gap-3 text-sm items-center">
-                            <span className="flex gap-2 items-center">
-                                <Mail size={20} />
-                                {nurse.email}
-                            </span>
-                            <span className="flex gap-2 items-center">
-                                <Phone size={20} />
-                                {formatPhone(nurse.phone)}
-                            </span>
-                        </div>
-                    </div>
-                </div>
- */}
                 <div className='mx-auto pt-2 pb-4'>
                     <Button className="hover:bg-hover cursor-pointer ">
                         <Link href={`/profissionais/${nurse.id}`}>

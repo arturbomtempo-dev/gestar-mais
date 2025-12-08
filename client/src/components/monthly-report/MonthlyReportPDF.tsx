@@ -209,7 +209,7 @@ export function MonthlyReportPDF({ data }: MonthlyReportPDFProps) {
                 </View>
 
                 <View style={styles.timeline}>
-                    {sortedDates.map((dateKey, dateIndex) => {
+                    {sortedDates.map((dateKey) => {
                         const appointments = groupedByDate[dateKey];
                         const formattedDate = format(new Date(dateKey), 'dd/MM/yyyy', {
                             locale: ptBR,
@@ -222,7 +222,7 @@ export function MonthlyReportPDF({ data }: MonthlyReportPDFProps) {
                                     <Text style={styles.dateText}>{formattedDate}</Text>
                                 </View>
 
-                                {appointments.map((appointment, index) => {
+                                {appointments.map((appointment) => {
                                     const formattedValue = new Intl.NumberFormat('pt-BR', {
                                         style: 'currency',
                                         currency: 'BRL',

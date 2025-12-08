@@ -3,7 +3,6 @@
 import { Button } from '@/components/ui/button'
 import {
     Dialog,
-    DialogClose,
     DialogContent,
     DialogDescription,
     DialogHeader,
@@ -14,7 +13,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAuth } from '@/hooks/use-auth'
 import { api } from '@/lib/axios'
-import { Plus, X } from 'lucide-react'
+import { asAxiosError } from '@/types/axios-error'
+import { Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { FaRegEdit } from 'react-icons/fa'
 import { toast } from 'sonner'
@@ -54,7 +54,6 @@ export default function CategoryModal({
             setInternalOpen(false)
         }
     }
-
     const [name, setName] = useState('')
     const [isLoading, setIsLoading] = useState(false)
     const [errors, setErrors] = useState<{ name?: string }>({})
@@ -137,17 +136,19 @@ export default function CategoryModal({
 
             onSuccess?.()
             closeModal()
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error('Erro ao salvar categoria:', error)
 
-            if (error.response?.status === 401) {
+            const err = asAxiosError(error)
+
+            if (err.response?.status === 401) {
                 toast.error('Sessão expirada. Faça login novamente.')
-            } else if (error.response?.status === 403) {
+            } else if (err.response?.status === 403) {
                 toast.error('Você não tem permissão para realizar esta ação')
-            } else if (error.response?.status === 409) {
+            } else if (err.response?.status === 409) {
                 toast.error('Já existe uma categoria com este nome')
             } else {
-                toast.error(error.response?.data?.message || 'Erro interno do servidor')
+                toast.error(err.response?.data?.message || 'Erro interno do servidor')
             }
         } finally {
             setIsLoading(false)

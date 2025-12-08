@@ -47,7 +47,7 @@ export function CalendarHeader() {
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-1.5">
                     <UserSelect />
                     {isNurse ? (
-                        <SelecionarHorarios />
+                        <SelecionarHorarios viewMode={false} />
                     ) : (
                         <Button
                             variant="default"

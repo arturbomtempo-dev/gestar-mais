@@ -19,6 +19,7 @@ import { HiMiniComputerDesktop } from 'react-icons/hi2';
 import { MdOutlineHomeWork } from 'react-icons/md';
 import { toast } from 'sonner';
 import NurseAssociationButton from '../NurseAssociationButton';
+import { asAxiosError } from '@/types/axios-error';
 
 type Category = {
     id: string;
@@ -93,10 +94,11 @@ export default function ServiceCard({ service, onUpdate }: ServiceCardProps) {
             );
 
             onUpdate?.();
-        } catch (error: any) {
+        } catch (error) {
             console.error('Erro ao atualizar status do serviço:', error);
+            const err = asAxiosError(error);
             toast.error(
-                error.response?.data?.message ||
+                err?.response?.data?.message ||
                     'Erro ao atualizar status do serviço. Tente novamente.'
             );
         } finally {
@@ -114,19 +116,6 @@ export default function ServiceCard({ service, onUpdate }: ServiceCardProps) {
                 return <MdOutlineHomeWork className="h-4 w-4" />;
             default:
                 return <HiMiniComputerDesktop className="h-4 w-4" />;
-        }
-    };
-
-    const getModalityColor = (modality: string) => {
-        switch (modality) {
-            case 'PRESENCIAL':
-                return 'bg-blue-100 text-blue-800';
-            case 'ONLINE':
-                return 'bg-purple-100 text-purple-800';
-            case 'HIBRIDO':
-                return 'bg-green-100 text-green-800';
-            default:
-                return 'bg-gray-100 text-gray-800';
         }
     };
 

@@ -71,7 +71,7 @@ export default function ResetPassword() {
                     router.push('/login');
                 }, 2000);
             }
-        } catch (err: any) {
+        } catch {
             toast.error(
                 'Erro ao tentar redefinir a senha. O token pode estar inválido ou expirado.'
             );

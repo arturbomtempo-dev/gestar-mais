@@ -2,8 +2,9 @@
 
 import { useAuth } from '@/hooks/use-auth';
 import { api } from '@/lib/axios';
+import { asAxiosError } from '@/types/axios-error';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { RiServiceFill, RiServiceLine } from 'react-icons/ri';
 import { toast } from 'sonner';
 
@@ -27,7 +28,7 @@ export default function NurseAssociationButton({
     const isNurse = user?.role === 'NURSE';
 
     // Verificar se a enfermeira já está associada ao serviço
-    const checkAssociation = async () => {
+    const checkAssociation = useCallback(async () => {
         if (!isNurse || !user?.sub) {
             setCheckingAssociation(false);
             return;
@@ -37,7 +38,7 @@ export default function NurseAssociationButton({
             setCheckingAssociation(true);
             const response = await api.get(`/services/${serviceId}/nurses`);
             const nurses = response.data || [];
-            const isCurrentNurseAssociated = nurses.some((nurse: any) => nurse.id === user.sub);
+            const isCurrentNurseAssociated = nurses.some((nurse: { id?: string }) => nurse.id === user.sub);
             setIsAssociated(isCurrentNurseAssociated);
         } catch (error) {
             console.error('Erro ao verificar associação:', error);
@@ -45,7 +46,7 @@ export default function NurseAssociationButton({
         } finally {
             setCheckingAssociation(false);
         }
-    };
+    }, [isNurse, user?.sub, serviceId]);
 
     // Associar enfermeira ao serviço
     const handleAssociate = async () => {
@@ -71,12 +72,13 @@ export default function NurseAssociationButton({
                 console.error('Erro ao invalidar cache após associação', e);
             }
             onAssociationChange?.();
-        } catch (error: any) {
+        } catch (error) {
             console.error('Erro ao associar enfermeira:', error);
-
-            if (error.response?.status === 409) {
+            const err = asAxiosError(error);
+            
+            if (err?.response?.status === 409) {
                 toast.error('Você já está associada a este serviço');
-            } else if (error.response?.status === 400) {
+            } else if (err?.response?.status === 400) {
                 toast.error('Erro: Usuário não é enfermeira ou não encontrado');
             } else {
                 toast.error('Erro ao se associar ao serviço');
@@ -111,10 +113,11 @@ export default function NurseAssociationButton({
                 console.error('Erro ao invalidar cache após desassociação', e);
             }
             onAssociationChange?.();
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error('Erro ao desassociar enfermeira:', error);
+            const err = asAxiosError(error);
 
-            if (error.response?.status === 404) {
+            if (err?.response?.status === 404) {
                 toast.error('Associação não encontrada');
             } else {
                 toast.error('Erro ao se desassociar do serviço');
@@ -134,7 +137,7 @@ export default function NurseAssociationButton({
 
     useEffect(() => {
         checkAssociation();
-    }, [serviceId, user?.sub, isNurse]);
+    }, [checkAssociation]);
 
     // Não renderizar se não for enfermeira
     if (!isNurse) {

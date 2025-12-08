@@ -33,8 +33,8 @@ export default function DeactivateServiceModal({
                 <AlertDialogHeader>
                     <AlertDialogTitle>Desativar Serviço</AlertDialogTitle>
                     <AlertDialogDescription>
-                        Tem certeza de que deseja desativar o serviço "
-                        {truncateText(serviceName, 35)}"?
+                        Tem certeza de que deseja desativar o serviço &quot;
+                        {truncateText(serviceName, 35)}&quot;?
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>

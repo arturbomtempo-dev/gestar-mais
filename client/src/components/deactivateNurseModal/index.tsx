@@ -17,6 +17,7 @@ import { useDeactivateNurse } from '@/hooks/use-user-data';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { asAxiosError } from '@/types/axios-error';
 
 interface DeactivateNurseModalProps {
     triggerClassName?: string;
@@ -44,16 +45,17 @@ export default function DeactivateNurseModal({ triggerClassName }: DeactivateNur
                 logout();
                 router.push('/');
             }, 1500);
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error('Erro ao desassociar conta:', error);
+            const err = asAxiosError(error);
 
-            if (error.response?.status === 401) {
+            if (err?.response?.status === 401) {
                 toast.error('Sessão expirada. Faça login novamente.');
-            } else if (error.response?.status === 403) {
+            } else if (err?.response?.status === 403) {
                 toast.error('Você não tem permissão para realizar esta ação');
             } else {
                 toast.error(
-                    error.response?.data?.message || 'Erro ao desassociar conta. Tente novamente.'
+                    err?.response?.data?.message || 'Erro ao desassociar conta. Tente novamente.'
                 );
             }
         }

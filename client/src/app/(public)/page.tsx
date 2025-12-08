@@ -27,7 +27,7 @@ export default function Home() {
         info: string;
     };
 
-    const { data: ratings = [], isLoading: loadingRatings } = useRating();
+    const { data: ratings = [] } = useRating();
     const { percentage: percent } = getRatingStats(ratings);
 
     const siteData: cardInfo[] = [

@@ -9,7 +9,8 @@ import {
 	parseISO,
 } from "date-fns";
 import { motion } from "framer-motion";
-import { Resizable, type ResizeCallback } from "re-resizable";
+import { Resizable } from "re-resizable";
+import type { ResizeCallback } from "re-resizable";
 import type React from "react";
 import { useCallback, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";

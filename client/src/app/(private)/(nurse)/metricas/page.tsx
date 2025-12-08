@@ -5,10 +5,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/hooks/use-auth';
 import { api } from '@/lib/axios';
+import { asAxiosError } from '@/types/axios-error';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { AlertCircle, Calendar, Download } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { AlertCircle } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
 import {
     Bar,
     BarChart,
@@ -74,13 +75,7 @@ export default function RatingReportPage() {
         return new Date(year, month - 1, day);
     };
 
-    useEffect(() => {
-        if (user?.sub) {
-            handleGenerateReport();
-        }
-    }, [user?.sub]);
-
-    const handleGenerateReport = async () => {
+    const handleGenerateReport = useCallback(async () => {
         if (!user?.sub) {
             toast.error('Usuário não identificado');
             return;
@@ -90,7 +85,7 @@ export default function RatingReportPage() {
         setHasSearched(true);
 
         try {
-            const params: any = {};
+            const params: { startDate?: string; endDate?: string } = {};
             if (startDate && endDate) {
                 params.startDate = startDate;
                 params.endDate = endDate;
@@ -124,10 +119,10 @@ export default function RatingReportPage() {
             if (response.data.summary.totalRatings === 0) {
                 toast.info('Nenhuma avaliação encontrada no período selecionado');
             }
-        } catch (error: any) {
+        } catch (error) {
             console.error('Erro ao buscar métricas:', error);
-
-            if (error.response?.status === 400) {
+            const err = asAxiosError(error);
+            if (err.response?.status === 400) {
                 toast.error('Por favor, selecione um período válido');
             } else {
                 toast.error('Erro ao carregar métricas. Tente novamente.');
@@ -136,7 +131,13 @@ export default function RatingReportPage() {
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [user?.sub, startDate, endDate]);
+
+    useEffect(() => {
+        if (user?.sub) {
+            handleGenerateReport();
+        }
+    }, [user?.sub, handleGenerateReport]);
 
     const chartData =
         metrics?.dailyBreakdown.map((day) => ({

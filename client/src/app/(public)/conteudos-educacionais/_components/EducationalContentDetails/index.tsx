@@ -2,6 +2,7 @@
 
 import { BackButton } from '@/components/backButton';
 import { api } from '@/lib/axios';
+import { asAxiosError } from '@/types/axios-error';
 import { getUserInitials } from '@/utils/getUserInitials';
 import Image from 'next/image';
 import { useParams } from 'next/navigation';
@@ -82,13 +83,21 @@ export default function EducationalContentDetail() {
                         if (mounted) setAuthor(null);
                     }
                 }
-            } catch (err: any) {
-                console.error('Erro ao buscar conteúdo:', err);
+            } catch (error) {
+                console.error('Erro ao buscar conteúdo:', error);
+                const err = asAxiosError(error);
                 if (mounted) {
                     if (err?.response?.status === 404) {
                         toast.error('Conteúdo não encontrado');
                     } else {
-                        setError(err?.response?.data?.message || 'Erro ao carregar conteúdo');
+                        const message = err?.response?.data?.message;
+                        setError(
+                            typeof message === 'string' 
+                                ? message 
+                                : Array.isArray(message) 
+                                ? message.join(', ') 
+                                : 'Erro ao carregar conteúdo'
+                        );
                     }
                 }
             } finally {

@@ -56,14 +56,14 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
         const validationSchema = getValidationSchema(TipoCadastro, isNurseCreatingPatient)
 
     // Default values: remove senha fields when nurse creating to avoid sending empty strings
-    const defaultValues = { ...default_values_register_send } as any
+    const defaultValues = { ...default_values_register_send } as Record<string, unknown>
     if (isNurseCreatingPatient) {
         delete defaultValues.senha
         delete defaultValues.confirmarSenha
     }
 
     // useForm typed against the active validation schema
-    const form = useForm<any>({
+    const form = useForm<Record<string, unknown>>({
         defaultValues,
         mode: 'onChange',
     })
@@ -98,8 +98,6 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
         if (afterCoren.length === 0) {
             return 'COREN-'
         }
-
-        const processedInput = afterCoren
 
         if (!afterCoren.includes('-')) {
             let letters = ''
@@ -143,7 +141,7 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
         }
     }
 
-    const handleFormSubmit = async (data: Record<string, any>) => {
+    const handleFormSubmit = async (data: Record<string, unknown>) => {
         if (isLastStep) {
             if (isLoading) return
             try {
@@ -160,7 +158,7 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                     validationResult.error.issues.forEach((issue: z.ZodIssue) => {
                         if (issue.path.length > 0) {
                             const fieldName = String(issue.path[0])
-                            form.setError(fieldName as any, {
+                            form.setError(fieldName as string, {
                                 type: 'manual',
                                 message: issue.message,
                             })
@@ -171,27 +169,25 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                 }
 
                 const userData = {
-                    name: data.nome,
-                    cpf: cleanValue(data.CPF),
-                    email: data.email,
-                    phone: cleanValue(data.telefone),
-                    cep: cleanValue(data.CEP),
-                    street: data.logradouro,
-                    number: data.numero,
-                    complement: data.complemento || undefined,
-                    neighborhood: data.bairro,
-                    city: data.cidade,
-                    password: data.senha,
+                    name: data.nome as string,
+                    cpf: cleanValue(data.CPF as string),
+                    email: data.email as string,
+                    phone: cleanValue(data.telefone as string),
+                    cep: cleanValue(data.CEP as string),
+                    street: data.logradouro as string,
+                    number: data.numero as string,
+                    complement: (data.complemento as string) || undefined,
+                    neighborhood: data.bairro as string,
+                    city: data.cidade as string,
+                    password: data.senha as string,
                     bio: undefined, 
                     role: TipoCadastro === 'Paciente' ? 'PATIENT' : 'NURSE',
-                    ...('dataNascimento' in data &&
-                        data.dataNascimento && {
-                        birthDate: data.dataNascimento,
-                    }),
-                    ...('coren' in data &&
-                        data.coren && {
-                        coren: data.coren,
-                    }),
+                    ...('dataNascimento' in data && data.dataNascimento
+                        ? { birthDate: data.dataNascimento as string }
+                        : {}),
+                    ...('coren' in data && data.coren
+                        ? { coren: data.coren as string }
+                        : {}),
                 }
 
                 const formData = new FormData()
@@ -234,7 +230,7 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
         }
     }
 
-    const validateCurrentStep = async (data: Record<string, any>) => {
+    const validateCurrentStep = async (data: Record<string, unknown>) => {
         form.clearErrors()
 
         try {
@@ -255,7 +251,7 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                 error.issues.forEach((issue: z.ZodIssue) => {
                     if (issue.path.length > 0) {
                         const fieldName = String(issue.path[0])
-                        form.setError(fieldName as any, {
+                        form.setError(fieldName as string, {
                             type: 'manual',
                             message: issue.message,
                         })
@@ -330,7 +326,7 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                             <FormField
                                 key={input.name}
                                 control={form.control}
-                                name={input.name as any}
+                                name={input.name}
                                 render={({ field }) => {
                                     const mask = getMask(input.name)
 
@@ -352,6 +348,7 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                                                             placeholder={input.placeholder}
                                                             className="w-full bg-white py-5 font-semibold [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
                                                             {...field}
+                                                            value={(field.value as string) || ''}
                                                             min="1900-01-01"
                                                             max={new Date().toISOString().split('T')[0]}
                                                             onChange={(e) => {
@@ -382,7 +379,7 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                                                             <PopoverContent className="w-auto p-0" align="center">
                                                                 <Calendar
                                                                     mode="single"
-                                                                    selected={field.value ? createLocalDate(field.value) : undefined}
+                                                                    selected={field.value ? createLocalDate(field.value as string) : undefined}
                                                                     onSelect={(date) => {
                                                                         if (date) {
                                                                             // Força o uso do timezone local para evitar problemas de UTC
@@ -408,6 +405,7 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                                                         type={input.type}
                                                         placeholder={input.placeholder}
                                                         {...field}
+                                                        value={(field.value as string) || ''}
                                                         onChange={(e) => {
                                                             const cleanedValue = cleanValue(
                                                                 e.target.value
@@ -431,6 +429,7 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                                                         placeholder={input.placeholder}
                                                         className="w-full bg-white py-5 font-semibold"
                                                         {...field}
+                                                        value={(field.value as string) || ''}
                                                         onFocus={(e) => {
                                                             if (
                                                                 input.name === 'coren' &&
@@ -449,7 +448,7 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                                                         }}
                                                         onChange={(e) => {
                                                             let value = e.target.value
-                                                            const previousValue = field.value || ''
+                                                            const previousValue = (field.value as string) || ''
 
                                                             if (input.name === 'coren') {
                                                                 value = validateCorenInput(
@@ -499,6 +498,7 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                                                     placeholder="Digite sua senha"
                                                     className="w-full bg-white py-5 font-semibold"
                                                     {...field}
+                                                    value={(field.value as string) || ''}
                                                 />
                                             </FormControl>
                                             <FormMessage className="mt-1 min-h-[14px] text-[10px] leading-tight" />
@@ -520,6 +520,7 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                                                     placeholder="Confirme sua senha"
                                                     className="w-full bg-white py-5 font-semibold"
                                                     {...field}
+                                                    value={(field.value as string) || ''}
                                                 />
                                             </FormControl>
                                             <FormMessage className="mt-1 min-h-[14px] text-[10px] leading-tight" />

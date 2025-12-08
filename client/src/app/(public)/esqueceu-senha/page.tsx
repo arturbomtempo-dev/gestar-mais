@@ -38,7 +38,7 @@ export default function ForgotPassword() {
         setErrors({});
 
         try {
-            const response = await api.post('/auth/forgot-password', { email });
+            await api.post('/auth/forgot-password', { email });
 
             toast.success(
                 'E-mail enviado! Se o endereço estiver cadastrado, você receberá as instruções para redefinir sua senha.',
@@ -46,7 +46,7 @@ export default function ForgotPassword() {
             );
 
             setEmail('');
-        } catch (err: any) {
+        } catch {
             toast.success(
                 'Solicitação processada! Se o e-mail estiver cadastrado, você receberá as instruções.',
                 { duration: 6000 }

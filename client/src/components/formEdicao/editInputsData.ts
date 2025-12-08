@@ -1,4 +1,3 @@
-import { Placeholder } from "phosphor-react";
 
 type EditInputField = {
     name: string;

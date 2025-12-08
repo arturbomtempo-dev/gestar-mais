@@ -1,7 +1,7 @@
 import { addDays, format, isSameDay, parseISO, startOfWeek } from "date-fns";
 import { motion } from "framer-motion";
 import { ScrollArea } from "./ui/scroll-area";
-import { fadeIn, staggerContainer, transition } from "./animations";
+import { fadeIn, transition, staggerContainer } from "./animations";
 import { useCalendar } from "./calendar-context";
 import { AddEditEventDialog } from "./add-edit-event-dialog";
 
@@ -10,7 +10,6 @@ import type { IEvent } from "./interfaces";
 import { CalendarTimeline } from "./calendar-time-line";
 import { RenderGroupedEvents } from "./render-grouped-events";
 import { WeekViewMultiDayEventsRow } from "./week-view-multi-day-events-row";
-import { AlertCircleIcon } from "lucide-react";
 
 interface IProps {
   singleDayEvents: IEvent[];

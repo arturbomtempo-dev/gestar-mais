@@ -1,6 +1,5 @@
 'use client';
 
-import { useAuth } from '@/hooks/use-auth';
 import { useRating } from '@/hooks/use-rating';
 import { RatingCard } from '../RatingCard';
 import { UserData } from '@/hooks/use-user-data';

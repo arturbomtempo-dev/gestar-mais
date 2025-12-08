@@ -1,6 +1,5 @@
-export function convertFormDataToBackend(formData: any, tipoEdicao: 'Enfermeira' | 'Paciente') {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const backendData: any = {}
+export function convertFormDataToBackend(formData: Record<string, unknown>, tipoEdicao: 'Enfermeira' | 'Paciente') {
+    const backendData: Record<string, unknown> = {}
 
     if (formData.nome !== undefined) backendData.name = formData.nome
     if (formData.CPF !== undefined) backendData.cpf = formData.CPF
@@ -13,7 +12,7 @@ export function convertFormDataToBackend(formData: any, tipoEdicao: 'Enfermeira'
     if (formData.bairro !== undefined) backendData.neighborhood = formData.bairro
     if (formData.email !== undefined) backendData.email = formData.email
 
-    if (formData.senha && formData.senha.trim() !== '' && formData.senha !== '••••••••') {
+    if (formData.senha && typeof formData.senha === 'string' && formData.senha.trim() !== '' && formData.senha !== '••••••••') {
         backendData.password = formData.senha
     }
 
@@ -29,14 +28,12 @@ export function convertFormDataToBackend(formData: any, tipoEdicao: 'Enfermeira'
     return backendData
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function getChangedFields(
-    originalData: any,
-    currentData: any,
+    originalData: Record<string, unknown>,
+    currentData: Record<string, unknown>,
     tipoEdicao: 'Enfermeira' | 'Paciente'
 ) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const changedFields: any = {}
+    const changedFields: Record<string, unknown> = {}
     const backendData = convertFormDataToBackend(currentData, tipoEdicao)
 
     console.log('getChangedFields - originalData:', originalData)

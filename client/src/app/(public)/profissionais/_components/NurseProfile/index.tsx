@@ -20,7 +20,7 @@ export default function NurseProfile({ nurse }: NurseProfileProps) {
     const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
 
 
-    const { data: ratings = [], isLoading: loadingRatings, error } = useRating(nurse.id);
+    const { data: ratings = []} = useRating(nurse.id);
 
     const { average: media, percentage: percent } = getRatingStats(ratings);
 

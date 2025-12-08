@@ -7,7 +7,6 @@ import { useAuth } from '@/hooks/use-auth';
 import { api } from '@/lib/axios';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -15,7 +14,6 @@ const loginImage = { src: '/login/login-image.jpg' };
 
 export default function Login() {
     const { setUser } = useAuth();
-    const router = useRouter();
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
