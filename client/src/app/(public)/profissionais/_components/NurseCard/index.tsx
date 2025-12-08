@@ -64,10 +64,9 @@ export function NurseCard({ nurse, isAdminView = false }: NurseCardProp) {
     const statusConfig = getStatusConfig(nurse.status);
     const StatusIcon = statusConfig.icon;
 
-    const { data: ratings = []} = useRating(nurse.id);
+    const { data: ratings = [] } = useRating(nurse.id);
 
     const { average: media, percentage: percent } = getRatingStats(ratings);
-
 
     const handleApprove = async () => {
         try {
@@ -114,11 +113,11 @@ export function NurseCard({ nurse, isAdminView = false }: NurseCardProp) {
                         <p className="font-bold text-sm sm:text-xl">{nurse.name}</p>
                         <p className="text-muted-foreground text-xs sm:text-md">{nurse.coren}</p>
                         {ratings.length !== 0 ? (
-                            <div className='flex flex-col mt-1'>
+                            <div className="flex flex-col mt-1">
                                 <p>Avaliação:</p>
-                                <div className='flex gap-2 text-center items-center'>
-                                    <div className='flex gap-1'>
-                                    <RatingStars score={media} size={16} />
+                                <div className="flex gap-2 text-center items-center">
+                                    <div className="flex gap-1">
+                                        <RatingStars score={media} size={16} />
                                     </div>
                                     <p>({percent}/100)</p>
                                 </div>
@@ -196,10 +195,10 @@ export function NurseCard({ nurse, isAdminView = false }: NurseCardProp) {
                                 nurseName={nurse.name}
                                 status={
                                     nurse.status as
-                                    | 'APPROVED'
-                                    | 'PENDING'
-                                    | 'REJECTED'
-                                    | 'DEACTIVATED'
+                                        | 'APPROVED'
+                                        | 'PENDING'
+                                        | 'REJECTED'
+                                        | 'DEACTIVATED'
                                 }
                                 onApprove={handleApprove}
                                 onReject={handleReject}
@@ -209,9 +208,12 @@ export function NurseCard({ nurse, isAdminView = false }: NurseCardProp) {
                         </div>
                     </div>
                 )}
-                <div className='px-6 mb-4'>
+                <div className="px-6 mb-4">
                     <Button className="hover:bg-hover cursor-pointer w-full">
-                        <Link href={`/profissionais/${nurse.id}`} className="w-full px-4 py-2 flex justify-center items-center">
+                        <Link
+                            href={`/profissionais/${nurse.id}`}
+                            className="w-full px-4 py-2 flex justify-center items-center"
+                        >
                             <span className="inline-flex items-center gap-2">
                                 <span className="truncate">Ver Detalhes</span>
                                 <span className="hidden sm:inline-block">

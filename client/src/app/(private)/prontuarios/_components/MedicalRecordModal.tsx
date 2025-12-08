@@ -65,13 +65,17 @@ interface FormErrors {
 
 const addSuffixIfNeeded = (value: string, suffix: string): string => {
     if (!value.trim()) return value;
-    
-    const cleanValue = value.replace(new RegExp(suffix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'), '').trim();
+
+    const cleanValue = value
+        .replace(new RegExp(suffix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'), '')
+        .trim();
     return cleanValue ? `${cleanValue} ${suffix}` : value;
 };
 
 const removeSuffix = (value: string, suffix: string): string => {
-    return value.replace(new RegExp(suffix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'), '').trim();
+    return value
+        .replace(new RegExp(suffix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'), '')
+        .trim();
 };
 
 export default function MedicalRecordModal({ onSuccess }: MedicalRecordModalProps) {
@@ -108,7 +112,6 @@ export default function MedicalRecordModal({ onSuccess }: MedicalRecordModalProp
 
     const [errors, setErrors] = useState<FormErrors>({});
 
-    
     const resetForm = () => {
         setFormData({
             patientId: '',
@@ -135,7 +138,7 @@ export default function MedicalRecordModal({ onSuccess }: MedicalRecordModalProp
         });
         setErrors({});
     };
-    
+
     const fetchNurseName = useCallback(async () => {
         if (!user?.sub) return;
         try {
@@ -145,7 +148,7 @@ export default function MedicalRecordModal({ onSuccess }: MedicalRecordModalProp
             console.error('Erro ao buscar nome da enfermeira:', error);
         }
     }, [user?.sub]);
-    
+
     const fetchPatientsWithoutRecords = useCallback(async () => {
         if (!user?.sub) return;
 
@@ -156,11 +159,11 @@ export default function MedicalRecordModal({ onSuccess }: MedicalRecordModalProp
                 total: number;
                 appointments: Array<{ patientId: string }>;
             }>(`/appointments/nurse/${user.sub}`);
-            
+
             const appointments = appointmentsResponse.data.appointments;
-            
+
             const uniquePatientIds = [...new Set(appointments.map((apt) => apt.patientId))];
-            
+
             const patientsPromises = uniquePatientIds.map((id) =>
                 api.get<{ id: string; name: string }>(`/users/${id}`).catch((err) => {
                     console.error(`Erro ao buscar paciente ${id}:`, err);
@@ -169,12 +172,12 @@ export default function MedicalRecordModal({ onSuccess }: MedicalRecordModalProp
             );
             const patientsResponses = await Promise.all(patientsPromises);
             const uniquePatients = patientsResponses
-            .filter((res) => res !== null)
+                .filter((res) => res !== null)
                 .map((res) => res!.data);
 
             const recordsResponse = await api.get<Array<{ patientId: string }>>('/medical-records');
             const existingRecords = recordsResponse.data;
-            
+
             const patientIdsWithRecords = new Set(
                 existingRecords.map((record) => record.patientId)
             );
@@ -182,7 +185,7 @@ export default function MedicalRecordModal({ onSuccess }: MedicalRecordModalProp
             const patientsWithout = uniquePatients.filter(
                 (patient) => !patientIdsWithRecords.has(patient.id)
             );
-            
+
             setPatientsWithoutRecords(patientsWithout);
         } catch (error) {
             console.error('Erro ao buscar pacientes:', error);
@@ -198,7 +201,7 @@ export default function MedicalRecordModal({ onSuccess }: MedicalRecordModalProp
             resetForm();
         }
     }, [open, fetchPatientsWithoutRecords, fetchNurseName]);
-    
+
     const handleInputChange = (field: keyof FormData, value: string) => {
         setFormData((prev) => ({ ...prev, [field]: value }));
         if (errors[field]) {
@@ -552,7 +555,9 @@ export default function MedicalRecordModal({ onSuccess }: MedicalRecordModalProp
                                             handleInputChange('bloodPressure', e.target.value)
                                         }
                                         onBlur={() => handleVitalSignBlur('bloodPressure', 'mmHg')}
-                                        onFocus={() => handleVitalSignFocus('bloodPressure', 'mmHg')}
+                                        onFocus={() =>
+                                            handleVitalSignFocus('bloodPressure', 'mmHg')
+                                        }
                                         placeholder="Ex: 120/80"
                                         className={errors.bloodPressure ? 'border-red-500' : ''}
                                     />
@@ -614,8 +619,12 @@ export default function MedicalRecordModal({ onSuccess }: MedicalRecordModalProp
                                         onChange={(e) =>
                                             handleInputChange('respiratoryRate', e.target.value)
                                         }
-                                        onBlur={() => handleVitalSignBlur('respiratoryRate', 'irpm')}
-                                        onFocus={() => handleVitalSignFocus('respiratoryRate', 'irpm')}
+                                        onBlur={() =>
+                                            handleVitalSignBlur('respiratoryRate', 'irpm')
+                                        }
+                                        onFocus={() =>
+                                            handleVitalSignFocus('respiratoryRate', 'irpm')
+                                        }
                                         placeholder="Ex: 16"
                                         className={errors.respiratoryRate ? 'border-red-500' : ''}
                                     />

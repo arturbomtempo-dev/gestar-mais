@@ -28,12 +28,12 @@ export default function MonthlyReportPage() {
         setLoading(true);
         try {
             const nurseId = user.sub;
-            
+
             console.log('📊 Buscando relatório:', {
                 nurseId,
                 month: selectedMonth,
                 year: selectedYear,
-                url: `/appointments/nurse/${nurseId}/monthly-report?month=${selectedMonth}&year=${selectedYear}`
+                url: `/appointments/nurse/${nurseId}/monthly-report?month=${selectedMonth}&year=${selectedYear}`,
             });
 
             const response = await api.get(
@@ -48,9 +48,9 @@ export default function MonthlyReportPage() {
             console.error('Detalhes do erro:', {
                 status: err.response?.status,
                 data: err.response?.data,
-                message: err.message
+                message: err.message,
             });
-            
+
             if (err.response?.status === 403) {
                 toast.error('Você não tem permissão para acessar este relatório');
             } else if (err.response?.status === 404) {
@@ -58,7 +58,7 @@ export default function MonthlyReportPage() {
             } else {
                 toast.error('Erro ao carregar relatório. Tente novamente.');
             }
-            
+
             setReportData(null);
         } finally {
             setLoading(false);

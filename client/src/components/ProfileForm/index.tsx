@@ -113,7 +113,7 @@ export function ProfileForm({ TipoPerfil }: ProfileFormProps) {
                         )}
                     </div>
 
-                    <div className={`text-center ${!userData?.bio ? 'lg:my-8': ''} lg:text-left`}>
+                    <div className={`text-center ${!userData?.bio ? 'lg:my-8' : ''} lg:text-left`}>
                         <h1 className="text-foreground text-2xl font-bold">
                             {displayName || userDisplayInfo.nome}
                         </h1>
@@ -140,7 +140,7 @@ export function ProfileForm({ TipoPerfil }: ProfileFormProps) {
                         </Button>
 
                         <div className="order-1 lg:order-2">
-                            <SelecionarHorarios viewMode={false}/>
+                            <SelecionarHorarios viewMode={false} />
                         </div>
                     </div>
                 </div>
@@ -156,7 +156,10 @@ export function ProfileForm({ TipoPerfil }: ProfileFormProps) {
                                         </label>
                                         <Input
                                             type="text"
-                                            value={(formData as Record<string, unknown>).coren as string || 'Não informado'}
+                                            value={
+                                                ((formData as Record<string, unknown>)
+                                                    .coren as string) || 'Não informado'
+                                            }
                                             readOnly
                                             className="bg-muted w-full cursor-not-allowed py-3"
                                         />
@@ -166,8 +169,10 @@ export function ProfileForm({ TipoPerfil }: ProfileFormProps) {
 
                             if (input.type === 'password') return null;
 
-                            const rawValue = (formData as Record<string, unknown>)[input.name] ?? '';
-                            const stringValue = typeof rawValue === 'string' ? rawValue : String(rawValue);
+                            const rawValue =
+                                (formData as Record<string, unknown>)[input.name] ?? '';
+                            const stringValue =
+                                typeof rawValue === 'string' ? rawValue : String(rawValue);
                             let value = stringValue;
 
                             if (input.name === 'CPF') {

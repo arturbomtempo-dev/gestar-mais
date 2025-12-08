@@ -1,33 +1,35 @@
-'use client'
+'use client';
 
-import { useState, useEffect } from 'react'
-import { usePathname, useRouter } from 'next/navigation'
-import { NavigationContext } from '@/hooks/use-navigation'
+import { useState, useEffect } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { NavigationContext } from '@/hooks/use-navigation';
 
 export function NavigationProvider({ children }: { children: React.ReactNode }) {
-    const [isNavigating, setIsNavigating] = useState(false)
-    const pathname = usePathname()
-    const router = useRouter()
-    
-    const startNavigation = () => setIsNavigating(true)
-    const finishNavigation = () => setIsNavigating(false)
-    
+    const [isNavigating, setIsNavigating] = useState(false);
+    const pathname = usePathname();
+    const router = useRouter();
+
+    const startNavigation = () => setIsNavigating(true);
+    const finishNavigation = () => setIsNavigating(false);
+
     const navigateToPage = (href: string) => {
         if (pathname === href) {
-            return
+            return;
         }
-        
-        startNavigation()
-        router.push(href)
-    }
-    
+
+        startNavigation();
+        router.push(href);
+    };
+
     useEffect(() => {
-        setIsNavigating(false)
-    }, [pathname])
-    
+        setIsNavigating(false);
+    }, [pathname]);
+
     return (
-        <NavigationContext.Provider value={{ isNavigating, startNavigation, finishNavigation, navigateToPage }}>
+        <NavigationContext.Provider
+            value={{ isNavigating, startNavigation, finishNavigation, navigateToPage }}
+        >
             {children}
         </NavigationContext.Provider>
-    )
+    );
 }

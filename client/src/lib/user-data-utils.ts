@@ -1,4 +1,4 @@
-import { UserData } from '@/hooks/use-user-data'
+import { UserData } from '@/hooks/use-user-data';
 
 export function convertUserDataToFormData(
     userData: UserData,
@@ -16,23 +16,23 @@ export function convertUserDataToFormData(
         bairro: userData.neighborhood || '',
         email: userData.email || '',
         senha: '',
-    }
+    };
 
     if (tipoEdicao === 'Enfermeira') {
         return {
             ...baseFormData,
             coren: userData.coren || '',
             bio: userData.bio || '',
-        }
+        };
     } else {
         const birthDate = userData.birthDate
             ? new Date(userData.birthDate).toISOString().split('T')[0]
-            : ''
+            : '';
 
         return {
             ...baseFormData,
             dataNascimento: birthDate,
-        }
+        };
     }
 }
 
@@ -53,7 +53,7 @@ export function getUserDisplayInfo(
                   subtitulo: 'Gestante',
                   iniciais: 'GE',
                   altFoto: 'Foto da gestante',
-              }
+              };
     }
 
     const iniciais = userData.name
@@ -61,7 +61,7 @@ export function getUserDisplayInfo(
         .map((word) => word.charAt(0))
         .slice(0, 2)
         .join('')
-        .toUpperCase()
+        .toUpperCase();
 
     return {
         nome: userData.name,
@@ -69,5 +69,5 @@ export function getUserDisplayInfo(
         iniciais,
         altFoto: `Foto ${tipoEdicao === 'Enfermeira' ? 'da enfermeira' : 'da gestante'}`,
         imageUrl: userData.imageUrl,
-    }
+    };
 }

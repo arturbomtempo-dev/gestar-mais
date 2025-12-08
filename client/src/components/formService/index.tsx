@@ -165,7 +165,8 @@ export default function FormService({ mode, service }: FormServiceProps) {
 
             // Verificar se já existe um serviço com este título
             const exists = services.some(
-                (s: { title: string }) => s.title.toLowerCase().trim() === title.toLowerCase().trim()
+                (s: { title: string }) =>
+                    s.title.toLowerCase().trim() === title.toLowerCase().trim()
             );
 
             return exists;
@@ -334,11 +335,7 @@ export default function FormService({ mode, service }: FormServiceProps) {
                     router.push('/servicos');
                 } catch (error: unknown) {
                     const err = asAxiosError(error);
-                    console.error(
-                        'Erro ao atualizar:',
-                        err?.response?.status,
-                        err?.response?.data
-                    );
+                    console.error('Erro ao atualizar:', err?.response?.status, err?.response?.data);
 
                     if (err?.response?.status === 409) {
                         form.setError('title', {

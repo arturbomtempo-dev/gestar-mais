@@ -1,15 +1,15 @@
-import React, { useState } from 'react'
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
-import { LuEye, LuEyeOff } from 'react-icons/lu'
+import React, { useState } from 'react';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { LuEye, LuEyeOff } from 'react-icons/lu';
 
 interface PasswordInputProps {
-    placeholder?: string
-    className?: string
-    value?: string
-    onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void
-    name?: string
-    readOnly?: boolean
+    placeholder?: string;
+    className?: string;
+    value?: string;
+    onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+    name?: string;
+    readOnly?: boolean;
 }
 
 export function PasswordInput({
@@ -18,7 +18,7 @@ export function PasswordInput({
     readOnly = false,
     ...props
 }: PasswordInputProps) {
-    const [showPassword, setShowPassword] = useState(false)
+    const [showPassword, setShowPassword] = useState(false);
 
     return (
         <div className="relative">
@@ -43,5 +43,5 @@ export function PasswordInput({
                 )}
             </Button>
         </div>
-    )
+    );
 }

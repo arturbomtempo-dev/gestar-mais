@@ -1,171 +1,171 @@
-'use client'
-import { getInputsData } from '@/components/formCadastros/registerInputsData'
-import { ImageUpload } from '@/components/imageUpload'
-import { StepperCadastro } from '@/components/stepperCadastro'
-import { useAuth } from '@/hooks/use-auth'
+'use client';
+import { getInputsData } from '@/components/formCadastros/registerInputsData';
+import { ImageUpload } from '@/components/imageUpload';
+import { StepperCadastro } from '@/components/stepperCadastro';
+import { useAuth } from '@/hooks/use-auth';
 import {
     default_values_register_send,
     getValidationSchema,
-} from '@/validations/registerFormValidations'
+} from '@/validations/registerFormValidations';
 import {
     step1ValidationEnfermeira,
     step1ValidationPaciente,
     step2Validation,
     step3Validation,
-} from '@/validations/stepValidations'
-import { CalendarIcon } from 'lucide-react'
-import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
-import { useForm } from 'react-hook-form'
-import { FaArrowLeftLong } from 'react-icons/fa6'
-import { toast } from 'sonner'
-import { z } from 'zod'
-import { api, fetchAddressByCep } from '../../lib/axios'
-import { PasswordInput } from '../password-input'
-import { Button } from '../ui/button'
-import { Calendar } from '../ui/calendar'
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '../ui/form'
-import { Input } from '../ui/input'
-import { MaskedInput } from '../ui/masked-input'
-import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
+} from '@/validations/stepValidations';
+import { CalendarIcon } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { FaArrowLeftLong } from 'react-icons/fa6';
+import { toast } from 'sonner';
+import { z } from 'zod';
+import { api, fetchAddressByCep } from '../../lib/axios';
+import { PasswordInput } from '../password-input';
+import { Button } from '../ui/button';
+import { Calendar } from '../ui/calendar';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '../ui/form';
+import { Input } from '../ui/input';
+import { MaskedInput } from '../ui/masked-input';
+import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 
 const createLocalDate = (dateString: string): Date => {
-    const date = new Date(dateString + 'T00:00:00')
-    return date
-}
+    const date = new Date(dateString + 'T00:00:00');
+    return date;
+};
 type FormCadastrosProps = {
-    TipoCadastro: 'Enfermeira' | 'Paciente'
-}
+    TipoCadastro: 'Enfermeira' | 'Paciente';
+};
 
 export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
-    const [currentStep, setCurrentStep] = useState(0)
-    const totalSteps = 3
-    const isLastStep = currentStep === totalSteps - 1
-    const canGoPrevious = currentStep > 0
-    const [profileImage, setProfileImage] = useState<File | null>(null)
-    const [isLoading, setIsLoading] = useState(false)
-    const [isCepLoading, setIsCepLoading] = useState(false)
+    const [currentStep, setCurrentStep] = useState(0);
+    const totalSteps = 3;
+    const isLastStep = currentStep === totalSteps - 1;
+    const canGoPrevious = currentStep > 0;
+    const [profileImage, setProfileImage] = useState<File | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
+    const [isCepLoading, setIsCepLoading] = useState(false);
 
-    const router = useRouter()
+    const router = useRouter();
 
-    const { user } = useAuth()
+    const { user } = useAuth();
 
-    const isNurseCreatingPatient = !!user && user.role === 'NURSE' && TipoCadastro === 'Paciente'
+    const isNurseCreatingPatient = !!user && user.role === 'NURSE' && TipoCadastro === 'Paciente';
 
-        // Get validation schema. If a logged-in nurse creates a patient, use the schema without senha fields
-        const validationSchema = getValidationSchema(TipoCadastro, isNurseCreatingPatient)
+    // Get validation schema. If a logged-in nurse creates a patient, use the schema without senha fields
+    const validationSchema = getValidationSchema(TipoCadastro, isNurseCreatingPatient);
 
     // Default values: remove senha fields when nurse creating to avoid sending empty strings
-    const defaultValues = { ...default_values_register_send } as Record<string, unknown>
+    const defaultValues = { ...default_values_register_send } as Record<string, unknown>;
     if (isNurseCreatingPatient) {
-        delete defaultValues.senha
-        delete defaultValues.confirmarSenha
+        delete defaultValues.senha;
+        delete defaultValues.confirmarSenha;
     }
 
     // useForm typed against the active validation schema
     const form = useForm<Record<string, unknown>>({
         defaultValues,
         mode: 'onChange',
-    })
+    });
 
     useEffect(() => {
-        form.clearErrors()
-    }, [currentStep, form])
+        form.clearErrors();
+    }, [currentStep, form]);
 
     const getMask = (fieldName: string): string | null => {
-        if (fieldName === 'CPF') return '000.000.000-00'
-        if (fieldName === 'telefone') return '(00) 00000-0000'
-        if (fieldName === 'CEP') return '00000-000'
-        return null
-    }
+        if (fieldName === 'CPF') return '000.000.000-00';
+        if (fieldName === 'telefone') return '(00) 00000-0000';
+        if (fieldName === 'CEP') return '00000-000';
+        return null;
+    };
 
     const cleanValue = (value: string): string => {
-        return value.replace(/\D/g, '')
-    }
+        return value.replace(/\D/g, '');
+    };
 
     const validateCorenInput = (value: string): string => {
-        let cleanedValue = value.toUpperCase()
+        let cleanedValue = value.toUpperCase();
 
         if (!cleanedValue.startsWith('COREN-')) {
             if (cleanedValue === '' || cleanedValue.startsWith('C')) {
-                cleanedValue = 'COREN-'
+                cleanedValue = 'COREN-';
             } else {
-                cleanedValue = 'COREN-' + cleanedValue
+                cleanedValue = 'COREN-' + cleanedValue;
             }
         }
 
-        const afterCoren = cleanedValue.substring(6)
+        const afterCoren = cleanedValue.substring(6);
         if (afterCoren.length === 0) {
-            return 'COREN-'
+            return 'COREN-';
         }
 
         if (!afterCoren.includes('-')) {
-            let letters = ''
-            let numbers = ''
+            let letters = '';
+            let numbers = '';
 
             for (const char of afterCoren) {
                 if (/[A-Z]/.test(char) && letters.length < 2) {
-                    letters += char
+                    letters += char;
                 } else if (/\d/.test(char) && numbers.length < 5) {
-                    numbers += char
+                    numbers += char;
                 }
             }
 
-            let result = 'COREN-' + letters
+            let result = 'COREN-' + letters;
 
             if (letters.length === 2 && numbers.length > 0) {
-                result += '-' + numbers
+                result += '-' + numbers;
             } else if (letters.length === 2 && afterCoren.length > 2) {
-                result += '-'
-                const remainingChars = afterCoren.substring(2)
-                const extractedNumbers = remainingChars.replace(/\D/g, '').substring(0, 5)
-                result += extractedNumbers
+                result += '-';
+                const remainingChars = afterCoren.substring(2);
+                const extractedNumbers = remainingChars.replace(/\D/g, '').substring(0, 5);
+                result += extractedNumbers;
             }
 
-            return result
+            return result;
         } else {
-            const parts = afterCoren.split('-')
-            let uf = parts[0] || ''
-            let numbers = parts[1] || ''
+            const parts = afterCoren.split('-');
+            let uf = parts[0] || '';
+            let numbers = parts[1] || '';
 
-            uf = uf.replace(/[^A-Z]/g, '').substring(0, 2)
+            uf = uf.replace(/[^A-Z]/g, '').substring(0, 2);
 
-            numbers = numbers.replace(/\D/g, '').substring(0, 5)
+            numbers = numbers.replace(/\D/g, '').substring(0, 5);
 
-            let result = 'COREN-' + uf
+            let result = 'COREN-' + uf;
             if (uf.length > 0) {
-                result += '-' + numbers
+                result += '-' + numbers;
             }
 
-            return result
+            return result;
         }
-    }
+    };
 
     const handleFormSubmit = async (data: Record<string, unknown>) => {
         if (isLastStep) {
-            if (isLoading) return
+            if (isLoading) return;
             try {
-                setIsLoading(true)
+                setIsLoading(true);
 
-                const formValues = form.getValues()
+                const formValues = form.getValues();
                 const dataToValidate = {
                     ...data,
                     senha: formValues.senha || data.senha,
                     confirmarSenha: formValues.confirmarSenha || data.confirmarSenha,
-                }
-                const validationResult = validationSchema.safeParse(dataToValidate)
+                };
+                const validationResult = validationSchema.safeParse(dataToValidate);
                 if (!validationResult.success) {
                     validationResult.error.issues.forEach((issue: z.ZodIssue) => {
                         if (issue.path.length > 0) {
-                            const fieldName = String(issue.path[0])
+                            const fieldName = String(issue.path[0]);
                             form.setError(fieldName as string, {
                                 type: 'manual',
                                 message: issue.message,
-                            })
+                            });
                         }
-                    })
-                    setIsLoading(false)
-                    return
+                    });
+                    setIsLoading(false);
+                    return;
                 }
 
                 const userData = {
@@ -180,122 +180,120 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                     neighborhood: data.bairro as string,
                     city: data.cidade as string,
                     password: data.senha as string,
-                    bio: undefined, 
+                    bio: undefined,
                     role: TipoCadastro === 'Paciente' ? 'PATIENT' : 'NURSE',
                     ...('dataNascimento' in data && data.dataNascimento
                         ? { birthDate: data.dataNascimento as string }
                         : {}),
-                    ...('coren' in data && data.coren
-                        ? { coren: data.coren as string }
-                        : {}),
-                }
+                    ...('coren' in data && data.coren ? { coren: data.coren as string } : {}),
+                };
 
-                const formData = new FormData()
+                const formData = new FormData();
                 Object.entries(userData).forEach(([key, value]) => {
                     if (value !== undefined && value !== null) {
-                        formData.append(key, value.toString())
+                        formData.append(key, value.toString());
                     }
-                })
+                });
                 if (profileImage) {
-                    formData.append('image', profileImage)
+                    formData.append('image', profileImage);
                 }
 
-                const url = isNurseCreatingPatient ? '/users/nurses/patients' : '/users'
+                const url = isNurseCreatingPatient ? '/users/nurses/patients' : '/users';
 
                 await api.post(url, formData, {
                     headers: {
                         'Content-Type': 'multipart/form-data',
                     },
                     withCredentials: true,
-                })
+                });
                 toast.success('Cadastro realizado com sucesso!', {
                     description: 'Agora você pode fazer login no sistema.',
-                })
-                router.push('/login')
-                return
+                });
+                router.push('/login');
+                return;
             } catch (error: unknown) {
-                const err = error as { response?: { data?: { message?: string } } }
+                const err = error as { response?: { data?: { message?: string } } };
                 if (err.response?.data?.message) {
-                    alert(`Erro: ${err.response.data.message}`)
+                    alert(`Erro: ${err.response.data.message}`);
                 } else {
-                    alert('Erro inesperado. Tente novamente.')
+                    alert('Erro inesperado. Tente novamente.');
                 }
-                setIsLoading(false)
+                setIsLoading(false);
             }
         } else {
-            const isStepValid = await validateCurrentStep(data)
+            const isStepValid = await validateCurrentStep(data);
             if (isStepValid) {
-                setCurrentStep((prev) => prev + 1)
+                setCurrentStep((prev) => prev + 1);
             }
         }
-    }
+    };
 
     const validateCurrentStep = async (data: Record<string, unknown>) => {
-        form.clearErrors()
+        form.clearErrors();
 
         try {
             if (currentStep === 0) {
                 if (TipoCadastro === 'Paciente') {
-                    step1ValidationPaciente.parse(data)
+                    step1ValidationPaciente.parse(data);
                 } else {
-                    step1ValidationEnfermeira.parse(data)
+                    step1ValidationEnfermeira.parse(data);
                 }
             } else if (currentStep === 1) {
-                step2Validation.parse(data)
+                step2Validation.parse(data);
             } else if (currentStep === 2) {
-                step3Validation.parse(data)
+                step3Validation.parse(data);
             }
-            return true
+            return true;
         } catch (error) {
             if (error instanceof z.ZodError) {
                 error.issues.forEach((issue: z.ZodIssue) => {
                     if (issue.path.length > 0) {
-                        const fieldName = String(issue.path[0])
+                        const fieldName = String(issue.path[0]);
                         form.setError(fieldName as string, {
                             type: 'manual',
                             message: issue.message,
-                        })
+                        });
                     }
-                })
+                });
             }
-            return false
+            return false;
         }
-    }
+    };
 
     const handlePreviousStep = () => {
         if (canGoPrevious) {
-            setCurrentStep((prev) => prev - 1)
+            setCurrentStep((prev) => prev - 1);
         }
-    }
+    };
 
-    const inputsData = getInputsData(TipoCadastro)
+    const inputsData = getInputsData(TipoCadastro);
     const titulo =
-        TipoCadastro === 'Paciente' ? 'Cadastrar paciente' : 'Cadastrar enfermeira obstetra'
+        TipoCadastro === 'Paciente' ? 'Cadastrar paciente' : 'Cadastrar enfermeira obstetra';
 
     const handleImageChange = (file: File | null) => {
-        setProfileImage(file)
-    }
+        setProfileImage(file);
+    };
 
     const handleCepBlur = async (cep: string) => {
-        if (!cep || cep.length !== 8) return
+        if (!cep || cep.length !== 8) return;
 
-        setIsCepLoading(true)
+        setIsCepLoading(true);
         try {
-            const addressData = await fetchAddressByCep(cep)
+            const addressData = await fetchAddressByCep(cep);
 
             if (addressData) {
-                form.setValue('logradouro', addressData.logradouro)
-                form.setValue('bairro', addressData.bairro)
-                form.setValue('cidade', addressData.localidade)
+                form.setValue('logradouro', addressData.logradouro);
+                form.setValue('bairro', addressData.bairro);
+                form.setValue('cidade', addressData.localidade);
 
-                form.clearErrors('logradouro')
-                form.clearErrors('bairro')
-                form.clearErrors('cidade')
+                form.clearErrors('logradouro');
+                form.clearErrors('bairro');
+                form.clearErrors('cidade');
             }
         } finally {
-            setIsCepLoading(false)
+            setIsCepLoading(false);
         }
-    }
+    };
 
     return (
         <div>
@@ -328,7 +326,7 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                                 control={form.control}
                                 name={input.name}
                                 render={({ field }) => {
-                                    const mask = getMask(input.name)
+                                    const mask = getMask(input.name);
 
                                     return (
                                         <FormItem className="gap-1">
@@ -350,19 +348,26 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                                                             {...field}
                                                             value={(field.value as string) || ''}
                                                             min="1900-01-01"
-                                                            max={new Date().toISOString().split('T')[0]}
+                                                            max={
+                                                                new Date()
+                                                                    .toISOString()
+                                                                    .split('T')[0]
+                                                            }
                                                             onChange={(e) => {
-                                                                let value = e.target.value
+                                                                let value = e.target.value;
                                                                 if (value.length > 10) {
-                                                                    value = value.slice(0, 10)
+                                                                    value = value.slice(0, 10);
                                                                 }
                                                                 if (value && value.length === 10) {
-                                                                    const year = value.split('-')[0]
+                                                                    const year =
+                                                                        value.split('-')[0];
                                                                     if (year.length > 4) {
-                                                                        value = value.slice(0, 4) + value.slice(6)
+                                                                        value =
+                                                                            value.slice(0, 4) +
+                                                                            value.slice(6);
                                                                     }
                                                                 }
-                                                                field.onChange(value)
+                                                                field.onChange(value);
                                                             }}
                                                         />
                                                         <Popover>
@@ -376,22 +381,40 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                                                                     <CalendarIcon className="h-4 w-4" />
                                                                 </Button>
                                                             </PopoverTrigger>
-                                                            <PopoverContent className="w-auto p-0" align="center">
+                                                            <PopoverContent
+                                                                className="w-auto p-0"
+                                                                align="center"
+                                                            >
                                                                 <Calendar
                                                                     mode="single"
-                                                                    selected={field.value ? createLocalDate(field.value as string) : undefined}
+                                                                    selected={
+                                                                        field.value
+                                                                            ? createLocalDate(
+                                                                                  field.value as string
+                                                                              )
+                                                                            : undefined
+                                                                    }
                                                                     onSelect={(date) => {
                                                                         if (date) {
                                                                             // Força o uso do timezone local para evitar problemas de UTC
-                                                                            const year = date.getFullYear()
-                                                                            const month = String(date.getMonth() + 1).padStart(2, '0')
-                                                                            const day = String(date.getDate()).padStart(2, '0')
-                                                                            const localDateString = `${year}-${month}-${day}`
-                                                                            field.onChange(localDateString)
+                                                                            const year =
+                                                                                date.getFullYear();
+                                                                            const month = String(
+                                                                                date.getMonth() + 1
+                                                                            ).padStart(2, '0');
+                                                                            const day = String(
+                                                                                date.getDate()
+                                                                            ).padStart(2, '0');
+                                                                            const localDateString = `${year}-${month}-${day}`;
+                                                                            field.onChange(
+                                                                                localDateString
+                                                                            );
                                                                         }
                                                                     }}
                                                                     disabled={(date) =>
-                                                                        date > new Date() || date < new Date("1900-01-01")
+                                                                        date > new Date() ||
+                                                                        date <
+                                                                            new Date('1900-01-01')
                                                                     }
                                                                     captionLayout="dropdown"
                                                                     fixedWeeks
@@ -409,17 +432,17 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                                                         onChange={(e) => {
                                                             const cleanedValue = cleanValue(
                                                                 e.target.value
-                                                            )
-                                                            field.onChange(cleanedValue)
+                                                            );
+                                                            field.onChange(cleanedValue);
                                                         }}
                                                         onBlur={(e) => {
-                                                            field.onBlur()
+                                                            field.onBlur();
 
                                                             if (input.name === 'CEP') {
                                                                 const cleanedCep = cleanValue(
                                                                     e.target.value
-                                                                )
-                                                                handleCepBlur(cleanedCep)
+                                                                );
+                                                                handleCepBlur(cleanedCep);
                                                             }
                                                         }}
                                                     />
@@ -436,28 +459,29 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                                                                 (!e.target.value ||
                                                                     e.target.value === '')
                                                             ) {
-                                                                const initialValue = 'COREN-'
-                                                                field.onChange(initialValue)
+                                                                const initialValue = 'COREN-';
+                                                                field.onChange(initialValue);
                                                                 setTimeout(() => {
                                                                     e.target.setSelectionRange(
                                                                         initialValue.length,
                                                                         initialValue.length
-                                                                    )
-                                                                }, 0)
+                                                                    );
+                                                                }, 0);
                                                             }
                                                         }}
                                                         onChange={(e) => {
-                                                            let value = e.target.value
-                                                            const previousValue = (field.value as string) || ''
+                                                            let value = e.target.value;
+                                                            const previousValue =
+                                                                (field.value as string) || '';
 
                                                             if (input.name === 'coren') {
                                                                 value = validateCorenInput(
                                                                     e.target.value
-                                                                )
+                                                                );
 
                                                                 if (
                                                                     previousValue.length <
-                                                                    value.length &&
+                                                                        value.length &&
                                                                     value.endsWith('-') &&
                                                                     !previousValue.endsWith('-') &&
                                                                     value.match(/COREN-[A-Z]{2}-$/)
@@ -466,69 +490,69 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                                                                         e.target.setSelectionRange(
                                                                             value.length,
                                                                             value.length
-                                                                        )
-                                                                    }, 0)
+                                                                        );
+                                                                    }, 0);
                                                                 }
                                                             }
 
-                                                            field.onChange(value)
+                                                            field.onChange(value);
                                                         }}
                                                     />
                                                 )}
                                             </FormControl>
                                             <FormMessage className="mt-1 min-h-[14px] text-[10px] leading-tight" />
                                         </FormItem>
-                                    )
+                                    );
                                 }}
                             />
                         ))}
                         {isLastStep && (
                             <>
-                                        { !isNurseCreatingPatient && (
-                                        <FormField
-                                    control={form.control}
-                                    name="senha"
-                                    render={({ field }) => (
-                                        <FormItem className="gap-1">
-                                            <FormLabel className="text-text-strong text-sm font-medium">
-                                                Senha
-                                            </FormLabel>
-                                            <FormControl>
-                                                <PasswordInput
-                                                    placeholder="Digite sua senha"
-                                                    className="w-full bg-white py-5 font-semibold"
-                                                    {...field}
-                                                    value={(field.value as string) || ''}
-                                                />
-                                            </FormControl>
-                                            <FormMessage className="mt-1 min-h-[14px] text-[10px] leading-tight" />
-                                        </FormItem>
-                                    )}
-                                />
+                                {!isNurseCreatingPatient && (
+                                    <FormField
+                                        control={form.control}
+                                        name="senha"
+                                        render={({ field }) => (
+                                            <FormItem className="gap-1">
+                                                <FormLabel className="text-text-strong text-sm font-medium">
+                                                    Senha
+                                                </FormLabel>
+                                                <FormControl>
+                                                    <PasswordInput
+                                                        placeholder="Digite sua senha"
+                                                        className="w-full bg-white py-5 font-semibold"
+                                                        {...field}
+                                                        value={(field.value as string) || ''}
+                                                    />
+                                                </FormControl>
+                                                <FormMessage className="mt-1 min-h-[14px] text-[10px] leading-tight" />
+                                            </FormItem>
                                         )}
-                                        { !isNurseCreatingPatient && (
-                                        <FormField
-                                    control={form.control}
-                                    name="confirmarSenha"
-                                    render={({ field }) => (
-                                        <FormItem className="gap-1">
-                                            <FormLabel className="text-text-strong text-sm font-medium">
-                                                Confirmar Senha
-                                            </FormLabel>
-                                            <FormControl>
-                                                <PasswordInput
-                                                    placeholder="Confirme sua senha"
-                                                    className="w-full bg-white py-5 font-semibold"
-                                                    {...field}
-                                                    value={(field.value as string) || ''}
-                                                />
-                                            </FormControl>
-                                            <FormMessage className="mt-1 min-h-[14px] text-[10px] leading-tight" />
-                                        </FormItem>
-                                    )}
-                                />
+                                    />
+                                )}
+                                {!isNurseCreatingPatient && (
+                                    <FormField
+                                        control={form.control}
+                                        name="confirmarSenha"
+                                        render={({ field }) => (
+                                            <FormItem className="gap-1">
+                                                <FormLabel className="text-text-strong text-sm font-medium">
+                                                    Confirmar Senha
+                                                </FormLabel>
+                                                <FormControl>
+                                                    <PasswordInput
+                                                        placeholder="Confirme sua senha"
+                                                        className="w-full bg-white py-5 font-semibold"
+                                                        {...field}
+                                                        value={(field.value as string) || ''}
+                                                    />
+                                                </FormControl>
+                                                <FormMessage className="mt-1 min-h-[14px] text-[10px] leading-tight" />
+                                            </FormItem>
                                         )}
-                                    </>
+                                    />
+                                )}
+                            </>
                         )}
                     </div>
                     <div className="mt-4">
@@ -543,5 +567,5 @@ export function FormCadastros({ TipoCadastro }: FormCadastrosProps) {
                 </form>
             </Form>
         </div>
-    )
+    );
 }

@@ -20,7 +20,12 @@ interface IProps {
     isFollowUp?: boolean;
 }
 
-export function DeleteConfirmationDialog({ isOpen, onConfirm, onCancel, isFollowUp = false }: IProps) {
+export function DeleteConfirmationDialog({
+    isOpen,
+    onConfirm,
+    onCancel,
+    isFollowUp = false,
+}: IProps) {
     const [reason, setReason] = useState('');
 
     const handleConfirm = () => {
@@ -42,7 +47,8 @@ export function DeleteConfirmationDialog({ isOpen, onConfirm, onCancel, isFollow
                 <AlertDialogHeader>
                     <AlertDialogTitle>Confirmar cancelamento</AlertDialogTitle>
                     <AlertDialogDescription>
-                        Para cancelar {isFollowUp ? 'o retorno' : 'a consulta'}, por favor informe o motivo do cancelamento.
+                        Para cancelar {isFollowUp ? 'o retorno' : 'a consulta'}, por favor informe o
+                        motivo do cancelamento.
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <div className="py-4">

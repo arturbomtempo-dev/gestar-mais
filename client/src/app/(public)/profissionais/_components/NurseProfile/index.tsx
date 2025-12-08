@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import ServiceModal from '@/app/(public)/servicos/_components/serviceModal';
 import RatingStars from '@/components/RatingStars';
@@ -19,11 +19,9 @@ export default function NurseProfile({ nurse }: NurseProfileProps) {
     const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
     const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
 
-
-    const { data: ratings = []} = useRating(nurse.id);
+    const { data: ratings = [] } = useRating(nurse.id);
 
     const { average: media, percentage: percent } = getRatingStats(ratings);
-
 
     return (
         <div className="mx-auto max-w-7xl px-4 sm:px-6 md:px-8 lg:px-12 pt-2">
@@ -39,16 +37,19 @@ export default function NurseProfile({ nurse }: NurseProfileProps) {
                                     className="object-cover"
                                 />
                             ) : (
-                                <div className="flex h-full w-full items-center justify-center text-white font-bold text-3xl sm:text-4xl lg:text-5xl" style={{ backgroundColor: '#C084FC' }}>
+                                <div
+                                    className="flex h-full w-full items-center justify-center text-white font-bold text-3xl sm:text-4xl lg:text-5xl"
+                                    style={{ backgroundColor: '#C084FC' }}
+                                >
                                     {getUserInitials(nurse.name)}
                                 </div>
-
                             )}
                         </div>
                         <div className="text-center w-full">
-                            <h2 className="text-2xl md:text-3xl font-semibold leading-tight">{nurse.name}</h2>
+                            <h2 className="text-2xl md:text-3xl font-semibold leading-tight">
+                                {nurse.name}
+                            </h2>
                             <div className="text-muted-foreground text-sm mt-1">{nurse.coren}</div>
-
                         </div>
 
                         <div className="w-full mt-2 text-sm text-muted-foreground space-y-3 text-center">
@@ -61,10 +62,12 @@ export default function NurseProfile({ nurse }: NurseProfileProps) {
                                 <div className="truncate">{formatPhone(nurse.phone)}</div>
                             </div>
                             {ratings.length !== 0 ? (
-                                <div className='flex flex-col mt-2 items-center'>
-                                    <p className='font-medium text-muted-foreground text-sm'>Avaliação</p>
-                                    <div className='flex gap-2 text-center items-center'>
-                                        <div className='flex gap-1'>
+                                <div className="flex flex-col mt-2 items-center">
+                                    <p className="font-medium text-muted-foreground text-sm">
+                                        Avaliação
+                                    </p>
+                                    <div className="flex gap-2 text-center items-center">
+                                        <div className="flex gap-1">
                                             <RatingStars score={media} size={16} />
                                         </div>
                                         <p>({percent}%)</p>
@@ -73,18 +76,22 @@ export default function NurseProfile({ nurse }: NurseProfileProps) {
                             ) : null}
                         </div>
 
-
                         <div className="mt-4 mx-auto">
-                            <SelecionarHorarios viewMode={true} selectedNurseId={nurse.id} nurseName={nurse.name} />
+                            <SelecionarHorarios
+                                viewMode={true}
+                                selectedNurseId={nurse.id}
+                                nurseName={nurse.name}
+                            />
                         </div>
-
                     </div>
                 </aside>
 
                 <section className="flex-1">
                     <div className="mb-6">
                         <h3 className="text-lg md:text-xl font-semibold mb-3">Bio</h3>
-                        <p className="text-sm md:text-base text-muted-foreground leading-relaxed whitespace-pre-wrap">{nurse.bio || 'Enfermeira Obstetra'}</p>
+                        <p className="text-sm md:text-base text-muted-foreground leading-relaxed whitespace-pre-wrap">
+                            {nurse.bio || 'Enfermeira Obstetra'}
+                        </p>
                     </div>
 
                     <div className="mb-6">
@@ -105,7 +112,9 @@ export default function NurseProfile({ nurse }: NurseProfileProps) {
                                     </button>
                                 ))
                             ) : (
-                                <div className="text-sm text-muted-foreground">Enfermeira não está associada a nenhum serviço</div>
+                                <div className="text-sm text-muted-foreground">
+                                    Enfermeira não está associada a nenhum serviço
+                                </div>
                             )}
                         </div>
                     </div>

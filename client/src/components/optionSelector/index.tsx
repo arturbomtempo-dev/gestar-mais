@@ -1,20 +1,20 @@
-'use client'
+'use client';
 
-import { useState, useRef, useEffect } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { useState, useRef, useEffect } from 'react';
+import { ChevronDown } from 'lucide-react';
 
 interface Option {
-    id: string
-    title: string
+    id: string;
+    title: string;
 }
 
 interface OptionSelectorProps {
-    label: string
-    options: Option[]
-    selectedOptions?: Option[]
-    onSelect: (option: Option) => void
-    placeholder?: string
-    multiple?: boolean
+    label: string;
+    options: Option[];
+    selectedOptions?: Option[];
+    onSelect: (option: Option) => void;
+    placeholder?: string;
+    multiple?: boolean;
 }
 
 export default function OptionSelector({
@@ -24,38 +24,38 @@ export default function OptionSelector({
     placeholder = 'Selecione...',
     multiple = false,
 }: OptionSelectorProps) {
-    const [isOpen, setIsOpen] = useState(false)
-    const dropdownRef = useRef<HTMLDivElement>(null)
+    const [isOpen, setIsOpen] = useState(false);
+    const dropdownRef = useRef<HTMLDivElement>(null);
 
     // Filtrar opções disponíveis (remover as já selecionadas se for múltipla seleção)
     const availableOptions = multiple
         ? options.filter((option) => !selectedOptions.some((selected) => selected.id === option.id))
-        : options
+        : options;
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-                setIsOpen(false)
+                setIsOpen(false);
             }
-        }
+        };
 
-        document.addEventListener('mousedown', handleClickOutside)
-        return () => document.removeEventListener('mousedown', handleClickOutside)
-    }, [])
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
 
     const handleSelect = (option: Option) => {
-        onSelect(option)
+        onSelect(option);
         if (!multiple) {
-            setIsOpen(false)
+            setIsOpen(false);
         }
-    }
+    };
 
     const displayValue = () => {
         if (!multiple && selectedOptions.length > 0) {
-            return selectedOptions[0].title
+            return selectedOptions[0].title;
         }
-        return placeholder
-    }
+        return placeholder;
+    };
 
     return (
         <div className="relative" ref={dropdownRef}>
@@ -95,5 +95,5 @@ export default function OptionSelector({
                 </div>
             )}
         </div>
-    )
+    );
 }

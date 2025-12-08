@@ -1,16 +1,16 @@
-import React from 'react'
-import { IMaskInput } from 'react-imask'
-import { cn } from '@/lib/utils'
+import React from 'react';
+import { IMaskInput } from 'react-imask';
+import { cn } from '@/lib/utils';
 
 interface MaskedInputProps {
-    mask: string
-    value?: string
-    onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void
-    onBlur?: (event: React.FocusEvent<HTMLInputElement>) => void
-    placeholder?: string
-    className?: string
-    name?: string
-    type?: string
+    mask: string;
+    value?: string;
+    onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
+    onBlur?: (event: React.FocusEvent<HTMLInputElement>) => void;
+    placeholder?: string;
+    className?: string;
+    name?: string;
+    type?: string;
 }
 
 export const MaskedInput = React.forwardRef<HTMLInputElement, MaskedInputProps>(
@@ -33,13 +33,13 @@ export const MaskedInput = React.forwardRef<HTMLInputElement, MaskedInputProps>(
                         const syntheticEvent = {
                             target: { value, name: props.name || '' },
                             currentTarget: { value, name: props.name || '' },
-                        } as React.ChangeEvent<HTMLInputElement>
-                        onChange(syntheticEvent)
+                        } as React.ChangeEvent<HTMLInputElement>;
+                        onChange(syntheticEvent);
                     }
                 }}
             />
-        )
+        );
     }
-)
+);
 
-MaskedInput.displayName = 'MaskedInput'
+MaskedInput.displayName = 'MaskedInput';

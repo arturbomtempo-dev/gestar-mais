@@ -38,7 +38,9 @@ export default function NurseAssociationButton({
             setCheckingAssociation(true);
             const response = await api.get(`/services/${serviceId}/nurses`);
             const nurses = response.data || [];
-            const isCurrentNurseAssociated = nurses.some((nurse: { id?: string }) => nurse.id === user.sub);
+            const isCurrentNurseAssociated = nurses.some(
+                (nurse: { id?: string }) => nurse.id === user.sub
+            );
             setIsAssociated(isCurrentNurseAssociated);
         } catch (error) {
             console.error('Erro ao verificar associação:', error);
@@ -75,7 +77,7 @@ export default function NurseAssociationButton({
         } catch (error) {
             console.error('Erro ao associar enfermeira:', error);
             const err = asAxiosError(error);
-            
+
             if (err?.response?.status === 409) {
                 toast.error('Você já está associada a este serviço');
             } else if (err?.response?.status === 400) {

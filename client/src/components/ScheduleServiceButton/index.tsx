@@ -1,22 +1,22 @@
-'use client'
+'use client';
 
-import { Calendar } from 'lucide-react'
+import { Calendar } from 'lucide-react';
 
 interface ScheduleServiceButtonProps {
-    serviceId: string
-    serviceName: string
-    className?: string
+    serviceId: string;
+    serviceName: string;
+    className?: string;
 }
 
-export default function ScheduleServiceButton({ 
-    serviceId, 
-    serviceName, 
-    className = "" 
+export default function ScheduleServiceButton({
+    serviceId,
+    serviceName,
+    className = '',
 }: ScheduleServiceButtonProps) {
     const handleScheduleClick = () => {
         // TODO: Implementar lógica de agendamento
-        console.log(`Agendar serviço: ${serviceName} (ID: ${serviceId})`)
-    }
+        console.log(`Agendar serviço: ${serviceName} (ID: ${serviceId})`);
+    };
 
     return (
         <button
@@ -26,5 +26,5 @@ export default function ScheduleServiceButton({
             <Calendar className="h-5 w-5" />
             Agendar Consulta
         </button>
-    )
+    );
 }

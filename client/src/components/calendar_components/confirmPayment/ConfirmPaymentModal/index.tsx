@@ -1,11 +1,18 @@
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { DialogFooter, DialogHeader } from "../../ui/dialog";
-import { api } from "@/lib/axios";
-import { useState } from "react";
-import { toast } from "sonner";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { asAxiosError } from "@/types/axios-error";
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
+import { DialogFooter, DialogHeader } from '../../ui/dialog';
+import { api } from '@/lib/axios';
+import { useState } from 'react';
+import { toast } from 'sonner';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { asAxiosError } from '@/types/axios-error';
 
 interface ConfirmPaymentModalProps {
     appointmentId: string | number;
@@ -14,7 +21,12 @@ interface ConfirmPaymentModalProps {
     onSuccess?: () => void;
 }
 
-export function ConfirmPaymentModal({ appointmentId, paymentConfirmed, status, onSuccess }: ConfirmPaymentModalProps) {
+export function ConfirmPaymentModal({
+    appointmentId,
+    paymentConfirmed,
+    status,
+    onSuccess,
+}: ConfirmPaymentModalProps) {
     const [isOpen, setIsOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
 
@@ -42,7 +54,9 @@ export function ConfirmPaymentModal({ appointmentId, paymentConfirmed, status, o
                 const errorMsg = err.response.data?.message;
 
                 if (typeof errorMsg === 'string') {
-                    toast.error("O pagamento não pode ser confirmado, se a consulta foi cancelada ou não foi confirmada pela paciente");
+                    toast.error(
+                        'O pagamento não pode ser confirmado, se a consulta foi cancelada ou não foi confirmada pela paciente'
+                    );
                 } else if (Array.isArray(errorMsg)) {
                     errorMsg.forEach((msg: string) => toast.error(msg));
                 } else {
@@ -64,7 +78,8 @@ export function ConfirmPaymentModal({ appointmentId, paymentConfirmed, status, o
         }
     };
 
-    const isButtonDisabled = isLoading || status === 'SCHEDULED' || status === 'CANCELLED' || paymentConfirmed;
+    const isButtonDisabled =
+        isLoading || status === 'SCHEDULED' || status === 'CANCELLED' || paymentConfirmed;
 
     const getTooltipMessage = () => {
         if (paymentConfirmed) {
@@ -122,11 +137,7 @@ export function ConfirmPaymentModal({ appointmentId, paymentConfirmed, status, o
                             Cancelar
                         </Button>
                     </DialogClose>
-                    <Button
-                        className="cursor-pointer hover:bg-hover"
-                        onClick={updatePayment}
-
-                    >
+                    <Button className="cursor-pointer hover:bg-hover" onClick={updatePayment}>
                         {isLoading ? 'Confirmando...' : 'Confirmar'}
                     </Button>
                 </DialogFooter>

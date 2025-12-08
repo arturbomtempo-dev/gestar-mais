@@ -1,5 +1,5 @@
-import { api } from "@/lib/axios";
-import { useQuery } from "@tanstack/react-query";
+import { api } from '@/lib/axios';
+import { useQuery } from '@tanstack/react-query';
 
 export type Rating = {
     id: string;
@@ -10,7 +10,7 @@ export type Rating = {
     comment: string;
     createdAt: string;
     updatedAt: string;
-}
+};
 
 export function useRating(nurseId?: string) {
     return useQuery({

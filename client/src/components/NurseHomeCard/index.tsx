@@ -48,10 +48,10 @@ export function NurseHomeCard({ nurse }: NurseHomeCardProps) {
                         <p className="font-bold text-base">{nurse.name}</p>
                         <p className="text-muted-foreground text-xs">{nurse.coren}</p>
                         {ratings.length !== 0 ? (
-                            <div className='flex flex-col mt-1 text-muted-foreground text-sm' >
-                                <p className='font-medium text-md'>Avaliação</p>
-                                <div className='flex gap-2 text-center items-center'>
-                                    <div className='flex gap-1'>
+                            <div className="flex flex-col mt-1 text-muted-foreground text-sm">
+                                <p className="font-medium text-md">Avaliação</p>
+                                <div className="flex gap-2 text-center items-center">
+                                    <div className="flex gap-1">
                                         <RatingStars score={media} size={16} />
                                     </div>
                                     <p>({percent}%)</p>
@@ -63,7 +63,9 @@ export function NurseHomeCard({ nurse }: NurseHomeCardProps) {
 
                 <div className="flex-1 px-6 py-2 text-center">
                     {services.length === 0 ? (
-                        <div className="text-sm font-medium text-muted-foreground">Sem serviços ofertados.</div>
+                        <div className="text-sm font-medium text-muted-foreground">
+                            Sem serviços ofertados.
+                        </div>
                     ) : (
                         <div className="flex flex-row gap-4 text-sm justify-center font-medium text-muted-foreground">
                             Serviços ofertados:
@@ -93,7 +95,7 @@ export function NurseHomeCard({ nurse }: NurseHomeCardProps) {
                         )}
                     </div>
                 </div>
-                <div className='mx-auto pt-2 pb-4'>
+                <div className="mx-auto pt-2 pb-4">
                     <Button className="hover:bg-hover cursor-pointer ">
                         <Link href={`/profissionais/${nurse.id}`}>
                             <span className="inline-flex items-center gap-2">

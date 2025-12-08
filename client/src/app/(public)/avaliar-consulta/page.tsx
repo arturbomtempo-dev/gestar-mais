@@ -12,7 +12,7 @@ export default function AvaliarConsultaPage() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const appointmentId = searchParams.get('appointmentId');
-    
+
     const [isOpen, setIsOpen] = useState(false);
     const [appointment, setAppointment] = useState<{
         id: string;
@@ -31,7 +31,7 @@ export default function AvaliarConsultaPage() {
         const fetchAppointment = async () => {
             try {
                 const response = await api.get(`/appointments/${appointmentId}`);
-                
+
                 // Verificar se a consulta está completa
                 if (response.data.status !== 'COMPLETED') {
                     toast.error('Esta consulta ainda não foi concluída.');

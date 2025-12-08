@@ -103,7 +103,14 @@ const ModalDescription = (props: DialogPrimitive.DialogDescriptionProps) => (
 );
 
 export {
-	Modal, ModalClose,
-	ModalContent, ModalDescription, ModalFooter, ModalHeader, ModalOverlay, ModalPortal, ModalTitle, ModalTrigger
+    Modal,
+    ModalClose,
+    ModalContent,
+    ModalDescription,
+    ModalFooter,
+    ModalHeader,
+    ModalOverlay,
+    ModalPortal,
+    ModalTitle,
+    ModalTrigger,
 };
-

@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from 'zod';
 
 export const serviceFormSchema = z.object({
     title: z
@@ -28,9 +28,9 @@ export const serviceFormSchema = z.object({
         message: 'Modalidade é obrigatória',
     }),
     categories: z.array(z.string()).min(1, 'Selecione pelo menos uma categoria'),
-})
+});
 
-export type ServiceFormData = z.infer<typeof serviceFormSchema>
+export type ServiceFormData = z.infer<typeof serviceFormSchema>;
 
 // Valores padrão para o formulário
 export const defaultServiceValues: ServiceFormData = {
@@ -41,4 +41,4 @@ export const defaultServiceValues: ServiceFormData = {
     duration: '',
     modality: 'PRESENCIAL',
     categories: [],
-}
+};

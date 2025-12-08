@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
 import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation'
+import { useParams } from 'next/navigation';
 import { api } from '@/lib/axios';
 import { toast } from 'sonner';
 import NurseProfile from '../_components/NurseProfile';

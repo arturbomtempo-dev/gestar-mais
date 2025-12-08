@@ -92,11 +92,11 @@ export default function EducationalContentDetail() {
                     } else {
                         const message = err?.response?.data?.message;
                         setError(
-                            typeof message === 'string' 
-                                ? message 
-                                : Array.isArray(message) 
-                                ? message.join(', ') 
-                                : 'Erro ao carregar conteúdo'
+                            typeof message === 'string'
+                                ? message
+                                : Array.isArray(message)
+                                  ? message.join(', ')
+                                  : 'Erro ao carregar conteúdo'
                         );
                     }
                 }

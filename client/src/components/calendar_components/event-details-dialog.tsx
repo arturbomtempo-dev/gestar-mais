@@ -162,8 +162,6 @@ export function EventDetailsDialog({ event, children }: IProps) {
                 }
             })();
 
-            
-
             (async () => {
                 try {
                     if (event.status === 'CANCELLED') {
@@ -373,17 +371,19 @@ export function EventDetailsDialog({ event, children }: IProps) {
                                             Retorno da consulta ocorrida em:
                                         </p>
                                         <p className="text-sm text-muted-foreground">
-                                            {originAppointmentInfo.date && format(
-                                                new Date(originAppointmentInfo.date),
-                                                "dd 'de' MMMM 'de' yyyy",
-                                                { locale: ptBR }
-                                            )}
-                                            {originAppointmentInfo.startTime && originAppointmentInfo.endTime && (
-                                                <>
-                                                    {' -'} De {originAppointmentInfo.startTime} às{' '}
-                                                    {originAppointmentInfo.endTime}
-                                                </>
-                                            )}
+                                            {originAppointmentInfo.date &&
+                                                format(
+                                                    new Date(originAppointmentInfo.date),
+                                                    "dd 'de' MMMM 'de' yyyy",
+                                                    { locale: ptBR }
+                                                )}
+                                            {originAppointmentInfo.startTime &&
+                                                originAppointmentInfo.endTime && (
+                                                    <>
+                                                        {' -'} De {originAppointmentInfo.startTime}{' '}
+                                                        às {originAppointmentInfo.endTime}
+                                                    </>
+                                                )}
                                         </p>
                                     </div>
                                 </div>
@@ -428,19 +428,20 @@ export function EventDetailsDialog({ event, children }: IProps) {
                                 />
                             ) : null}
 
-                            {user?.role === 'PATIENT' && appointmentDetail?.status === 'COMPLETED' && (
-                                <Button 
-                                    onClick={() => {
-                                        setIsOpen(false);
-                                        setIsRatingOpen(true);
-                                    }}
-                                    disabled={hasRating}
-                                    className={hasRating ? "opacity-50 cursor-not-allowed" : ""}
-                                >
-                                    {hasRating ? "Já avaliado" : "Avaliar"}
-                                    <Star fill={"#FCD34D"} className='size-4 text-yellow-300' />
-                                </Button>
-                            )}
+                            {user?.role === 'PATIENT' &&
+                                appointmentDetail?.status === 'COMPLETED' && (
+                                    <Button
+                                        onClick={() => {
+                                            setIsOpen(false);
+                                            setIsRatingOpen(true);
+                                        }}
+                                        disabled={hasRating}
+                                        className={hasRating ? 'opacity-50 cursor-not-allowed' : ''}
+                                    >
+                                        {hasRating ? 'Já avaliado' : 'Avaliar'}
+                                        <Star fill={'#FCD34D'} className="size-4 text-yellow-300" />
+                                    </Button>
+                                )}
 
                             {followUpEligibility?.canSchedule && (
                                 <Button
@@ -474,11 +475,18 @@ export function EventDetailsDialog({ event, children }: IProps) {
             />
 
             <RatingModal
-                appointment={appointmentDetail && appointmentDetail.id && appointmentDetail.nurseId && appointmentDetail.patientId ? {
-                    id: appointmentDetail.id,
-                    nurseId: appointmentDetail.nurseId,
-                    patientId: appointmentDetail.patientId
-                } : { id: '', nurseId: '', patientId: '' }}
+                appointment={
+                    appointmentDetail &&
+                    appointmentDetail.id &&
+                    appointmentDetail.nurseId &&
+                    appointmentDetail.patientId
+                        ? {
+                              id: appointmentDetail.id,
+                              nurseId: appointmentDetail.nurseId,
+                              patientId: appointmentDetail.patientId,
+                          }
+                        : { id: '', nurseId: '', patientId: '' }
+                }
                 isOpen={isRatingOpen}
                 onClose={() => setIsRatingOpen(false)}
                 onSuccess={() => setHasRating(true)}

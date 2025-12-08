@@ -1,14 +1,14 @@
-'use client'
+'use client';
 
-import { useRef } from 'react'
-import Image from 'next/image'
-import { Camera, Upload } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { useRef } from 'react';
+import Image from 'next/image';
+import { Camera, Upload } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface ServiceImageUploadProps {
-    imageUrl?: string
-    onChange?: (file: File | null) => void
-    className?: string
+    imageUrl?: string;
+    onChange?: (file: File | null) => void;
+    className?: string;
 }
 
 export default function ServiceImageUpload({
@@ -16,18 +16,18 @@ export default function ServiceImageUpload({
     onChange,
     className = '',
 }: ServiceImageUploadProps) {
-    const fileInputRef = useRef<HTMLInputElement>(null)
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0]
+        const file = event.target.files?.[0];
         if (file) {
-            onChange?.(file)
+            onChange?.(file);
         }
-    }
+    };
 
     const handleUploadClick = () => {
-        fileInputRef.current?.click()
-    }
+        fileInputRef.current?.click();
+    };
 
     return (
         <div className={`relative w-full ${className}`}>
@@ -64,5 +64,5 @@ export default function ServiceImageUpload({
                 className="hidden"
             />
         </div>
-    )
+    );
 }

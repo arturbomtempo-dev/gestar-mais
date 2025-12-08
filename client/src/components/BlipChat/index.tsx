@@ -25,7 +25,10 @@ export default function BlipChat() {
             return;
         }
 
-        const win = window as Window & { __blipChatInitialized?: boolean; BlipChat?: BlipChatConstructor };
+        const win = window as Window & {
+            __blipChatInitialized?: boolean;
+            BlipChat?: BlipChatConstructor;
+        };
         if (win.__blipChatInitialized) return;
 
         const existing = document.getElementById('blip-chat-script');

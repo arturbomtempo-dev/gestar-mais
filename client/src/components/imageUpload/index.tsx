@@ -1,15 +1,15 @@
-'use client'
-import { useState, useEffect } from 'react'
-import Image from 'next/image'
-import { LuPencil, LuCamera } from 'react-icons/lu'
+'use client';
+import { useState, useEffect } from 'react';
+import Image from 'next/image';
+import { LuPencil, LuCamera } from 'react-icons/lu';
 
 type ImageUploadProps = {
-    onChange?: (file: File | null) => void
-    defaultImage?: string
-    className?: string
-    fallbackContent?: React.ReactNode
-    backgroundColor?: string
-}
+    onChange?: (file: File | null) => void;
+    defaultImage?: string;
+    className?: string;
+    fallbackContent?: React.ReactNode;
+    backgroundColor?: string;
+};
 
 export function ImageUpload({
     onChange,
@@ -18,24 +18,24 @@ export function ImageUpload({
     fallbackContent,
     backgroundColor = 'bg-muted',
 }: ImageUploadProps) {
-    const [profileImage, setProfileImage] = useState<string | null>(defaultImage || null)
+    const [profileImage, setProfileImage] = useState<string | null>(defaultImage || null);
 
     useEffect(() => {
-        setProfileImage(defaultImage || null)
-    }, [defaultImage])
+        setProfileImage(defaultImage || null);
+    }, [defaultImage]);
 
     const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0]
+        const file = event.target.files?.[0];
         if (file) {
-            const reader = new FileReader()
+            const reader = new FileReader();
             reader.onload = (e) => {
-                const result = e.target?.result as string
-                setProfileImage(result)
-            }
-            reader.readAsDataURL(file)
-            onChange?.(file)
+                const result = e.target?.result as string;
+                setProfileImage(result);
+            };
+            reader.readAsDataURL(file);
+            onChange?.(file);
         }
-    }
+    };
 
     return (
         <div className={`flex flex-col items-center ${className}`}>
@@ -75,5 +75,5 @@ export function ImageUpload({
                 {profileImage ? 'Alterar foto' : 'Adicionar foto'}
             </p>
         </div>
-    )
+    );
 }

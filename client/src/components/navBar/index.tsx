@@ -21,7 +21,7 @@ import {
     Users,
     ClipboardList,
     FileText,
-    BarChart3
+    BarChart3,
 } from 'lucide-react';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
@@ -263,7 +263,9 @@ export function NavBar() {
                                     height={64}
                                     priority={true}
                                 />
-                                <div className={`flex flex-col whitespace-nowrap transition-all duration-300 ease-in-out overflow-hidden ${open ? 'opacity-100 max-w-full' : 'opacity-0 max-w-0'}`}>
+                                <div
+                                    className={`flex flex-col whitespace-nowrap transition-all duration-300 ease-in-out overflow-hidden ${open ? 'opacity-100 max-w-full' : 'opacity-0 max-w-0'}`}
+                                >
                                     <h1 className="text-lg font-bold text-primary-dark">Gestar+</h1>
                                     <p className="text-xs text-primary-dark">Cuidando de você</p>
                                 </div>
@@ -275,7 +277,7 @@ export function NavBar() {
                             </TooltipContent>
                         )}
                     </Tooltip>
-                    
+
                     {/* Toggle Button */}
                     <Tooltip key={`toggle-${tooltipKey}`}>
                         <TooltipTrigger asChild>
@@ -302,7 +304,7 @@ export function NavBar() {
                 </div>
 
                 {/* Navigation Items - Scrollable */}
-                <div 
+                <div
                     className="flex flex-col gap-2 flex-1 overflow-y-auto overflow-x-hidden min-h-0 -mr-4 pr-4"
                     style={{
                         scrollbarWidth: 'thin',
@@ -317,11 +319,11 @@ export function NavBar() {
                             background: transparent;
                         }
                         div::-webkit-scrollbar-thumb {
-                            background: #E9D5FF;
+                            background: #e9d5ff;
                             border-radius: 3px;
                         }
                         div::-webkit-scrollbar-thumb:hover {
-                            background: #C084FC;
+                            background: #c084fc;
                         }
                     `}</style>
                     <div
@@ -352,10 +354,12 @@ export function NavBar() {
                                         <div className="w-12 h-12 flex items-center justify-center flex-shrink-0">
                                             <IconComponent size={20} />
                                         </div>
-                                        <div className={`text-left whitespace-nowrap pr-3 transition-all duration-300 ease-in-out overflow-hidden ${open ? 'opacity-100 max-w-full' : 'opacity-0 max-w-0'}`}>
+                                        <div
+                                            className={`text-left whitespace-nowrap pr-3 transition-all duration-300 ease-in-out overflow-hidden ${open ? 'opacity-100 max-w-full' : 'opacity-0 max-w-0'}`}
+                                        >
                                             <div>{item.title}</div>
                                             <div className="text-xs text-muted-foreground">
-                                                <p className='text-[10px]'>{item.description}</p>
+                                                <p className="text-[10px]">{item.description}</p>
                                             </div>
                                         </div>
                                     </Button>
@@ -402,7 +406,9 @@ export function NavBar() {
                                             </div>
                                         )}
                                     </div>
-                                    <span className={`font-medium whitespace-nowrap text-primary-dark pr-3 transition-all duration-300 ease-in-out overflow-hidden ${open ? 'opacity-100 max-w-full' : 'opacity-0 max-w-0'}`}>
+                                    <span
+                                        className={`font-medium whitespace-nowrap text-primary-dark pr-3 transition-all duration-300 ease-in-out overflow-hidden ${open ? 'opacity-100 max-w-full' : 'opacity-0 max-w-0'}`}
+                                    >
                                         {currentUserData.name}
                                     </span>
                                 </Button>
@@ -436,7 +442,9 @@ export function NavBar() {
                                         <LogOut size={20} className="text-primary-dark" />
                                     )}
                                 </div>
-                                <span className={`whitespace-nowrap text-primary-dark pr-3 transition-all duration-300 ease-in-out overflow-hidden ${open ? 'opacity-100 max-w-full' : 'opacity-0 max-w-0'}`}>
+                                <span
+                                    className={`whitespace-nowrap text-primary-dark pr-3 transition-all duration-300 ease-in-out overflow-hidden ${open ? 'opacity-100 max-w-full' : 'opacity-0 max-w-0'}`}
+                                >
                                     {isLoggingOut ? 'Saindo...' : 'Sair'}
                                 </span>
                             </Button>

@@ -1,4 +1,4 @@
-import { Rating } from "@/hooks/use-rating";
+import { Rating } from '@/hooks/use-rating';
 
 function getAverageRating(ratings: Rating[]): number {
     if (!ratings || ratings.length === 0) return 0;

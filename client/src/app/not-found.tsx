@@ -1,9 +1,9 @@
-'use client'
+'use client';
 
-import Image from 'next/image'
-import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import { Home } from 'lucide-react'
+import Image from 'next/image';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { Home } from 'lucide-react';
 
 export default function NotFound() {
     return (
@@ -21,18 +21,16 @@ export default function NotFound() {
                 </div>
 
                 <h1 className="text-6xl font-bold text-gray-800 mb-4">404</h1>
-                
-                <h2 className="text-2xl font-semibold text-gray-700 mb-4">
-                    Página não encontrada
-                </h2>
-                
+
+                <h2 className="text-2xl font-semibold text-gray-700 mb-4">Página não encontrada</h2>
+
                 <p className="text-gray-600 mb-8 leading-relaxed">
                     Ops! A página que você está procurando não foi encontrada.
                 </p>
 
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                     <Link href="/">
-                        <Button 
+                        <Button
                             className="w-full cursor-pointer sm:w-auto bg-primary hover:bg-hover text-white px-6 py-3"
                             size="lg"
                         >
@@ -43,5 +41,5 @@ export default function NotFound() {
                 </div>
             </div>
         </div>
-    )
+    );
 }

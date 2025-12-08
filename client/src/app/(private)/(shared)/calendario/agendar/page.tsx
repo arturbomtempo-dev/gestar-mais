@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarProvider} from '@/components/calendar_components/calendar-context';
+import { CalendarProvider } from '@/components/calendar_components/calendar-context';
 import { Button } from '@/components/calendar_components/ui/button';
 import { Calendar } from '@/components/calendar_components/ui/calendar';
 import {
@@ -175,7 +175,7 @@ function AgendarPageContent(): ReactElement {
     const preselectedNurseId = searchParams.get('nurseId');
     const preselectedServiceId = searchParams.get('serviceId');
     const preselectedPatientId = searchParams.get('patientId');
-    
+
     const [nurseSchedules, setNurseSchedules] = useState<Schedule[]>([]);
     const [availableTimes, setAvailableTimes] = useState<string[]>([]);
     const router = useRouter();
@@ -223,103 +223,107 @@ function AgendarPageContent(): ReactElement {
         }
     };
 
-    
-    
-    const loadAvailableTimesForDate = useCallback((date: Date): boolean => {
-        if (!date) {
-            setAvailableTimes([]);
-            return false;
-        }
-
-        const selectedNurseId = form.getValues('nurseId');
-        if (!selectedNurseId) {
-            toast.error('Selecione uma enfermeira primeiro');
-            return false;
-        }
-
-        console.log('Carregando horários para data:', date);
-        console.log('Horários da enfermeira:', nurseSchedules);
-
-        const dayOfWeek = date.getDay();
-        const weekDay = [
-            'SUNDAY',
-            'MONDAY',
-            'TUESDAY',
-            'WEDNESDAY',
-            'THURSDAY',
-            'FRIDAY',
-            'SATURDAY',
-        ][dayOfWeek];
-        console.log('Dia da semana:', weekDay);
-
-        const daySchedules = nurseSchedules
-            .filter((schedule) => schedule.dayOfWeek === weekDay && schedule.isAvailable)
-            .map((schedule) => ({
-                startTime: schedule.startTime,
-                endTime: schedule.endTime,
-            }));
-
-        console.log('Horários disponíveis para', weekDay + ':', daySchedules);
-
-        if (daySchedules.length === 0) {
-            const errorMessage = isNurseUser
-                ? 'Você não tem horários disponíveis neste dia. Configure seus horários de atendimento.'
-                : `A enfermeira não atende neste dia. Dias disponíveis: ${getAvailableDaysText(nurseSchedules)}`;
-            toast.error(errorMessage);
-            setAvailableTimes([]);
-            form.setValue('date', undefined as unknown as Date);
-            return false;
-        }
-
-        const slots = generateTimeSlotsForDay(daySchedules);
-        console.log('Slots gerados:', slots);
-
-        if (slots.length === 0) {
-            const errorMessage = isNurseUser
-                ? 'Você não tem horários disponíveis para este dia. Modifique seus horários de atendimento.'
-                : 'Nenhum horário disponível para este dia';
-            toast.error(errorMessage);
-            form.setValue('date', undefined as unknown as Date);
-            return false;
-        }
-
-        setAvailableTimes(slots);
-        return true;
-    }, [form, nurseSchedules, isNurseUser]);
-
-    const loadNurseSchedules = useCallback(async (nurseId: string) => {
-        try {
-            const response = await api.get<Schedule[]>(`/schedules/nurse/${nurseId}`);
-
-            console.log('Horários carregados:', response.data);
-            if (response.data.length === 0) {
-                toast.error('Enfermeira não possui horários cadastrados');
-                return;
+    const loadAvailableTimesForDate = useCallback(
+        (date: Date): boolean => {
+            if (!date) {
+                setAvailableTimes([]);
+                return false;
             }
 
-            setNurseSchedules(response.data);
-
-            form.setValue('time', '');
-
-            const availableSchedules = response.data.filter((s) => s.isAvailable);
-
-            if (availableSchedules.length === 0) {
-                toast.error('Enfermeira não possui horários disponíveis no momento');
-                return;
+            const selectedNurseId = form.getValues('nurseId');
+            if (!selectedNurseId) {
+                toast.error('Selecione uma enfermeira primeiro');
+                return false;
             }
 
-            const availableDays = getAvailableDaysText(response.data);
-            toast.success(`Atende: ${availableDays}`, { duration: 3000 });
+            console.log('Carregando horários para data:', date);
+            console.log('Horários da enfermeira:', nurseSchedules);
 
-            const currentDate = form.getValues('date');
-            if (currentDate) {
-                loadAvailableTimesForDate(currentDate);
+            const dayOfWeek = date.getDay();
+            const weekDay = [
+                'SUNDAY',
+                'MONDAY',
+                'TUESDAY',
+                'WEDNESDAY',
+                'THURSDAY',
+                'FRIDAY',
+                'SATURDAY',
+            ][dayOfWeek];
+            console.log('Dia da semana:', weekDay);
+
+            const daySchedules = nurseSchedules
+                .filter((schedule) => schedule.dayOfWeek === weekDay && schedule.isAvailable)
+                .map((schedule) => ({
+                    startTime: schedule.startTime,
+                    endTime: schedule.endTime,
+                }));
+
+            console.log('Horários disponíveis para', weekDay + ':', daySchedules);
+
+            if (daySchedules.length === 0) {
+                const errorMessage = isNurseUser
+                    ? 'Você não tem horários disponíveis neste dia. Configure seus horários de atendimento.'
+                    : `A enfermeira não atende neste dia. Dias disponíveis: ${getAvailableDaysText(nurseSchedules)}`;
+                toast.error(errorMessage);
+                setAvailableTimes([]);
+                form.setValue('date', undefined as unknown as Date);
+                return false;
             }
-        } catch (error) {
-            console.error('Erro ao carregar horários:', error);
-            toast.error('Erro ao carregar horários da enfermeira');
-        }
-    }, [form, loadAvailableTimesForDate]);
+
+            const slots = generateTimeSlotsForDay(daySchedules);
+            console.log('Slots gerados:', slots);
+
+            if (slots.length === 0) {
+                const errorMessage = isNurseUser
+                    ? 'Você não tem horários disponíveis para este dia. Modifique seus horários de atendimento.'
+                    : 'Nenhum horário disponível para este dia';
+                toast.error(errorMessage);
+                form.setValue('date', undefined as unknown as Date);
+                return false;
+            }
+
+            setAvailableTimes(slots);
+            return true;
+        },
+        [form, nurseSchedules, isNurseUser]
+    );
+
+    const loadNurseSchedules = useCallback(
+        async (nurseId: string) => {
+            try {
+                const response = await api.get<Schedule[]>(`/schedules/nurse/${nurseId}`);
+
+                console.log('Horários carregados:', response.data);
+                if (response.data.length === 0) {
+                    toast.error('Enfermeira não possui horários cadastrados');
+                    return;
+                }
+
+                setNurseSchedules(response.data);
+
+                form.setValue('time', '');
+
+                const availableSchedules = response.data.filter((s) => s.isAvailable);
+
+                if (availableSchedules.length === 0) {
+                    toast.error('Enfermeira não possui horários disponíveis no momento');
+                    return;
+                }
+
+                const availableDays = getAvailableDaysText(response.data);
+                toast.success(`Atende: ${availableDays}`, { duration: 3000 });
+
+                const currentDate = form.getValues('date');
+                if (currentDate) {
+                    loadAvailableTimesForDate(currentDate);
+                }
+            } catch (error) {
+                console.error('Erro ao carregar horários:', error);
+                toast.error('Erro ao carregar horários da enfermeira');
+            }
+        },
+        [form, loadAvailableTimesForDate]
+    );
 
     useEffect(() => {
         async function loadServices() {
@@ -328,7 +332,7 @@ function AgendarPageContent(): ReactElement {
                 setIsLoadingServices(false);
                 return;
             }
-            
+
             try {
                 const response = await api.get<Service[]>('/services');
                 const servicesWithNurses = await Promise.all(
@@ -355,13 +359,18 @@ function AgendarPageContent(): ReactElement {
             }
         }
         loadServices();
-    }, [isFollowUpMode])
+    }, [isFollowUpMode]);
 
     // Pre-fill nurse/patient and service when in follow-up mode
     useEffect(() => {
         if (!isFollowUpMode || !preselectedServiceId || !user?.sub) return;
 
-        console.log('🔄 Modo Retorno - Carregando dados...', { preselectedServiceId, preselectedNurseId, preselectedPatientId, isNurseUser });
+        console.log('🔄 Modo Retorno - Carregando dados...', {
+            preselectedServiceId,
+            preselectedNurseId,
+            preselectedPatientId,
+            isNurseUser,
+        });
 
         const loadData = async () => {
             setIsLoadingServices(true);
@@ -373,21 +382,24 @@ function AgendarPageContent(): ReactElement {
                 console.log('✅ Serviço:', serviceRes.data.title);
                 setServices([serviceRes.data]);
                 setPreloadedService(serviceRes.data);
-                
+
                 // 2. Para ENFERMEIRA: carregar paciente + horários da enfermeira
                 if (isNurseUser && preselectedPatientId) {
                     const patientRes = await api.get<Nurse>(`/users/${preselectedPatientId}`);
                     console.log('✅ Paciente:', patientRes.data.name);
                     setNurses([patientRes.data]);
                     setPreloadedPatient(patientRes.data);
-                    
+
                     // Setar valores NO FORM
                     setTimeout(() => {
                         form.setValue('serviceId', preselectedServiceId, { shouldValidate: false });
                         form.setValue('nurseId', preselectedPatientId, { shouldValidate: false });
-                        console.log('📝 Form values SET (enfermeira):', { serviceId: preselectedServiceId, nurseId: preselectedPatientId });
+                        console.log('📝 Form values SET (enfermeira):', {
+                            serviceId: preselectedServiceId,
+                            nurseId: preselectedPatientId,
+                        });
                     }, 100);
-                    
+
                     // Carregar horários DA ENFERMEIRA LOGADA
                     await loadNurseSchedules(user.sub);
                 }
@@ -397,18 +409,21 @@ function AgendarPageContent(): ReactElement {
                     console.log('✅ Enfermeira:', nurseRes.data.name);
                     setNurses([nurseRes.data]);
                     setPreloadedPatient(nurseRes.data);
-                    
+
                     // Setar valores NO FORM
                     setTimeout(() => {
                         form.setValue('serviceId', preselectedServiceId, { shouldValidate: false });
                         form.setValue('nurseId', preselectedNurseId, { shouldValidate: false });
-                        console.log('📝 Form values SET (paciente):', { serviceId: preselectedServiceId, nurseId: preselectedNurseId });
+                        console.log('📝 Form values SET (paciente):', {
+                            serviceId: preselectedServiceId,
+                            nurseId: preselectedNurseId,
+                        });
                     }, 100);
-                    
+
                     // Carregar horários DA ENFERMEIRA
                     await loadNurseSchedules(preselectedNurseId);
                 }
-                
+
                 console.log('✅ TODOS os dados carregados com sucesso!');
             } catch (error) {
                 console.error('❌ Erro ao carregar dados:', error);
@@ -420,7 +435,16 @@ function AgendarPageContent(): ReactElement {
         };
 
         loadData();
-    }, [isFollowUpMode, preselectedServiceId, preselectedNurseId, preselectedPatientId, isNurseUser, user?.sub, loadNurseSchedules, form]);
+    }, [
+        isFollowUpMode,
+        preselectedServiceId,
+        preselectedNurseId,
+        preselectedPatientId,
+        isNurseUser,
+        user?.sub,
+        loadNurseSchedules,
+        form,
+    ]);
 
     async function onSubmit(data: FormData) {
         try {
@@ -438,22 +462,24 @@ function AgendarPageContent(): ReactElement {
             }
 
             const service = services.find((s: Service) => s.id === data.serviceId);
-            
+
             // Em modo retorno, não precisa validar enfermeira/paciente pois vem da consulta original
             // Fora do modo retorno, validar normalmente
             if (!isFollowUpMode) {
                 const nurse = nurses.find((n) => n.id === data.nurseId);
-                
+
                 if (!service) {
                     toast.error('Serviço não encontrado');
                     return;
                 }
                 if (!nurse) {
-                    toast.error(isNurseUser ? 'Paciente não encontrado' : 'Enfermeira não encontrada');
+                    toast.error(
+                        isNurseUser ? 'Paciente não encontrado' : 'Enfermeira não encontrada'
+                    );
                     return;
                 }
             }
-            
+
             if (!data.date) {
                 toast.error('Data não selecionada');
                 return;
@@ -492,11 +518,13 @@ function AgendarPageContent(): ReactElement {
                 return;
             }
 
-            toast.loading(isFollowUpMode ? 'Agendando retorno...' : 'Agendando consulta...', { id: 'scheduling' });
+            toast.loading(isFollowUpMode ? 'Agendando retorno...' : 'Agendando consulta...', {
+                id: 'scheduling',
+            });
 
             try {
                 let response;
-                
+
                 if (isFollowUpMode && originAppointmentId) {
                     // Create follow-up appointment
                     const followUpPayload = {
@@ -513,28 +541,34 @@ function AgendarPageContent(): ReactElement {
                     // Create regular appointment
                     // Para enfermeira: data.nurseId contém o patientId, user.sub contém o nurseId
                     // Para paciente: data.nurseId contém o nurseId, user.sub contém o patientId
-                    const appointmentPayload = isNurseUser ? {
-                        nurseId: user.sub, // Enfermeira logada
-                        patientId: data.nurseId, // Campo "Paciente" selecionado
-                        serviceId: data.serviceId,
-                        date: format(data.date, 'yyyy-MM-dd'),
-                        startTime: data.time,
-                        observation: data.notes || undefined,
-                    } : {
-                        nurseId: data.nurseId, // Enfermeira selecionada
-                        patientId: user.sub, // Paciente logado
-                        serviceId: data.serviceId,
-                        date: format(data.date, 'yyyy-MM-dd'),
-                        startTime: data.time,
-                        observation: data.notes || undefined,
-                    };
+                    const appointmentPayload = isNurseUser
+                        ? {
+                              nurseId: user.sub, // Enfermeira logada
+                              patientId: data.nurseId, // Campo "Paciente" selecionado
+                              serviceId: data.serviceId,
+                              date: format(data.date, 'yyyy-MM-dd'),
+                              startTime: data.time,
+                              observation: data.notes || undefined,
+                          }
+                        : {
+                              nurseId: data.nurseId, // Enfermeira selecionada
+                              patientId: user.sub, // Paciente logado
+                              serviceId: data.serviceId,
+                              date: format(data.date, 'yyyy-MM-dd'),
+                              startTime: data.time,
+                              observation: data.notes || undefined,
+                          };
 
                     console.log('Enviando dados para API:', appointmentPayload);
                     response = await api.post('/appointments', appointmentPayload);
                     console.log('Consulta criada com sucesso:', response.data);
                 }
 
-                toast.success(isFollowUpMode ? 'Retorno agendado com sucesso!' : 'Consulta agendada com sucesso!');
+                toast.success(
+                    isFollowUpMode
+                        ? 'Retorno agendado com sucesso!'
+                        : 'Consulta agendada com sucesso!'
+                );
 
                 router.push('/calendario');
             } catch (error) {
@@ -594,8 +628,9 @@ function AgendarPageContent(): ReactElement {
                                 name="serviceId"
                                 render={({ field }) => {
                                     // Em modo retorno, sempre usa preloadedService ou busca no array
-                                    const selectedService = isFollowUpMode 
-                                        ? (preloadedService || services.find((s) => s.id === field.value))
+                                    const selectedService = isFollowUpMode
+                                        ? preloadedService ||
+                                          services.find((s) => s.id === field.value)
                                         : services.find((s) => s.id === field.value);
 
                                     console.log('🔍 Renderizando campo de serviço:', {
@@ -603,7 +638,7 @@ function AgendarPageContent(): ReactElement {
                                         selectedService,
                                         servicesLength: services.length,
                                         preloadedService,
-                                        isFollowUpMode
+                                        isFollowUpMode,
                                     });
 
                                     return (
@@ -672,8 +707,9 @@ function AgendarPageContent(): ReactElement {
                                 render={({ field }) => {
                                     const serviceSelected = form.watch('serviceId');
                                     // Em modo de retorno, sempre usa preloadedPatient ou busca no array
-                                    const selectedNurse = isFollowUpMode 
-                                        ? (preloadedPatient || nurses.find((n) => n.id === field.value))
+                                    const selectedNurse = isFollowUpMode
+                                        ? preloadedPatient ||
+                                          nurses.find((n) => n.id === field.value)
                                         : nurses.find((n) => n.id === field.value);
 
                                     console.log('🔍 Renderizando campo de enfermeira/paciente:', {
@@ -682,13 +718,15 @@ function AgendarPageContent(): ReactElement {
                                         nursesLength: nurses.length,
                                         preloadedPatient,
                                         isFollowUpMode,
-                                        isNurseUser
+                                        isNurseUser,
                                     });
 
                                     return (
                                         <FormItem className="w-full">
                                             <FormLabel>
-                                                {isFollowUpMode && isNurseUser ? 'Paciente' : 'Enfermeira'}
+                                                {isFollowUpMode && isNurseUser
+                                                    ? 'Paciente'
+                                                    : 'Enfermeira'}
                                             </FormLabel>
                                             <Select
                                                 onValueChange={(value) => {
@@ -699,7 +737,11 @@ function AgendarPageContent(): ReactElement {
                                                 }}
                                                 defaultValue={field.value}
                                                 value={field.value}
-                                                disabled={isLoadingNurses || !serviceSelected || isFollowUpMode}
+                                                disabled={
+                                                    isLoadingNurses ||
+                                                    !serviceSelected ||
+                                                    isFollowUpMode
+                                                }
                                             >
                                                 <FormControl>
                                                     <SelectTrigger className="w-full">

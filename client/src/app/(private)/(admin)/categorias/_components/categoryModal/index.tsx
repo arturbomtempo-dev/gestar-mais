@@ -1,6 +1,6 @@
-'use client'
+'use client';
 
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
@@ -8,30 +8,30 @@ import {
     DialogHeader,
     DialogTitle,
     DialogTrigger,
-} from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { useAuth } from '@/hooks/use-auth'
-import { api } from '@/lib/axios'
-import { asAxiosError } from '@/types/axios-error'
-import { Plus } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { FaRegEdit } from 'react-icons/fa'
-import { toast } from 'sonner'
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useAuth } from '@/hooks/use-auth';
+import { api } from '@/lib/axios';
+import { asAxiosError } from '@/types/axios-error';
+import { Plus } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { FaRegEdit } from 'react-icons/fa';
+import { toast } from 'sonner';
 
 interface Category {
-    id: string
-    title: string
-    createdAt: string
-    updatedAt: string
+    id: string;
+    title: string;
+    createdAt: string;
+    updatedAt: string;
 }
 
 interface CategoryModalProps {
-    isOpen?: boolean
-    onClose?: () => void
-    category?: Category | null
-    onSuccess?: () => void
-    mode?: 'create' | 'edit'
+    isOpen?: boolean;
+    onClose?: () => void;
+    category?: Category | null;
+    onSuccess?: () => void;
+    mode?: 'create' | 'edit';
 }
 
 export default function CategoryModal({
@@ -41,137 +41,137 @@ export default function CategoryModal({
     category,
     mode = 'create',
 }: CategoryModalProps) {
-    const [internalOpen, setInternalOpen] = useState(false)
-    const [editingCategory, setEditingCategory] = useState<Category | null>(null)
+    const [internalOpen, setInternalOpen] = useState(false);
+    const [editingCategory, setEditingCategory] = useState<Category | null>(null);
 
-    const isControlled = controlledOpen !== undefined
-    const isOpen = isControlled ? controlledOpen! : internalOpen
+    const isControlled = controlledOpen !== undefined;
+    const isOpen = isControlled ? controlledOpen! : internalOpen;
 
     const closeModal = () => {
         if (isControlled && controlledOnClose) {
-            controlledOnClose()
+            controlledOnClose();
         } else {
-            setInternalOpen(false)
+            setInternalOpen(false);
         }
-    }
-    const [name, setName] = useState('')
-    const [isLoading, setIsLoading] = useState(false)
-    const [errors, setErrors] = useState<{ name?: string }>({})
-    const { user } = useAuth()
+    };
+    const [name, setName] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+    const [errors, setErrors] = useState<{ name?: string }>({});
+    const { user } = useAuth();
 
-    const isEditing = mode === 'edit' || (isControlled && !!category)
+    const isEditing = mode === 'edit' || (isControlled && !!category);
 
     const handleEditClick = async () => {
         if (mode === 'edit' && category) {
             try {
-                const response = await api.get(`/categories/${category.id}`)
-                const data = response.data || {}
-                setEditingCategory(data)
-                setInternalOpen(true)
+                const response = await api.get(`/categories/${category.id}`);
+                const data = response.data || {};
+                setEditingCategory(data);
+                setInternalOpen(true);
             } catch (err) {
-                console.error('Erro ao buscar categoria:', err)
-                toast.error('Erro ao carregar dados da categoria')
+                console.error('Erro ao buscar categoria:', err);
+                toast.error('Erro ao carregar dados da categoria');
             }
         }
-    }
+    };
 
     useEffect(() => {
         if (isOpen) {
-            const categoryToUse = editingCategory || category
-            setName(categoryToUse?.title || '')
-            setErrors({})
+            const categoryToUse = editingCategory || category;
+            setName(categoryToUse?.title || '');
+            setErrors({});
         } else {
-            setName('')
-            setErrors({})
+            setName('');
+            setErrors({});
             if (mode === 'edit') {
-                setEditingCategory(null)
+                setEditingCategory(null);
             }
         }
-    }, [isOpen, category, editingCategory, mode])
+    }, [isOpen, category, editingCategory, mode]);
 
     const validateName = (value: string) => {
         if (!value.trim()) {
-            return 'Nome da categoria é obrigatório'
+            return 'Nome da categoria é obrigatório';
         }
         if (value.length > 100) {
-            return 'Nome deve ter no máximo 100 caracteres'
+            return 'Nome deve ter no máximo 100 caracteres';
         }
-        return null
-    }
+        return null;
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault()
+        e.preventDefault();
 
-        const nameError = validateName(name)
+        const nameError = validateName(name);
         if (nameError) {
-            setErrors({ name: nameError })
-            return
+            setErrors({ name: nameError });
+            return;
         }
 
-        setErrors({})
-        setIsLoading(true)
+        setErrors({});
+        setIsLoading(true);
 
         try {
             if (!user) {
-                toast.error('Você precisa estar logado para realizar esta ação')
-                return
+                toast.error('Você precisa estar logado para realizar esta ação');
+                return;
             }
 
             if (user.role !== 'ADMIN') {
-                toast.error('Você não tem permissão para realizar esta ação')
-                return
+                toast.error('Você não tem permissão para realizar esta ação');
+                return;
             }
 
-            const categoryToUse = editingCategory || category
-            const url = isEditing ? `/categories/${categoryToUse!.id}` : '/categories'
-            const method = isEditing ? 'patch' : 'post'
+            const categoryToUse = editingCategory || category;
+            const url = isEditing ? `/categories/${categoryToUse!.id}` : '/categories';
+            const method = isEditing ? 'patch' : 'post';
 
-            await api[method](url, { name: name.trim() })
+            await api[method](url, { name: name.trim() });
 
             if (isEditing) {
-                toast.success('Categoria atualizada com sucesso!')
+                toast.success('Categoria atualizada com sucesso!');
             } else {
-                toast.success('Categoria criada com sucesso!')
+                toast.success('Categoria criada com sucesso!');
             }
 
-            onSuccess?.()
-            closeModal()
+            onSuccess?.();
+            closeModal();
         } catch (error: unknown) {
-            console.error('Erro ao salvar categoria:', error)
+            console.error('Erro ao salvar categoria:', error);
 
-            const err = asAxiosError(error)
+            const err = asAxiosError(error);
 
             if (err.response?.status === 401) {
-                toast.error('Sessão expirada. Faça login novamente.')
+                toast.error('Sessão expirada. Faça login novamente.');
             } else if (err.response?.status === 403) {
-                toast.error('Você não tem permissão para realizar esta ação')
+                toast.error('Você não tem permissão para realizar esta ação');
             } else if (err.response?.status === 409) {
-                toast.error('Já existe uma categoria com este nome')
+                toast.error('Já existe uma categoria com este nome');
             } else {
-                toast.error(err.response?.data?.message || 'Erro interno do servidor')
+                toast.error(err.response?.data?.message || 'Erro interno do servidor');
             }
         } finally {
-            setIsLoading(false)
+            setIsLoading(false);
         }
-    }
+    };
 
     const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.value
-        setName(value)
+        const value = e.target.value;
+        setName(value);
 
         if (errors.name && value.trim()) {
-            setErrors({ ...errors, name: undefined })
+            setErrors({ ...errors, name: undefined });
         }
-    }
+    };
 
     return (
         <Dialog
             open={isOpen}
             onOpenChange={(open) => {
                 if (isControlled && controlledOnClose) {
-                    if (!open) controlledOnClose()
+                    if (!open) controlledOnClose();
                 } else {
-                    setInternalOpen(open)
+                    setInternalOpen(open);
                 }
             }}
         >
@@ -182,9 +182,9 @@ export default function CategoryModal({
                             variant="ghost"
                             size="sm"
                             onClick={(e) => {
-                                e.preventDefault()
-                                e.stopPropagation()
-                                handleEditClick()
+                                e.preventDefault();
+                                e.stopPropagation();
+                                handleEditClick();
                             }}
                             className="cursor-pointer hover:text-primary hover:bg-primary/10 h-8 w-8 p-0 text-gray-400"
                             title="Editar categoria"
@@ -226,9 +226,7 @@ export default function CategoryModal({
                             className={errors.name ? 'border-red-500 focus:border-red-500' : ''}
                             maxLength={100}
                         />
-                        {errors.name && (
-                            <p className="mt-1 text-sm text-red-600">{errors.name}</p>
-                        )}
+                        {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name}</p>}
                     </div>
 
                     <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -249,12 +247,12 @@ export default function CategoryModal({
                             {isLoading
                                 ? 'Salvando...'
                                 : isEditing
-                                    ? 'Atualizar Categoria'
-                                    : 'Adicionar Categoria'}
+                                  ? 'Atualizar Categoria'
+                                  : 'Adicionar Categoria'}
                         </Button>
                     </div>
                 </form>
             </DialogContent>
         </Dialog>
-    )
+    );
 }

@@ -1,6 +1,6 @@
-'use client'
+'use client';
 
-import { useState } from 'react'
+import { useState } from 'react';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -11,33 +11,32 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
     AlertDialogTrigger,
-} from '@/components/ui/alert-dialog'
-import { Button } from '@/components/ui/button'
-import { FaRegTrashAlt } from 'react-icons/fa'
-import { toast } from 'sonner'
-import { api } from '@/lib/axios'
-import { useAuth } from '@/hooks/use-auth'
-import { useRouter } from 'next/navigation'
-import { truncateText } from '@/utils/truncateText'
-import { asAxiosError } from '@/types/axios-error'
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
+import { FaRegTrashAlt } from 'react-icons/fa';
+import { toast } from 'sonner';
+import { api } from '@/lib/axios';
+import { useAuth } from '@/hooks/use-auth';
+import { useRouter } from 'next/navigation';
+import { truncateText } from '@/utils/truncateText';
+import { asAxiosError } from '@/types/axios-error';
 
-
-type DeleteType = 'service' | 'category' | 'profile' | 'educationalContent'
-type TriggerVariant = 'icon' | 'button'
+type DeleteType = 'service' | 'category' | 'profile' | 'educationalContent';
+type TriggerVariant = 'icon' | 'button';
 
 interface DeleteModalProps {
-    onSuccess?: () => void
-    type: DeleteType
-    triggerVariant?: TriggerVariant
-    triggerText?: string
-    triggerClassName?: string
-    disabled?: boolean
+    onSuccess?: () => void;
+    type: DeleteType;
+    triggerVariant?: TriggerVariant;
+    triggerText?: string;
+    triggerClassName?: string;
+    disabled?: boolean;
     item?: {
-        id: string
-        name: string
+        id: string;
+        name: string;
         // Para categorias com serviços associados
-        servicesCount?: number
-    }
+        servicesCount?: number;
+    };
 }
 
 const getModalConfig = (type: DeleteType, itemName?: string) => {
@@ -52,7 +51,7 @@ const getModalConfig = (type: DeleteType, itemName?: string) => {
                 loadingText: 'Excluindo...',
                 successMessage: 'Serviço excluído com sucesso!',
                 endpoint: '/services',
-            }
+            };
         case 'category':
             return {
                 title: 'Excluir Categoria',
@@ -62,7 +61,7 @@ const getModalConfig = (type: DeleteType, itemName?: string) => {
                 loadingText: 'Excluindo...',
                 successMessage: 'Categoria excluída com sucesso!',
                 endpoint: '/categories',
-            }
+            };
         case 'profile':
             return {
                 title: 'Excluir Perfil',
@@ -73,7 +72,7 @@ const getModalConfig = (type: DeleteType, itemName?: string) => {
                 loadingText: 'Excluindo...',
                 successMessage: 'Perfil excluído com sucesso!',
                 endpoint: '/users',
-            }
+            };
         case 'educationalContent':
             return {
                 title: 'Excluir Conteúdo Educacional',
@@ -84,9 +83,9 @@ const getModalConfig = (type: DeleteType, itemName?: string) => {
                 loadingText: 'Excluindo...',
                 successMessage: 'Conteúdo excluído com sucesso!',
                 endpoint: '/educational-contents',
-            }
+            };
     }
-}
+};
 
 export default function DeleteModal({
     onSuccess,
@@ -95,84 +94,87 @@ export default function DeleteModal({
     triggerText,
     triggerClassName,
     disabled = false,
-    item
+    item,
 }: DeleteModalProps) {
-    const [isDeleting, setIsDeleting] = useState(false)
-    const [isOpen, setIsOpen] = useState(false)
-    const { user } = useAuth()
-    const router = useRouter()
+    const [isDeleting, setIsDeleting] = useState(false);
+    const [isOpen, setIsOpen] = useState(false);
+    const { user } = useAuth();
+    const router = useRouter();
 
-    const config = getModalConfig(type, item?.name)
+    const config = getModalConfig(type, item?.name);
 
     const handleDelete = async () => {
-        setIsDeleting(true)
+        setIsDeleting(true);
 
         try {
             // Verificações de autenticação e permissão
             if (!user) {
-                toast.error('Você precisa estar logado para realizar esta ação')
-                return
+                toast.error('Você precisa estar logado para realizar esta ação');
+                return;
             }
 
             if ((type === 'service' || type === 'category') && user.role !== 'ADMIN') {
-                toast.error('Você não tem permissão para realizar esta ação')
-                return
+                toast.error('Você não tem permissão para realizar esta ação');
+                return;
             }
 
-            if (type === 'educationalContent' && !(user.role === 'ADMIN' || user.role === 'NURSE')) {
-                toast.error('Você não tem permissão para realizar esta ação')
-                return
+            if (
+                type === 'educationalContent' &&
+                !(user.role === 'ADMIN' || user.role === 'NURSE')
+            ) {
+                toast.error('Você não tem permissão para realizar esta ação');
+                return;
             }
 
-            let deleteUrl = ''
+            let deleteUrl = '';
 
             if (type === 'profile') {
                 // Para perfil, primeiro buscar o ID do usuário
-                const meResponse = await api.get('/auth/me')
-                const userId = meResponse?.data?.sub
+                const meResponse = await api.get('/auth/me');
+                const userId = meResponse?.data?.sub;
 
                 if (!userId) {
-                    toast.error('ID do usuário não encontrado.')
-                    return
+                    toast.error('ID do usuário não encontrado.');
+                    return;
                 }
 
-                deleteUrl = `${config.endpoint}/${userId}`
+                deleteUrl = `${config.endpoint}/${userId}`;
             } else if (item?.id) {
-                deleteUrl = `${config.endpoint}/${item.id}`
+                deleteUrl = `${config.endpoint}/${item.id}`;
             } else {
-                toast.error('ID do item não encontrado')
-                return
+                toast.error('ID do item não encontrado');
+                return;
             }
 
-            await api.delete(deleteUrl)
+            await api.delete(deleteUrl);
 
-            toast.success(config.successMessage)
+            toast.success(config.successMessage);
 
             if (type === 'profile') {
-                router.push('/')
+                router.push('/');
             } else {
-                onSuccess?.()
-                setIsOpen(false)
+                onSuccess?.();
+                setIsOpen(false);
             }
         } catch (error: unknown) {
-            console.error(`Erro ao excluir ${type}:`, error)
+            console.error(`Erro ao excluir ${type}:`, error);
             const err = asAxiosError(error);
 
             if (err?.response?.status === 401) {
-                toast.error('Sessão expirada. Faça login novamente.')
+                toast.error('Sessão expirada. Faça login novamente.');
             } else if (err?.response?.status === 403) {
-                toast.error('Você não tem permissão para realizar esta ação')
+                toast.error('Você não tem permissão para realizar esta ação');
             } else if (err?.response?.status === 404) {
-                toast.error(`${config.title.split(' ')[1]} não encontrado`)
+                toast.error(`${config.title.split(' ')[1]} não encontrado`);
             } else {
                 toast.error(
                     err?.response?.data?.message || `Erro ao excluir ${type}. Tente novamente.`
-                )
+                );
             }
         } finally {
-            setIsDeleting(false)
+            setIsDeleting(false);
         }
-    }
+    };
 
     const getTriggerButton = () => {
         if (triggerVariant === 'icon') {
@@ -184,7 +186,7 @@ export default function DeleteModal({
                 >
                     <FaRegTrashAlt className="h-3.5 w-3.5" />
                 </button>
-            )
+            );
         } else {
             return (
                 <Button
@@ -194,18 +196,15 @@ export default function DeleteModal({
                 >
                     {triggerText || 'Excluir'}
                 </Button>
-            )
+            );
         }
-    }
+    };
 
     return (
         <AlertDialog open={isOpen} onOpenChange={setIsOpen}>
-            <AlertDialogTrigger asChild>
-                {getTriggerButton()}
-            </AlertDialogTrigger>
+            <AlertDialogTrigger asChild>{getTriggerButton()}</AlertDialogTrigger>
             <AlertDialogContent className="sm:max-w-[425px]">
                 <AlertDialogHeader>
-
                     <div className="mb-2 flex items-center gap-3">
                         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
                             <FaRegTrashAlt className="h-6 w-6 text-red-600" />
@@ -221,14 +220,16 @@ export default function DeleteModal({
                         {config.description}
 
                         {/* Mostrar aviso especial para categorias com serviços associados */}
-                        {type === 'category' && item?.servicesCount !== undefined && item.servicesCount > 0 && (
-                            <span className="mt-2 block rounded bg-amber-50 p-2 text-sm text-amber-700">
-                                ⚠️ Esta categoria possui {item.servicesCount} serviço
-                                {item.servicesCount > 1 ? 's' : ''} associado
-                                {item.servicesCount > 1 ? 's' : ''}. As associações serão removidas,
-                                mas os serviços não serão excluídos.
-                            </span>
-                        )}
+                        {type === 'category' &&
+                            item?.servicesCount !== undefined &&
+                            item.servicesCount > 0 && (
+                                <span className="mt-2 block rounded bg-amber-50 p-2 text-sm text-amber-700">
+                                    ⚠️ Esta categoria possui {item.servicesCount} serviço
+                                    {item.servicesCount > 1 ? 's' : ''} associado
+                                    {item.servicesCount > 1 ? 's' : ''}. As associações serão
+                                    removidas, mas os serviços não serão excluídos.
+                                </span>
+                            )}
                     </AlertDialogDescription>
 
                     {type !== 'category' && (
@@ -270,5 +271,5 @@ export default function DeleteModal({
                 </AlertDialogFooter>
             </AlertDialogContent>
         </AlertDialog>
-    )
+    );
 }

@@ -327,7 +327,8 @@ export function MedicalRecordPDF({ record, emissionDate }: MedicalRecordPDFProps
 
                 {/* Emission Date */}
                 <Text style={styles.emissionDate}>
-                    Emitido em {format(emissionDate, "dd 'de' MMMM 'de' yyyy 'às' HH:mm", { locale: ptBR })}
+                    Emitido em{' '}
+                    {format(emissionDate, "dd 'de' MMMM 'de' yyyy 'às' HH:mm", { locale: ptBR })}
                 </Text>
             </Page>
         </Document>

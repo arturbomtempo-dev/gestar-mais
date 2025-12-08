@@ -126,12 +126,11 @@ export default function EducationalContentRegistrationModal({
             setContent((contentToUse as { content?: string })?.content || '');
 
             // Handle multiple categories
-            const categoryEducationalContents = (contentToUse as { categoryEducationalContents?: Array<{ category: Category }> })
-                ?.categoryEducationalContents;
+            const categoryEducationalContents = (
+                contentToUse as { categoryEducationalContents?: Array<{ category: Category }> }
+            )?.categoryEducationalContents;
             if (categoryEducationalContents && Array.isArray(categoryEducationalContents)) {
-                const cats = categoryEducationalContents
-                    .map((cec) => cec.category)
-                    .filter(Boolean);
+                const cats = categoryEducationalContents.map((cec) => cec.category).filter(Boolean);
                 setSelectedCategories(cats);
             } else {
                 setSelectedCategories([]);
@@ -141,7 +140,9 @@ export default function EducationalContentRegistrationModal({
             let normalizedLinks: string[] = [];
             if (Array.isArray(rawLinks)) {
                 normalizedLinks = rawLinks
-                    .map((link: unknown) => (typeof link === 'string' ? link : (link as { url?: string })?.url))
+                    .map((link: unknown) =>
+                        typeof link === 'string' ? link : (link as { url?: string })?.url
+                    )
                     .filter((link): link is string => Boolean(link));
             }
             setLinks(normalizedLinks);
@@ -300,7 +301,12 @@ export default function EducationalContentRegistrationModal({
             if (respData && respData.message && typeof respData.message === 'object') {
                 const fieldErrors: Record<string, unknown> = {};
                 if (Array.isArray(respData.message)) {
-                    (respData.message as Array<{ property?: string; constraints?: Record<string, unknown> }>).forEach((messageItem) => {
+                    (
+                        respData.message as Array<{
+                            property?: string;
+                            constraints?: Record<string, unknown>;
+                        }>
+                    ).forEach((messageItem) => {
                         if (messageItem.property && messageItem.constraints) {
                             const first = Object.values(messageItem.constraints)[0];
                             fieldErrors[messageItem.property] = first;

@@ -136,7 +136,15 @@ export function EditAppointmentDialog({ event, isOpen, onClose }: IProps) {
     const [patientInfo, setPatientInfo] = useState<Patient | null>(null);
     const [nurseSchedules, setNurseSchedules] = useState<Schedule[]>([]);
     const [availableTimes, setAvailableTimes] = useState<string[]>([]);
-    const [appointmentData, setAppointmentData] = useState<{ isFollowUp?: boolean; nurseId?: string; patientId?: string; serviceId?: string; date?: string; startTime?: string; observation?: string } | null>(null);
+    const [appointmentData, setAppointmentData] = useState<{
+        isFollowUp?: boolean;
+        nurseId?: string;
+        patientId?: string;
+        serviceId?: string;
+        date?: string;
+        startTime?: string;
+        observation?: string;
+    } | null>(null);
 
     const form = useForm<EditFormData>({
         resolver: zodResolver(editSchema),
@@ -148,59 +156,62 @@ export function EditAppointmentDialog({ event, isOpen, onClose }: IProps) {
         },
     });
 
-    const loadAvailableTimesForDate = useCallback((
-        date: Date,
-        schedules: Schedule[] = nurseSchedules,
-        showToast: boolean = true
-    ): boolean => {
-        if (!date) {
-            setAvailableTimes([]);
-            return false;
-        }
-
-        const weekDay = [
-            'SUNDAY',
-            'MONDAY',
-            'TUESDAY',
-            'WEDNESDAY',
-            'THURSDAY',
-            'FRIDAY',
-            'SATURDAY',
-        ][date.getDay()];
-        const daySchedules = schedules
-            .filter((s) => s.dayOfWeek === weekDay && s.isAvailable)
-            .map((s) => ({ startTime: s.startTime, endTime: s.endTime }));
-
-        if (daySchedules.length === 0) {
-            if (showToast) {
-                const errorMessage = isNurseViewer
-                    ? 'Você não tem horários disponíveis neste dia. Configure seus horários de atendimento.'
-                    : `A enfermeira não atende neste dia. Dias disponíveis: ${getAvailableDaysText(schedules)}`;
-                toast.error(errorMessage);
+    const loadAvailableTimesForDate = useCallback(
+        (
+            date: Date,
+            schedules: Schedule[] = nurseSchedules,
+            showToast: boolean = true
+        ): boolean => {
+            if (!date) {
+                setAvailableTimes([]);
+                return false;
             }
-            setAvailableTimes([]);
-            if (showToast) {
-                form.setValue('date', undefined as unknown as Date);
-            }
-            return false;
-        }
 
-        const slots = generateTimeSlotsForDay(daySchedules);
-        if (slots.length === 0) {
-            if (showToast) {
-                const errorMessage = isNurseViewer
-                    ? 'Você não tem horários disponíveis para este dia. Modifique seus horários de atendimento.'
-                    : 'Nenhum horário disponível para este dia';
-                toast.error(errorMessage);
-                form.setValue('date', undefined as unknown as Date);
-            }
-            setAvailableTimes([]);
-            return false;
-        }
+            const weekDay = [
+                'SUNDAY',
+                'MONDAY',
+                'TUESDAY',
+                'WEDNESDAY',
+                'THURSDAY',
+                'FRIDAY',
+                'SATURDAY',
+            ][date.getDay()];
+            const daySchedules = schedules
+                .filter((s) => s.dayOfWeek === weekDay && s.isAvailable)
+                .map((s) => ({ startTime: s.startTime, endTime: s.endTime }));
 
-        setAvailableTimes(slots);
-        return true;
-    }, [nurseSchedules, isNurseViewer, form]);
+            if (daySchedules.length === 0) {
+                if (showToast) {
+                    const errorMessage = isNurseViewer
+                        ? 'Você não tem horários disponíveis neste dia. Configure seus horários de atendimento.'
+                        : `A enfermeira não atende neste dia. Dias disponíveis: ${getAvailableDaysText(schedules)}`;
+                    toast.error(errorMessage);
+                }
+                setAvailableTimes([]);
+                if (showToast) {
+                    form.setValue('date', undefined as unknown as Date);
+                }
+                return false;
+            }
+
+            const slots = generateTimeSlotsForDay(daySchedules);
+            if (slots.length === 0) {
+                if (showToast) {
+                    const errorMessage = isNurseViewer
+                        ? 'Você não tem horários disponíveis para este dia. Modifique seus horários de atendimento.'
+                        : 'Nenhum horário disponível para este dia';
+                    toast.error(errorMessage);
+                    form.setValue('date', undefined as unknown as Date);
+                }
+                setAvailableTimes([]);
+                return false;
+            }
+
+            setAvailableTimes(slots);
+            return true;
+        },
+        [nurseSchedules, isNurseViewer, form]
+    );
 
     const loadAppointmentData = useCallback(async () => {
         try {
@@ -221,7 +232,9 @@ export function EditAppointmentDialog({ event, isOpen, onClose }: IProps) {
             const allServicesResponse = await api.get<Service[]>('/services/active');
             const nurseServicesPromises = allServicesResponse.data.map(async (service) => {
                 const nursesResponse = await api.get(`/services/${service.id}/nurses`);
-                return nursesResponse.data.some((nurse: { id?: string }) => nurse.id === appointment.nurseId)
+                return nursesResponse.data.some(
+                    (nurse: { id?: string }) => nurse.id === appointment.nurseId
+                )
                     ? service
                     : null;
             });
@@ -274,7 +287,12 @@ export function EditAppointmentDialog({ event, isOpen, onClose }: IProps) {
 
             const isNurse = user?.role === 'NURSE' || user?.role === 'ENFERMEIRA';
 
-            const payload: { date: string; startTime: string; serviceId?: string; observation?: string } = isNurse
+            const payload: {
+                date: string;
+                startTime: string;
+                serviceId?: string;
+                observation?: string;
+            } = isNurse
                 ? {
                       date: format(data.date, 'yyyy-MM-dd'),
                       startTime: data.time,
@@ -307,7 +325,9 @@ export function EditAppointmentDialog({ event, isOpen, onClose }: IProps) {
                 if (typeof errorMsg === 'string') {
                     toast.error(errorMsg);
                 } else if (Array.isArray(errorMsg)) {
-                    errorMsg.forEach((msg) => toast.error(typeof msg === 'string' ? msg : String(msg)));
+                    errorMsg.forEach((msg) =>
+                        toast.error(typeof msg === 'string' ? msg : String(msg))
+                    );
                 } else {
                     toast.error('Não foi possível atualizar a consulta.');
                 }
@@ -331,7 +351,8 @@ export function EditAppointmentDialog({ event, isOpen, onClose }: IProps) {
                         Editar {appointmentData?.isFollowUp ? 'Retorno' : 'Consulta'}
                     </DialogTitle>
                     <DialogDescription>
-                        Altere a data, horário ou observação {appointmentData?.isFollowUp ? 'do retorno' : 'da consulta'}.
+                        Altere a data, horário ou observação{' '}
+                        {appointmentData?.isFollowUp ? 'do retorno' : 'da consulta'}.
                     </DialogDescription>
                 </DialogHeader>
 

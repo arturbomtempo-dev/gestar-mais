@@ -47,7 +47,7 @@ export function FormEdicao({ TipoEdicao }: FormEdicaoProps) {
     const [isUpdating, setIsUpdating] = useState(false);
 
     const [originalData, setOriginalData] = useState<UserData | null>(null);
-    const { data: userData, isLoading: loading, error} = useUserData();
+    const { data: userData, isLoading: loading, error } = useUserData();
     const { triggerProfileRefresh } = useProfile();
     const [displayName, setDisplayName] = useState('');
 
@@ -143,7 +143,11 @@ export function FormEdicao({ TipoEdicao }: FormEdicaoProps) {
             const imageInput = document.getElementById('imageUpload') as HTMLInputElement;
             const hasImageChange = imageInput?.files?.[0];
 
-            const changedFields = getChangedFields(originalData as unknown as Record<string, unknown>, dataToValidate, TipoEdicao);
+            const changedFields = getChangedFields(
+                originalData as unknown as Record<string, unknown>,
+                dataToValidate,
+                TipoEdicao
+            );
 
             if (Object.keys(changedFields).length === 0 && !hasImageChange) {
                 toast.info('Nenhuma alteração foi detectada');

@@ -80,11 +80,11 @@ export default function EducationalContent() {
             const err = asAxiosError(error);
             const message = err?.response?.data?.message;
             setError(
-                typeof message === 'string' 
-                    ? message 
-                    : Array.isArray(message) 
-                    ? message.join(', ') 
-                    : 'Erro ao carregar conteúdos'
+                typeof message === 'string'
+                    ? message
+                    : Array.isArray(message)
+                      ? message.join(', ')
+                      : 'Erro ao carregar conteúdos'
             );
         }
     };
@@ -154,7 +154,12 @@ export default function EducationalContent() {
                     ) : (
                         (() => {
                             const filteredItems = items.filter((it) => {
-                                if (selectedCategoryId && !it.categoryEducationalContents?.some(cec => cec.categoryId === selectedCategoryId))
+                                if (
+                                    selectedCategoryId &&
+                                    !it.categoryEducationalContents?.some(
+                                        (cec) => cec.categoryId === selectedCategoryId
+                                    )
+                                )
                                     return false;
 
                                 if (!searchQuery || searchQuery.trim() === '') return true;
@@ -186,8 +191,15 @@ export default function EducationalContent() {
                             return (
                                 <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                                     {filteredItems.map((it) => {
-                                       const usersMap: Record<string, { name?: string; imageUrl?: string | null }> =
-                                            ((window as unknown) as Record<string, unknown>).__educational_users_map as Record<string, { name?: string; imageUrl?: string | null }> || {}; 
+                                        const usersMap: Record<
+                                            string,
+                                            { name?: string; imageUrl?: string | null }
+                                        > =
+                                            ((window as unknown as Record<string, unknown>)
+                                                .__educational_users_map as Record<
+                                                string,
+                                                { name?: string; imageUrl?: string | null }
+                                            >) || {};
                                         const author = usersMap[it.userId] || {};
 
                                         const date = new Date(it.createdAt);
@@ -259,7 +271,10 @@ export default function EducationalContent() {
                                 <AlertDialogDescription>
                                     Esta ação não pode ser desfeita. Isso excluirá permanentemente o
                                     conteúdo{' '}
-                                    <span className="font-medium">&quot;{deletingContent?.title}&quot;</span>.
+                                    <span className="font-medium">
+                                        &quot;{deletingContent?.title}&quot;
+                                    </span>
+                                    .
                                 </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>

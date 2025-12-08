@@ -48,8 +48,8 @@ export default function EditarServicoPage() {
                 });
             } catch (error: unknown) {
                 console.error('Erro ao buscar serviço:', error);
-                const err = asAxiosError(error)
-                
+                const err = asAxiosError(error);
+
                 if (err.response?.status === 404) {
                     toast.error('Serviço não encontrado');
                 } else {

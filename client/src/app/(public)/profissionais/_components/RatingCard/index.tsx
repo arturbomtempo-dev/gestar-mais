@@ -1,17 +1,16 @@
-import { Rating } from "@/hooks/use-rating";
-import { UserData } from "@/hooks/use-user-data";
-import { api } from "@/lib/axios";
-import { getUserInitials } from "@/utils/getUserInitials";
-import Image from "next/image";
-import { useEffect, useState } from "react";
-import RatingStars from "@/components/RatingStars";
+import { Rating } from '@/hooks/use-rating';
+import { UserData } from '@/hooks/use-user-data';
+import { api } from '@/lib/axios';
+import { getUserInitials } from '@/utils/getUserInitials';
+import Image from 'next/image';
+import { useEffect, useState } from 'react';
+import RatingStars from '@/components/RatingStars';
 
 type RatingCardProps = {
-    rating: Rating
+    rating: Rating;
 };
 
 export function RatingCard({ rating }: RatingCardProps) {
-    
     const [patient, setPatient] = useState<UserData | null>(null);
 
     const getPatient = async (id: string) => {
@@ -22,7 +21,7 @@ export function RatingCard({ rating }: RatingCardProps) {
             console.error('Erro ao buscar paciente:', error);
             return null;
         }
-    }
+    };
 
     useEffect(() => {
         getPatient(rating.patientId).then(setPatient);
@@ -30,7 +29,6 @@ export function RatingCard({ rating }: RatingCardProps) {
 
     return (
         <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-
             <div className="flex items-start gap-3 mb-3">
                 <div className="flex-shrink-0">
                     {patient?.imageUrl ? (
@@ -43,16 +41,21 @@ export function RatingCard({ rating }: RatingCardProps) {
                             />
                         </div>
                     ) : (
-                        <div className="rounded-full h-12 w-12 flex items-center justify-center text-white font-bold text-sm" style={{ backgroundColor: '#C084FC' }}>
+                        <div
+                            className="rounded-full h-12 w-12 flex items-center justify-center text-white font-bold text-sm"
+                            style={{ backgroundColor: '#C084FC' }}
+                        >
                             {patient?.name ? getUserInitials(patient.name) : '?'}
                         </div>
                     )}
                 </div>
                 <div className="flex flex-col gap-1">
-                    <p className="font-medium text-sm text-gray-900">{patient?.name || 'Carregando...'}</p>
+                    <p className="font-medium text-sm text-gray-900">
+                        {patient?.name || 'Carregando...'}
+                    </p>
                     <div className="flex items-center gap-2">
-                            <div className="flex gap-1">
-                                <RatingStars score={rating.score} size={16} />
+                        <div className="flex gap-1">
+                            <RatingStars score={rating.score} size={16} />
                         </div>
                         <span className="text-sm text-gray-600">({rating.score}/5)</span>
                     </div>
@@ -60,18 +63,15 @@ export function RatingCard({ rating }: RatingCardProps) {
                         {new Date(rating.createdAt).toLocaleDateString('pt-BR', {
                             day: '2-digit',
                             month: '2-digit',
-                            year: 'numeric'
+                            year: 'numeric',
                         })}
                     </div>
                 </div>
             </div>
 
             <p className="text-gray-700 text-sm leading-relaxed mt-2">
-                {rating.comment !== null ? `"${rating.comment}"` : "Comentario não fornecido"}
-
+                {rating.comment !== null ? `"${rating.comment}"` : 'Comentario não fornecido'}
             </p>
-
-
         </div>
     );
 }

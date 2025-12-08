@@ -1,30 +1,31 @@
-'use client'
+'use client';
 
-import { useNavigation } from '@/hooks/use-navigation'
-import { useRouter } from 'next/navigation'
-import { FaArrowLeftLong } from 'react-icons/fa6'
+import { useNavigation } from '@/hooks/use-navigation';
+import { useRouter } from 'next/navigation';
+import { FaArrowLeftLong } from 'react-icons/fa6';
 
 type BackButtonProps = {
-    texto?: string
-    needLoading?: true
-    redirectTo?: string
-}
+    texto?: string;
+    needLoading?: true;
+    redirectTo?: string;
+};
 
 export function BackButton({ texto, needLoading, redirectTo }: BackButtonProps) {
-    const { startNavigation } = useNavigation()
-    const router = useRouter()
+    const { startNavigation } = useNavigation();
+    const router = useRouter();
 
     const handleClick = () => {
-        if (needLoading) { //Para paginas que precisam de mostrar loading de navegação, quando estão voltando para rota anterior, como por exemplo: voltar de cadastrar serviços para serviços
-        startNavigation() 
+        if (needLoading) {
+            //Para paginas que precisam de mostrar loading de navegação, quando estão voltando para rota anterior, como por exemplo: voltar de cadastrar serviços para serviços
+            startNavigation();
         } //Paginas como login e cadastro, não precisam de mostrar esse loading, pois o retorno ja faz o refresh na pagina, troca de rota e ja faz o loading padrão de página
-        
+
         if (redirectTo) {
-            router.push(redirectTo)
+            router.push(redirectTo);
         } else {
-            router.back()
+            router.back();
         }
-    }
+    };
 
     return (
         <button
@@ -36,5 +37,5 @@ export function BackButton({ texto, needLoading, redirectTo }: BackButtonProps) 
                 {texto ?? 'Voltar'}
             </span>
         </button>
-    )
+    );
 }

@@ -1,8 +1,8 @@
-'use client'
+'use client';
 
-import { usePathname } from 'next/navigation'
-import { useEffect, useState, useRef } from 'react'
-import { useNavigation } from '@/hooks/use-navigation'
+import { usePathname } from 'next/navigation';
+import { useEffect, useState, useRef } from 'react';
+import { useNavigation } from '@/hooks/use-navigation';
 
 function LoadingSpinner() {
     return (
@@ -12,27 +12,27 @@ function LoadingSpinner() {
                 <p className="text-sm text-gray-600">Carregando...</p>
             </div>
         </div>
-    )
+    );
 }
 
 export function PageTransition({ children }: { children: React.ReactNode }) {
-    const pathname = usePathname()
-    const [displayChildren, setDisplayChildren] = useState(children)
-    const previousPathname = useRef(pathname)
-    const { isNavigating, finishNavigation } = useNavigation()
+    const pathname = usePathname();
+    const [displayChildren, setDisplayChildren] = useState(children);
+    const previousPathname = useRef(pathname);
+    const { isNavigating, finishNavigation } = useNavigation();
 
     useEffect(() => {
         if (previousPathname.current !== pathname) {
-            finishNavigation()
-            
-            setDisplayChildren(children)
-            previousPathname.current = pathname
+            finishNavigation();
+
+            setDisplayChildren(children);
+            previousPathname.current = pathname;
         }
-    }, [pathname, children, finishNavigation])
+    }, [pathname, children, finishNavigation]);
 
     if (isNavigating) {
-        return <LoadingSpinner />
+        return <LoadingSpinner />;
     }
 
-    return <>{displayChildren}</>
+    return <>{displayChildren}</>;
 }

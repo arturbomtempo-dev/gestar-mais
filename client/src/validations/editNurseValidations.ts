@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from 'zod';
 
 export const editNurseValidation = z.object({
     nome: z.string().min(1, 'Nome completo deve ser preenchido.'),
@@ -13,8 +13,8 @@ export const editNurseValidation = z.object({
     bairro: z.string().min(1, 'Campo de bairro deve ser preenchido.'),
     email: z.email('Deve ser um email válido.'),
     senha: z.string().min(8, 'Senha deve possuir no mínimo 8 caracteres.').optional(),
-    bio: z.string().optional()
-})
+    bio: z.string().optional(),
+});
 
 export const defaultNurseEditValues = {
     nome: 'Milena Aparecida',
@@ -30,4 +30,4 @@ export const defaultNurseEditValues = {
     email: 'milenaparecida@gmail.com',
     senha: 'Senha123',
     bio: '',
-}
+};

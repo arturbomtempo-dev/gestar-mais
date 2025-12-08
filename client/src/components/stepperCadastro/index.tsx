@@ -1,7 +1,7 @@
 type StepperCadastroProps = {
-    title?: string
-    currentStep: number
-}
+    title?: string;
+    currentStep: number;
+};
 
 export function StepperCadastro({ title, currentStep }: StepperCadastroProps) {
     return (
@@ -72,5 +72,5 @@ export function StepperCadastro({ title, currentStep }: StepperCadastroProps) {
                 ></div>
             </div>
         </div>
-    )
+    );
 }
