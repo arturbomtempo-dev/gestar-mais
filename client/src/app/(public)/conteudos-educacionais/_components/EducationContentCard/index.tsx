@@ -36,7 +36,7 @@ export function EducationContentCard({
     const { user } = useAuth();
     const canEditOrDelete = !!(
         user &&
-        (user.role === 'ADMIN' || (user.role === 'NURSE' && user.sub === userId))
+        (user.role === 'ADMIN' || (user.role === 'NURSE' && user.id === userId))
     );
 
     const isProbablyImageUrl = (src?: string | null) => {

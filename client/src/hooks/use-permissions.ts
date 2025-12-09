@@ -35,17 +35,17 @@ export function usePermissions() {
             isOwner: (ownerId: string): boolean => {
                 if (!user) return false;
                 if (userRole === 'ADMIN') return true;
-                return user.sub === ownerId;
+                return user.id === ownerId;
             },
             canEdit: (ownerId: string): boolean => {
                 if (!user) return false;
                 if (userRole === 'ADMIN') return true;
-                return user.sub === ownerId;
+                return user.id === ownerId;
             },
             canDelete: (ownerId: string): boolean => {
                 if (!user) return false;
                 if (userRole === 'ADMIN') return true;
-                return user.sub === ownerId;
+                return user.id === ownerId;
             },
         };
     }, [user, loading]);

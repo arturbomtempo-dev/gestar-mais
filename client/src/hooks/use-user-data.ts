@@ -32,13 +32,13 @@ export function useUserData() {
     const { user } = useAuth();
 
     const result = useQuery({
-        queryKey: ['user', user?.sub],
+        queryKey: ['user', user?.id],
         queryFn: async () => {
-            if (!user?.sub) throw new Error('Usuário não autenticado');
-            const response = await api.get(`/users/${user.sub}`);
+            if (!user?.id) throw new Error('Usuário não autenticado');
+            const response = await api.get(`/users/${user.id}`);
             return response.data as UserData;
         },
-        enabled: !!user?.sub,
+        enabled: !!user?.id,
         staleTime: 5 * 60 * 1000,
         gcTime: 10 * 60 * 1000,
     });

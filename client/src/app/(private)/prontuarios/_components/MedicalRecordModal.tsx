@@ -140,17 +140,17 @@ export default function MedicalRecordModal({ onSuccess }: MedicalRecordModalProp
     };
 
     const fetchNurseName = useCallback(async () => {
-        if (!user?.sub) return;
+        if (!user?.id) return;
         try {
-            const response = await api.get(`/users/${user.sub}`);
+            const response = await api.get(`/users/${user.id}`);
             setNurseName(response.data.name);
         } catch (error) {
             console.error('Erro ao buscar nome da enfermeira:', error);
         }
-    }, [user?.sub]);
+    }, [user?.id]);
 
     const fetchPatientsWithoutRecords = useCallback(async () => {
-        if (!user?.sub) return;
+        if (!user?.id) return;
 
         try {
             setLoadingPatients(true);
@@ -158,7 +158,7 @@ export default function MedicalRecordModal({ onSuccess }: MedicalRecordModalProp
             const appointmentsResponse = await api.get<{
                 total: number;
                 appointments: Array<{ patientId: string }>;
-            }>(`/appointments/nurse/${user.sub}`);
+            }>(`/appointments/nurse/${user.id}`);
 
             const appointments = appointmentsResponse.data.appointments;
 
@@ -192,7 +192,7 @@ export default function MedicalRecordModal({ onSuccess }: MedicalRecordModalProp
         } finally {
             setLoadingPatients(false);
         }
-    }, [user?.sub]);
+    }, [user?.id]);
     useEffect(() => {
         if (open) {
             fetchPatientsWithoutRecords();

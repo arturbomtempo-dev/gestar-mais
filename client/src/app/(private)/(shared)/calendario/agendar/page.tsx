@@ -363,7 +363,7 @@ function AgendarPageContent(): ReactElement {
 
     // Pre-fill nurse/patient and service when in follow-up mode
     useEffect(() => {
-        if (!isFollowUpMode || !preselectedServiceId || !user?.sub) return;
+        if (!isFollowUpMode || !preselectedServiceId || !user?.id) return;
 
         console.log('🔄 Modo Retorno - Carregando dados...', {
             preselectedServiceId,
@@ -401,7 +401,7 @@ function AgendarPageContent(): ReactElement {
                     }, 100);
 
                     // Carregar horários DA ENFERMEIRA LOGADA
-                    await loadNurseSchedules(user.sub);
+                    await loadNurseSchedules(user.id);
                 }
                 // 3. Para PACIENTE: carregar enfermeira + horários dela
                 else if (!isNurseUser && preselectedNurseId) {
@@ -441,22 +441,22 @@ function AgendarPageContent(): ReactElement {
         preselectedNurseId,
         preselectedPatientId,
         isNurseUser,
-        user?.sub,
+        user?.id,
         loadNurseSchedules,
         form,
     ]);
 
     async function onSubmit(data: FormData) {
         try {
-            if (!user?.sub) {
+            if (!user?.id) {
                 toast.error('Você precisa estar logado para agendar uma consulta');
                 return;
             }
 
             const uuidRegex =
                 /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-            if (typeof user.sub !== 'string' || !uuidRegex.test(user.sub)) {
-                console.error('Invalid user.sub value when creating appointment:', user);
+            if (typeof user.id !== 'string' || !uuidRegex.test(user.id)) {
+                console.error('Invalid user.id value when creating appointment:', user);
                 toast.error('ID do usuário inválido. Faça logout e entre novamente.');
                 return;
             }
@@ -539,11 +539,11 @@ function AgendarPageContent(): ReactElement {
                     console.log('Retorno criado com sucesso:', response.data);
                 } else {
                     // Create regular appointment
-                    // Para enfermeira: data.nurseId contém o patientId, user.sub contém o nurseId
-                    // Para paciente: data.nurseId contém o nurseId, user.sub contém o patientId
+                    // Para enfermeira: data.nurseId contém o patientId, user.id contém o nurseId
+                    // Para paciente: data.nurseId contém o nurseId, user.id contém o patientId
                     const appointmentPayload = isNurseUser
                         ? {
-                              nurseId: user.sub, // Enfermeira logada
+                              nurseId: user.id, // Enfermeira logada
                               patientId: data.nurseId, // Campo "Paciente" selecionado
                               serviceId: data.serviceId,
                               date: format(data.date, 'yyyy-MM-dd'),
@@ -552,7 +552,7 @@ function AgendarPageContent(): ReactElement {
                           }
                         : {
                               nurseId: data.nurseId, // Enfermeira selecionada
-                              patientId: user.sub, // Paciente logado
+                              patientId: user.id, // Paciente logado
                               serviceId: data.serviceId,
                               date: format(data.date, 'yyyy-MM-dd'),
                               startTime: data.time,

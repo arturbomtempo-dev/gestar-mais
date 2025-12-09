@@ -76,7 +76,7 @@ export default function RatingReportPage() {
     };
 
     const handleGenerateReport = useCallback(async () => {
-        if (!user?.sub) {
+        if (!user?.id) {
             toast.error('Usuário não identificado');
             return;
         }
@@ -91,7 +91,7 @@ export default function RatingReportPage() {
                 params.endDate = endDate;
             }
 
-            const response = await api.get<RatingMetrics>(`/metrics/rating/nurse/${user.sub}`, {
+            const response = await api.get<RatingMetrics>(`/metrics/rating/nurse/${user.id}`, {
                 params,
             });
 
@@ -99,7 +99,7 @@ export default function RatingReportPage() {
 
             try {
                 const actResp = await api.get<ActivityMetrics>(
-                    `/metrics/activities/nurse/${user.sub}`,
+                    `/metrics/activities/nurse/${user.id}`,
                     {
                         params,
                     }
@@ -131,13 +131,13 @@ export default function RatingReportPage() {
         } finally {
             setIsLoading(false);
         }
-    }, [user?.sub, startDate, endDate]);
+    }, [user?.id, startDate, endDate]);
 
     useEffect(() => {
-        if (user?.sub) {
+        if (user?.id) {
             handleGenerateReport();
         }
-    }, [user?.sub, handleGenerateReport]);
+    }, [user?.id, handleGenerateReport]);
 
     const chartData =
         metrics?.dailyBreakdown.map((day) => ({

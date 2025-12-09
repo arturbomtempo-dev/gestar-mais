@@ -106,7 +106,7 @@ export default function EducationalContent() {
         return () => {
             mounted = false;
         };
-    }, [user?.sub, user?.role, loading]);
+    }, [user?.id, user?.role, loading]);
 
     // Escutar eventos de criação de conteúdo para atualizar a lista
     useEffect(() => {

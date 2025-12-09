@@ -59,7 +59,7 @@ export function useAppointments() {
 
     useEffect(() => {
         async function loadAppointments() {
-            if (!user?.sub) return;
+            if (!user?.id) return;
 
             setIsLoading(true);
             setError(null);
@@ -69,8 +69,8 @@ export function useAppointments() {
 
                 const isNurse = user.role === 'ENFERMEIRA' || user.role === 'NURSE';
                 const endpoint = isNurse
-                    ? `/appointments/nurse/${user.sub}`
-                    : `/appointments/patient/${user.sub}`;
+                    ? `/appointments/nurse/${user.id}`
+                    : `/appointments/patient/${user.id}`;
 
                 try {
                     const response = await api.get<AppointmentResponse>(endpoint);
@@ -181,7 +181,7 @@ export function useAppointments() {
         }
 
         loadAppointments();
-    }, [user?.sub, user?.role]);
+    }, [user?.id, user?.role]);
 
     const cancelAppointment = async (
         appointmentId: string | number,

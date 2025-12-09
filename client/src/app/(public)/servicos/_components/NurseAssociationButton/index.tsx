@@ -29,7 +29,7 @@ export default function NurseAssociationButton({
 
     // Verificar se a enfermeira já está associada ao serviço
     const checkAssociation = useCallback(async () => {
-        if (!isNurse || !user?.sub) {
+        if (!isNurse || !user?.id) {
             setCheckingAssociation(false);
             return;
         }
@@ -39,7 +39,7 @@ export default function NurseAssociationButton({
             const response = await api.get(`/services/${serviceId}/nurses`);
             const nurses = response.data || [];
             const isCurrentNurseAssociated = nurses.some(
-                (nurse: { id?: string }) => nurse.id === user.sub
+                (nurse: { id?: string }) => nurse.id === user.id
             );
             setIsAssociated(isCurrentNurseAssociated);
         } catch (error) {
@@ -48,15 +48,15 @@ export default function NurseAssociationButton({
         } finally {
             setCheckingAssociation(false);
         }
-    }, [isNurse, user?.sub, serviceId]);
+    }, [isNurse, user?.id, serviceId]);
 
     // Associar enfermeira ao serviço
     const handleAssociate = async () => {
-        if (!user?.sub) return;
+        if (!user?.id) return;
 
         try {
             setLoading(true);
-            await api.post(`/services/${serviceId}/nurses/${user.sub}`);
+            await api.post(`/services/${serviceId}/nurses/${user.id}`);
             setIsAssociated(true);
             toast.success(`Você foi associada ao serviço "${serviceName}"`);
             try {
@@ -68,7 +68,7 @@ export default function NurseAssociationButton({
                     predicate: (query) =>
                         Array.isArray(query.queryKey) &&
                         query.queryKey[0] === 'user' &&
-                        query.queryKey[1] === user.sub,
+                        query.queryKey[1] === user.id,
                 });
             } catch (e) {
                 console.error('Erro ao invalidar cache após associação', e);
@@ -92,11 +92,11 @@ export default function NurseAssociationButton({
 
     // Desassociar enfermeira do serviço
     const handleDisassociate = async () => {
-        if (!user?.sub) return;
+        if (!user?.id) return;
 
         try {
             setLoading(true);
-            await api.delete(`/services/${serviceId}/nurses/${user.sub}`);
+            await api.delete(`/services/${serviceId}/nurses/${user.id}`);
             setIsAssociated(false);
             toast.success(`Você foi desassociada do serviço "${serviceName}"`);
             // Invalidate nurses list and current user's cache so UI updates
@@ -109,7 +109,7 @@ export default function NurseAssociationButton({
                     predicate: (query) =>
                         Array.isArray(query.queryKey) &&
                         query.queryKey[0] === 'user' &&
-                        query.queryKey[1] === user.sub,
+                        query.queryKey[1] === user.id,
                 });
             } catch (e) {
                 console.error('Erro ao invalidar cache após desassociação', e);

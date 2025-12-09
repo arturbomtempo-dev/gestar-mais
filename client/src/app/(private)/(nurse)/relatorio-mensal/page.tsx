@@ -20,14 +20,14 @@ export default function MonthlyReportPage() {
     const { user } = useAuth();
 
     const fetchReportData = useCallback(async () => {
-        if (!user?.sub) {
+        if (!user?.id) {
             console.log('❌ Usuário não autenticado');
             return;
         }
 
         setLoading(true);
         try {
-            const nurseId = user.sub;
+            const nurseId = user.id;
 
             console.log('📊 Buscando relatório:', {
                 nurseId,
@@ -63,13 +63,13 @@ export default function MonthlyReportPage() {
         } finally {
             setLoading(false);
         }
-    }, [user?.sub, selectedMonth, selectedYear]);
+    }, [user?.id, selectedMonth, selectedYear]);
 
     useEffect(() => {
-        if (user?.sub) {
+        if (user?.id) {
             fetchReportData();
         }
-    }, [selectedMonth, selectedYear, user?.sub, fetchReportData]);
+    }, [selectedMonth, selectedYear, user?.id, fetchReportData]);
 
     const groupedByDate =
         reportData?.appointments.reduce(

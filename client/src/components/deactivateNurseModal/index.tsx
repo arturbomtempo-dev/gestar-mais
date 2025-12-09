@@ -30,13 +30,13 @@ export default function DeactivateNurseModal({ triggerClassName }: DeactivateNur
     const router = useRouter();
 
     const handleDeactivate = async () => {
-        if (!user?.sub) {
+        if (!user?.id) {
             toast.error('Você precisa estar logado para realizar esta ação');
             return;
         }
 
         try {
-            await deactivateNurse.mutateAsync(user.sub);
+            await deactivateNurse.mutateAsync(user.id);
             toast.success('Sua conta foi desassociada com sucesso!');
             setIsOpen(false);
 

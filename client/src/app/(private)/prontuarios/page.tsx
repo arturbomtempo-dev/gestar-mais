@@ -79,7 +79,7 @@ export default function ProntuariosPage() {
     const isPatient = user?.role === 'PATIENT';
 
     const fetchMedicalRecords = useCallback(async () => {
-        if (!user?.sub) return;
+        if (!user?.id) return;
 
         try {
             setLoading(true);
@@ -88,7 +88,7 @@ export default function ProntuariosPage() {
             if (isNurse) {
                 // Lógica para enfermeira - busca todas as pacientes que ela atendeu
                 const appointmentsResponse = await api.get<AppointmentsResponse>(
-                    `/appointments/nurse/${user.sub}`
+                    `/appointments/nurse/${user.id}`
                 );
                 const appointments = appointmentsResponse.data.appointments;
 
@@ -107,7 +107,7 @@ export default function ProntuariosPage() {
                 // Lógica para paciente - busca apenas seu próprio prontuário
                 try {
                     const recordResponse = await api.get<MedicalRecord>(
-                        `/medical-records/patient/${user.sub}`
+                        `/medical-records/patient/${user.id}`
                     );
                     setMedicalRecords([recordResponse.data]);
                 } catch (error) {
@@ -126,11 +126,11 @@ export default function ProntuariosPage() {
         } finally {
             setLoading(false);
         }
-    }, [user?.sub, isNurse, isPatient]);
+    }, [user?.id, isNurse, isPatient]);
 
     useEffect(() => {
         fetchMedicalRecords();
-    }, [user?.sub, isNurse, isPatient, fetchMedicalRecords]);
+    }, [user?.id, isNurse, isPatient, fetchMedicalRecords]);
 
     if (loading) {
         return (
