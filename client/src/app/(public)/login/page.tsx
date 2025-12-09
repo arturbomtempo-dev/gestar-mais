@@ -107,7 +107,7 @@ export default function Login() {
                         className="text-3xl font-bold lg:text-5xl"
                         style={{ color: 'var(--text-strong-color)' }}
                     >
-                        Seja bem vinda de volta à Gestar+
+                        Seja bem-vinda de volta à Gestar+
                     </h1>
                     <p className="my-5 text-base" style={{ color: 'var(--text-muted-color' }}>
                         Preencha suas informações abaixo para fazer login no sistema.
