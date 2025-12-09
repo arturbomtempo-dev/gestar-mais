@@ -7,24 +7,35 @@ export const api = axios.create({
     headers: { Accept: 'application/json' },
 });
 
-api.defaults.withCredentials = true;
-
 let isRedirecting = false;
+
+api.interceptors.request.use(
+    (config) => {
+        if (typeof window !== 'undefined') {
+            const token = sessionStorage.getItem('access_token');
+            if (token) {
+                config.headers.Authorization = `Bearer ${token}`;
+            }
+        }
+        return config;
+    },
+    (error) => Promise.reject(error)
+);
 
 api.interceptors.response.use(
     (response) => response,
     (error) => {
         if (error.response?.status === 401) {
             if (typeof window !== 'undefined') {
-                const hasToken = document.cookie.includes('access_token=');
+                const hasToken = sessionStorage.getItem('access_token');
 
                 if (hasToken && !window.location.pathname.startsWith('/login') && !isRedirecting) {
                     isRedirecting = true;
 
                     toast.error('Sua sessão expirou. Por favor, faça login novamente.');
 
-                    document.cookie =
-                        'access_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+                    sessionStorage.removeItem('access_token');
+                    sessionStorage.removeItem('user');
 
                     setTimeout(() => {
                         isRedirecting = false;

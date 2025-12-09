@@ -184,7 +184,7 @@ export function NavBar() {
             setIsLoggingOut(true);
 
             queryClient.clear();
-            await api.post('/auth/logout', {}, { withCredentials: true });
+            await api.post('/auth/logout');
 
             logout();
 

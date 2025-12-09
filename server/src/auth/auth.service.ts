@@ -59,7 +59,15 @@ export class AuthService {
             sub: user.id,
         });
 
-        return { access_token: token };
+        return {
+            access_token: token,
+            user: {
+                id: user.id,
+                name: user.name,
+                email: user.email,
+                role: user.role,
+            },
+        };
     }
 
     async forgotPassword(forgotPasswordDto: ForgotPasswordDto): Promise<{ message: string }> {

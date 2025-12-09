@@ -41,24 +41,24 @@ export default function Login() {
         setErrors({});
 
         try {
-            await api.post('/auth/login', { email, password });
+            const response = await api.post('/auth/login', { email, password });
 
-            await new Promise((resolve) => setTimeout(resolve, 1000));
+            if (response?.data?.access_token && response?.data?.user) {
+                sessionStorage.setItem('access_token', response.data.access_token);
+                sessionStorage.setItem('user', JSON.stringify(response.data.user));
 
-            const meResp = await api.get('/auth/me');
+                setUser(response.data.user);
 
-            if (meResp?.data) {
-                setUser(meResp.data);
                 toast.success(
-                    `Bem-vindo(a), ${meResp.data.name}! Você foi autenticado com sucesso.`
+                    `Bem-vindo(a), ${response.data.user.name}! Você foi autenticado com sucesso.`
                 );
 
                 let redirectUrl = '/';
-                if (meResp.data.role === 'NURSE') {
+                if (response.data.user.role === 'NURSE') {
                     redirectUrl = '/perfil-enfermeira';
-                } else if (meResp.data.role === 'PATIENT') {
+                } else if (response.data.user.role === 'PATIENT') {
                     redirectUrl = '/perfil-paciente';
-                } else if (meResp.data.role === 'ADMIN') {
+                } else if (response.data.user.role === 'ADMIN') {
                     redirectUrl = '/categorias';
                 }
 

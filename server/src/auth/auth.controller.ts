@@ -1,6 +1,5 @@
-import { Body, Controller, Get, HttpStatus, Post, Request, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Request, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import type { Response } from 'express';
 import { AuthGuard } from './auth.guard';
 import { AuthService } from './auth.service';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
@@ -60,27 +59,30 @@ export class AuthController {
         status: 401,
         description: 'Credenciais inválidas (email ou senha incorretos).',
     })
-    async login(@Body() loginDto: LoginDto, @Res() res: Response) {
-        const result = await this.authService.login(loginDto);
-
-        res.cookie('access_token', result.access_token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
-            maxAge: 24 * 60 * 60 * 1000,
-            path: '/',
-        });
-
-        return res.status(HttpStatus.OK).json({
-            message: 'Login successful',
-        });
+    @ApiResponse({
+        status: 200,
+        description: 'Login realizado com sucesso. Retorna token JWT e dados do usuário.',
+        schema: {
+            example: {
+                access_token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+                user: {
+                    id: 'uuid',
+                    name: 'João Silva',
+                    email: 'joao@example.com',
+                    role: 'NURSE',
+                },
+            },
+        },
+    })
+    async login(@Body() loginDto: LoginDto) {
+        return this.authService.login(loginDto);
     }
 
     @Public()
     @Post('logout')
     @ApiOperation({
         summary: 'Realizar logout do sistema',
-        description: 'Remove o token JWT do cookie, encerrando a sessão do usuário.',
+        description: 'Encerra a sessão do usuário (lado do cliente remove o token).',
     })
     @ApiResponse({
         status: 200,
@@ -91,17 +93,8 @@ export class AuthController {
             },
         },
     })
-    logout(@Res() res: Response) {
-        res.clearCookie('access_token', {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
-            path: '/',
-        });
-
-        return res.status(HttpStatus.OK).json({
-            message: 'Logout successful',
-        });
+    logout() {
+        return { message: 'Logout successful' };
     }
 
     @Get('me')
