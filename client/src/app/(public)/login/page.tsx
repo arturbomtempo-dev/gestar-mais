@@ -42,9 +42,9 @@ export default function Login() {
 
         try {
             await api.post('/auth/login', { email, password });
-            
-            await new Promise(resolve => setTimeout(resolve, 500));
-            
+
+            await new Promise((resolve) => setTimeout(resolve, 500));
+
             const meResp = await api.get('/auth/me');
 
             if (meResp?.data) {
