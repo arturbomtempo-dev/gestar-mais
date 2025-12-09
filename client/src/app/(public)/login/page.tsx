@@ -42,6 +42,9 @@ export default function Login() {
 
         try {
             await api.post('/auth/login', { email, password });
+            
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
             const meResp = await api.get('/auth/me');
 
             if (meResp?.data) {
@@ -61,7 +64,7 @@ export default function Login() {
 
                 setTimeout(() => {
                     window.location.href = redirectUrl;
-                }, 100);
+                }, 300);
             } else {
                 toast.error('Login realizado, mas não foi possível recuperar os dados do usuário.');
                 setLoading(false);
