@@ -1,29 +1,10 @@
-import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
-import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
-import { getCorsConfig } from './config/cors.config';
+import { configureApp } from './config/app.config';
 
 async function bootstrap() {
-    const app = await NestFactory.create(AppModule);
-
-    app.use(cookieParser());
-    app.enableCors(getCorsConfig());
-
-    app.useGlobalPipes(
-        new ValidationPipe({
-            whitelist: true,
-            forbidNonWhitelisted: true,
-            transform: true,
-            transformOptions: {
-                enableImplicitConversion: true,
-            },
-        })
-    );
-
-    app.useGlobalFilters(new AllExceptionsFilter());
+    const app = configureApp(await NestFactory.create(AppModule));
 
     if (process.env.NODE_ENV !== 'production') {
         const config = new DocumentBuilder()

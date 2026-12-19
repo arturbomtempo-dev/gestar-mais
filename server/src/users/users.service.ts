@@ -87,7 +87,8 @@ export class UsersService {
             console.error('Erro ao enviar e-mail de boas-vindas:', error);
         }
 
-        return newUser;
+        const { password: _, ...userWithoutPassword } = newUser;
+        return userWithoutPassword;
     }
 
     private generateRandomPassword(length = 12): string {
@@ -115,12 +116,15 @@ export class UsersService {
     }
 
     findAll() {
-        return this.prismaService.user.findMany();
+        return this.prismaService.user.findMany({
+            omit: { password: true },
+        });
     }
 
     async findOne(id: string) {
         const user = await this.prismaService.user.findUnique({
             where: { id },
+            omit: { password: true },
             include: {
                 nurseServices: {
                     include: {

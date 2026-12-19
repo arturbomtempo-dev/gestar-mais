@@ -399,7 +399,6 @@ export class AppointmentsValidator {
         const isAdmin = userRole === 'ADMIN';
 
         if (!isPatient && !isNurse && !isAdmin) {
-            console.error('❌ Permissão negada para retorno');
             throw new BadRequestException(
                 'Você não tem permissão para criar um retorno para esta consulta.'
             );

@@ -1,18 +1,12 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from './prisma.service';
 
 describe('PrismaService', () => {
-    let service: PrismaService;
+    it('connects to the database when the module starts', async () => {
+        const service = new PrismaService();
+        const connect = jest.spyOn(service, '$connect').mockResolvedValue();
 
-    beforeEach(async () => {
-        const module: TestingModule = await Test.createTestingModule({
-            providers: [PrismaService],
-        }).compile();
+        await service.onModuleInit();
 
-        service = module.get<PrismaService>(PrismaService);
-    });
-
-    it('should be defined', () => {
-        expect(service).toBeDefined();
+        expect(connect).toHaveBeenCalledTimes(1);
     });
 });

@@ -22,13 +22,13 @@ export class AuthService {
         });
 
         if (!user) {
-            throw new Error('Invalid Credentials.');
+            throw new UnauthorizedException('Invalid credentials.');
         }
 
         const isPasswordValid = bcrypt.compareSync(loginDto.password, user.password);
 
         if (!isPasswordValid) {
-            throw new Error('Invalid Credentials.');
+            throw new UnauthorizedException('Invalid credentials.');
         }
 
         if (user.role === 'NURSE' && user.status !== 'APPROVED') {

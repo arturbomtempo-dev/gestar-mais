@@ -229,9 +229,12 @@ export class UsersController {
         return this.usersService.findAllNurses();
     }
 
+    @UseGuards(AuthGuard, RoleGuard)
+    @RequiredRoles(Roles.ADMIN)
     @Get()
+    @ApiBearerAuth('JWT-auth')
     @ApiOperation({
-        summary: 'Listar todos os usuários',
+        summary: 'Listar todos os usuários (Admin apenas)',
         description: 'Retorna todos os usuários do sistema (pacientes, enfermeiras e admins).',
     })
     @ApiResponse({ status: 200, description: 'Lista de usuários' })
@@ -464,6 +467,7 @@ export class UsersController {
     }
 
     @UseGuards(AuthGuard, RoleGuard)
+    @RequiredRoles(Roles.ADMIN)
     @Delete(':id')
     @ApiBearerAuth('JWT-auth')
     @ApiOperation({
