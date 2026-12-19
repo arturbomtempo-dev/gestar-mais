@@ -314,7 +314,7 @@ export class UsersController {
         }
 
         const updateData = imageUrl ? { ...updateUserDto, imageUrl } : updateUserDto;
-        return this.usersService.update(req.user, updateData);
+        return this.usersService.update(id, updateData);
     }
 
     @UseGuards(AuthGuard, RoleGuard)

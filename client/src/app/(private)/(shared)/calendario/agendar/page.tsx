@@ -23,6 +23,7 @@ import { Textarea } from '@/components/Calendar/ui/textarea';
 import { AuthContext } from '@/contexts/AuthContext';
 import { api } from '@/lib/axios';
 import Image from 'next/image';
+import { isDateSchedulable, parseDateParam, parseTimeParam } from '@/lib/scheduling';
 import { cn } from '@/lib/utils';
 import { asAxiosError } from '@/types/axios-error';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -30,7 +31,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useRouter, useSearchParams } from 'next/navigation';
 import type { ReactElement } from 'react';
-import { useCallback, useContext, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -169,6 +170,8 @@ function ScheduleAppointmentPageContent(): ReactElement {
     const preselectedNurseId = searchParams.get('nurseId');
     const preselectedServiceId = searchParams.get('serviceId');
     const preselectedPatientId = searchParams.get('patientId');
+    const requestedDate = parseDateParam(searchParams.get('date'));
+    const requestedTime = parseTimeParam(searchParams.get('time'));
 
     const [nurseSchedules, setNurseSchedules] = useState<Schedule[]>([]);
     const [availableTimes, setAvailableTimes] = useState<string[]>([]);
@@ -186,6 +189,7 @@ function ScheduleAppointmentPageContent(): ReactElement {
     }
     const { user } = authContext;
     const isNurseUser = user?.role === 'NURSE';
+    const pendingTimeRef = useRef(requestedTime);
 
     const form = useForm<FormData>({
         resolver: zodResolver(appointmentSchema),
@@ -193,32 +197,40 @@ function ScheduleAppointmentPageContent(): ReactElement {
             nurseId: '',
             serviceId: '',
             color: 'blue',
-            date: undefined as unknown as Date,
+            date:
+                requestedDate && isDateSchedulable(requestedDate, user?.role)
+                    ? requestedDate
+                    : (undefined as unknown as Date),
             time: '',
             notes: '',
         },
     });
 
-    const loadNursesForService = async (serviceId: string) => {
-        setIsLoadingNurses(true);
-        setNurses([]);
-        setNurseSchedules([]);
-        form.setValue('date', undefined as unknown as Date);
-        form.setValue('time', '');
+    const loadNursesForService = useCallback(
+        async (serviceId: string): Promise<Nurse[]> => {
+            setIsLoadingNurses(true);
+            setNurses([]);
+            setNurseSchedules([]);
+            setAvailableTimes([]);
+            form.setValue('time', '');
 
-        try {
-            const response = await api.get<Nurse[]>(`/services/${serviceId}/nurses`);
-            setNurses(response.data);
-        } catch (error) {
-            toast.error('Erro ao carregar enfermeiras disponíveis');
-            console.error(error);
-        } finally {
-            setIsLoadingNurses(false);
-        }
-    };
+            try {
+                const response = await api.get<Nurse[]>(`/services/${serviceId}/nurses`);
+                setNurses(response.data);
+                return response.data;
+            } catch (error) {
+                toast.error('Erro ao carregar enfermeiras disponíveis');
+                console.error(error);
+                return [];
+            } finally {
+                setIsLoadingNurses(false);
+            }
+        },
+        [form]
+    );
 
     const loadAvailableTimesForDate = useCallback(
-        (date: Date): boolean => {
+        (date: Date, schedules: Schedule[]): boolean => {
             if (!date) {
                 setAvailableTimes([]);
                 return false;
@@ -241,7 +253,7 @@ function ScheduleAppointmentPageContent(): ReactElement {
                 'SATURDAY',
             ][dayOfWeek];
 
-            const daySchedules = nurseSchedules
+            const daySchedules = schedules
                 .filter((schedule) => schedule.dayOfWeek === weekDay && schedule.isAvailable)
                 .map((schedule) => ({
                     startTime: schedule.startTime,
@@ -251,7 +263,7 @@ function ScheduleAppointmentPageContent(): ReactElement {
             if (daySchedules.length === 0) {
                 const errorMessage = isNurseUser
                     ? 'Você não tem horários disponíveis neste dia. Configure seus horários de atendimento.'
-                    : `A enfermeira não atende neste dia. Dias disponíveis: ${getAvailableDaysText(nurseSchedules)}`;
+                    : `A enfermeira não atende neste dia. Dias disponíveis: ${getAvailableDaysText(schedules)}`;
                 toast.error(errorMessage);
                 setAvailableTimes([]);
                 form.setValue('date', undefined as unknown as Date);
@@ -270,9 +282,22 @@ function ScheduleAppointmentPageContent(): ReactElement {
             }
 
             setAvailableTimes(slots);
+
+            const pendingTime = pendingTimeRef.current;
+            if (pendingTime) {
+                pendingTimeRef.current = undefined;
+                if (slots.includes(pendingTime)) {
+                    form.setValue('time', pendingTime, { shouldValidate: true });
+                } else {
+                    toast.info(
+                        `O horário ${pendingTime} não está disponível. Escolha outro horário.`
+                    );
+                }
+            }
+
             return true;
         },
-        [form, nurseSchedules, isNurseUser]
+        [form, isNurseUser]
     );
 
     const loadNurseSchedules = useCallback(
@@ -301,7 +326,7 @@ function ScheduleAppointmentPageContent(): ReactElement {
 
                 const currentDate = form.getValues('date');
                 if (currentDate) {
-                    loadAvailableTimesForDate(currentDate);
+                    loadAvailableTimesForDate(currentDate, response.data);
                 }
             } catch (error) {
                 console.error('Erro ao carregar horários:', error);
@@ -336,6 +361,11 @@ function ScheduleAppointmentPageContent(): ReactElement {
                     .map((item) => item.service);
 
                 setServices(filteredServices);
+                setIsLoadingServices(false);
+
+                if (preselectedServiceId) {
+                    await applyPreselectedService(preselectedServiceId, filteredServices);
+                }
             } catch (error) {
                 toast.error('Erro ao carregar serviços');
                 console.error(error);
@@ -343,8 +373,34 @@ function ScheduleAppointmentPageContent(): ReactElement {
                 setIsLoadingServices(false);
             }
         }
+
+        async function applyPreselectedService(serviceId: string, availableServices: Service[]) {
+            if (!availableServices.some((service) => service.id === serviceId)) {
+                toast.error('O serviço selecionado não está disponível para agendamento.');
+                return;
+            }
+
+            form.setValue('serviceId', serviceId, { shouldValidate: true });
+            const serviceNurses = await loadNursesForService(serviceId);
+
+            if (
+                preselectedNurseId &&
+                serviceNurses.some((nurse) => nurse.id === preselectedNurseId)
+            ) {
+                form.setValue('nurseId', preselectedNurseId, { shouldValidate: true });
+                await loadNurseSchedules(preselectedNurseId);
+            }
+        }
+
         loadServices();
-    }, [isFollowUpMode]);
+    }, [
+        isFollowUpMode,
+        preselectedServiceId,
+        preselectedNurseId,
+        form,
+        loadNursesForService,
+        loadNurseSchedules,
+    ]);
 
     useEffect(() => {
         if (!isFollowUpMode || !preselectedServiceId || !user?.id) return;
@@ -780,7 +836,10 @@ function ScheduleAppointmentPageContent(): ReactElement {
                                                             if (selectedNurseId) {
                                                                 field.onChange(date);
                                                                 const isValid =
-                                                                    loadAvailableTimesForDate(date);
+                                                                    loadAvailableTimesForDate(
+                                                                        date,
+                                                                        nurseSchedules
+                                                                    );
                                                                 if (!isValid) {
                                                                     field.onChange(undefined);
                                                                 }
@@ -789,36 +848,10 @@ function ScheduleAppointmentPageContent(): ReactElement {
                                                             }
                                                         }
                                                     }}
-                                                    disabled={(date) => {
-                                                        if (!date) return true;
-
-                                                        const today = new Date();
-                                                        today.setHours(0, 0, 0, 0);
-
-                                                        const isNurseOrAdmin =
-                                                            user?.role === 'NURSE' ||
-                                                            user?.role === 'ADMIN';
-
-                                                        if (isNurseOrAdmin) {
-                                                            if (date < today) {
-                                                                return true;
-                                                            }
-                                                        } else {
-                                                            if (date <= today) {
-                                                                return true;
-                                                            }
-                                                        }
-
-                                                        const sixMonthsFromNow = new Date();
-                                                        sixMonthsFromNow.setMonth(
-                                                            today.getMonth() + 6
-                                                        );
-                                                        if (date > sixMonthsFromNow) {
-                                                            return true;
-                                                        }
-
-                                                        return false;
-                                                    }}
+                                                    disabled={(date) =>
+                                                        !date ||
+                                                        !isDateSchedulable(date, user?.role)
+                                                    }
                                                     initialFocus
                                                     locale={ptBR}
                                                 />
@@ -845,7 +878,7 @@ function ScheduleAppointmentPageContent(): ReactElement {
                                             <FormLabel>Horário</FormLabel>
                                             <Select
                                                 onValueChange={field.onChange}
-                                                defaultValue={field.value}
+                                                value={field.value}
                                                 disabled={isDisabled}
                                             >
                                                 <FormControl>

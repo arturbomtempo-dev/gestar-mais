@@ -5,7 +5,7 @@ import { DayPicker } from '../DayPicker';
 import { ScrollArea } from '../ui/scroll-area';
 import { useCalendar } from '../CalendarContext';
 
-import { AddEditEventDialog } from '../AddEditEventDialog';
+import { TimeSlot } from '../TimeSlot';
 
 import { groupEvents } from '../helpers';
 import type { IEvent } from '../interfaces';
@@ -124,23 +124,13 @@ export function CalendarDayView({ singleDayEvents, multiDayEvents }: IProps) {
                                         )}
 
                                         <div className="absolute inset-x-0 top-0 h-[48px]">
-                                            <AddEditEventDialog
-                                                startDate={selectedDate}
-                                                startTime={{ hour, minute: 0 }}
-                                            >
-                                                <div className="absolute inset-0 cursor-pointer transition-colors hover:bg-secondary" />
-                                            </AddEditEventDialog>
+                                            <TimeSlot date={selectedDate} hour={hour} minute={0} />
                                         </div>
 
                                         <div className="pointer-events-none absolute inset-x-0 top-1/2 border-b border-dashed border-b-tertiary"></div>
 
                                         <div className="absolute inset-x-0 bottom-0 h-[48px]">
-                                            <AddEditEventDialog
-                                                startDate={selectedDate}
-                                                startTime={{ hour, minute: 30 }}
-                                            >
-                                                <div className="absolute inset-0 cursor-pointer transition-colors hover:bg-secondary" />
-                                            </AddEditEventDialog>
+                                            <TimeSlot date={selectedDate} hour={hour} minute={30} />
                                         </div>
                                     </div>
                                 ))}

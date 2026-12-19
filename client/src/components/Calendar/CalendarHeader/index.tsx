@@ -2,9 +2,11 @@
 
 import { motion } from 'framer-motion';
 import { Plus } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 import { ScheduleSelector } from '@/components/ScheduleSelector';
 import { useAuth } from '@/hooks/use-auth';
+import { buildSchedulingUrl } from '@/lib/scheduling';
 import { slideFromLeft, slideFromRight } from '../animations';
 import { useCalendar } from '../CalendarContext';
 import { DateNavigator } from '../DateNavigator';
@@ -17,7 +19,8 @@ import { ViewTabs } from '../ViewTabs';
 export function CalendarHeader() {
     const { view, events } = useCalendar();
     const { user } = useAuth();
-    const isNurse = user?.role === 'NURSE' || user?.role === 'ENFERMEIRA';
+    const router = useRouter();
+    const isNurse = user?.role === 'NURSE';
 
     return (
         <div className="flex flex-col gap-4 border-b p-4 lg:flex-row lg:items-center lg:justify-between">
@@ -51,7 +54,7 @@ export function CalendarHeader() {
                     ) : (
                         <Button
                             variant="default"
-                            onClick={() => (window.location.href = 'calendario/agendar')}
+                            onClick={() => router.push(buildSchedulingUrl({}))}
                         >
                             <Plus className="h-4 w-4" />
                             Agendar Consulta

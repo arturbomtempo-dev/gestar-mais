@@ -201,12 +201,9 @@ export class UsersService {
     }
 
     async update(
-        user: PrismaUser,
+        id: string,
         updateUserDto: UpdateUserDto & { imageUrl?: string }
     ): Promise<Omit<PrismaUser, 'password'>> {
-        const userEntity = Object.assign(new User(), user);
-
-        const id = userEntity.id;
         const existingUser = await this.prismaService.user.findUnique({
             where: { id },
         });
@@ -214,6 +211,8 @@ export class UsersService {
         if (!existingUser) {
             throw new NotFoundException(`User with ID ${id} not found`);
         }
+
+        const userEntity = Object.assign(new User(), existingUser);
 
         const { birthDate: rawBirthDate, ...updateFields } = updateUserDto;
         const updateData: Prisma.UserUpdateInput = { ...updateFields };

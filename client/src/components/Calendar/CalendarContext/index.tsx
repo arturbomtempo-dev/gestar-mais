@@ -24,8 +24,6 @@ interface ICalendarContext {
     filterEventsBySelectedUser: (userId: IUser['id'] | 'all') => void;
     users: IUser[];
     events: IEvent[];
-    addEvent: (event: IEvent) => void;
-    updateEvent: (event: IEvent) => void;
     removeEvent: (eventId: number) => void;
     clearFilter: () => void;
 }
@@ -140,22 +138,6 @@ export function CalendarProvider({
         setSelectedDate(date);
     };
 
-    const addEvent = (event: IEvent) => {
-        setAllEvents((prev) => [...prev, event]);
-        setFilteredEvents((prev) => [...prev, event]);
-    };
-
-    const updateEvent = (event: IEvent) => {
-        const updated = {
-            ...event,
-            startDate: new Date(event.startDate).toISOString(),
-            endDate: new Date(event.endDate).toISOString(),
-        };
-
-        setAllEvents((prev) => prev.map((e) => (e.id === event.id ? updated : e)));
-        setFilteredEvents((prev) => prev.map((e) => (e.id === event.id ? updated : e)));
-    };
-
     const removeEvent = (eventId: number) => {
         setAllEvents((prev) => prev.filter((e) => e.id !== eventId));
         setFilteredEvents((prev) => prev.filter((e) => e.id !== eventId));
@@ -185,8 +167,6 @@ export function CalendarProvider({
         setView,
         agendaModeGroupBy,
         setAgendaModeGroupBy,
-        addEvent,
-        updateEvent,
         removeEvent,
         clearFilter,
     };
