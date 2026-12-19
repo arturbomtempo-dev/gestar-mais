@@ -1,7 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
+import type { Prisma } from '@prisma/client';
 import { MailService } from '../../mail/mail.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { formatDateBR } from '../utils/time.utils';
+
+type AppointmentWithRelations = Prisma.AppointmentGetPayload<{
+    include: { patient: true; nurse: true; service: true };
+}>;
 
 @Injectable()
 export class AppointmentReminderProcessorProvider {
@@ -12,7 +17,7 @@ export class AppointmentReminderProcessorProvider {
         private readonly mailService: MailService
     ) {}
 
-    async processReminders(appointments: any[]): Promise<{
+    async processReminders(appointments: AppointmentWithRelations[]): Promise<{
         successCount: number;
         errorCount: number;
     }> {
@@ -30,7 +35,10 @@ export class AppointmentReminderProcessorProvider {
                 successCount++;
             } catch (error) {
                 errorCount++;
-                this.logger.error(`Erro ao processar consulta ${appointment.id}:`, error.message);
+                this.logger.error(
+                    `Erro ao processar consulta ${appointment.id}:`,
+                    (error as Error).message
+                );
             }
         }
 
@@ -39,7 +47,7 @@ export class AppointmentReminderProcessorProvider {
         return { successCount, errorCount };
     }
 
-    private async sendReminderForAppointment(appointment: any): Promise<void> {
+    private async sendReminderForAppointment(appointment: AppointmentWithRelations): Promise<void> {
         const appointmentDate = formatDateBR(appointment.date);
         const appointmentTime = appointment.startTime;
 

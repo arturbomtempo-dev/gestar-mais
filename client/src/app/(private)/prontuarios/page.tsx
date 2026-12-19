@@ -4,8 +4,8 @@ import { useAuth } from '@/hooks/use-auth';
 import { api } from '@/lib/axios';
 import { FileText, Loader2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import MedicalRecordModal from './_components/MedicalRecordModal';
-import MedicalRecordAccordion from './_components/MedicalRecordAccordion';
+import { MedicalRecordModal } from './_components/MedicalRecordModal';
+import { MedicalRecordAccordion } from './_components/MedicalRecordAccordion';
 import { asAxiosError } from '@/types/axios-error';
 
 interface Appointment {
@@ -68,7 +68,7 @@ interface MedicalRecord {
     }>;
 }
 
-export default function ProntuariosPage() {
+export default function MedicalRecordsPage() {
     const { user } = useAuth();
     const [medicalRecords, setMedicalRecords] = useState<MedicalRecord[] | null>(null);
     const [loading, setLoading] = useState(true);
@@ -86,7 +86,6 @@ export default function ProntuariosPage() {
             setError(null);
 
             if (isNurse) {
-                // Lógica para enfermeira - busca todas as pacientes que ela atendeu
                 const appointmentsResponse = await api.get<AppointmentsResponse>(
                     `/appointments/nurse/${user.id}`
                 );
@@ -104,7 +103,6 @@ export default function ProntuariosPage() {
 
                 setMedicalRecords(filteredRecords);
             } else if (isPatient) {
-                // Lógica para paciente - busca apenas seu próprio prontuário
                 try {
                     const recordResponse = await api.get<MedicalRecord>(
                         `/medical-records/patient/${user.id}`
@@ -113,7 +111,6 @@ export default function ProntuariosPage() {
                 } catch (error) {
                     const err = asAxiosError(error);
                     if (err.response?.status === 404) {
-                        // Paciente não tem prontuário ainda
                         setMedicalRecords([]);
                     } else {
                         throw err;

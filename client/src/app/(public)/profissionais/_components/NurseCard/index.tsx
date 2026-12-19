@@ -1,4 +1,4 @@
-import ServiceModal from '@/app/(public)/servicos/_components/serviceModal';
+import { ServiceModal } from '@/app/(public)/servicos/_components/ServiceModal';
 import { UserData, useApproveNurse, useRejectNurse } from '@/hooks/use-user-data';
 import { formatPhone } from '@/utils/formatData';
 import { getRatingStats } from '@/utils/getAverageValue';
@@ -7,11 +7,11 @@ import { Ban, CheckCircle, Clock, Eye, Mail, Phone, XCircle } from 'lucide-react
 import Image from 'next/image';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import NurseStatusToggle from '../NurseStatusToggle';
+import { NurseStatusToggle } from '../NurseStatusToggle';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useRating } from '@/hooks/use-rating';
-import RatingStars from '@/components/RatingStars';
+import { RatingStars } from '@/components/RatingStars';
 
 type NurseCardProp = {
     nurse: UserData;
@@ -225,7 +225,6 @@ export function NurseCard({ nurse, isAdminView = false }: NurseCardProp) {
                 </div>
             </div>
 
-            {/* Modal do Serviço */}
             {selectedServiceId && (
                 <ServiceModal
                     isOpen={isServiceModalOpen}

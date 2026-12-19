@@ -2,7 +2,7 @@
 
 import { api } from '@/lib/axios';
 import { useSearchParams } from 'next/navigation';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SuccessCheckmark } from './_components/SuccessCheckmark';
 import { asAxiosError } from '@/types/axios-error';
 
@@ -10,37 +10,24 @@ export default function ConfirmationAppointment() {
     const searchParams = useSearchParams();
     const appointmentId = searchParams.get('id');
 
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(false);
-
-    const confirmAppointment = useCallback(async () => {
-        try {
-            await api.patch(`/appointments/public/${appointmentId}/confirm`);
-            setLoading(false);
-        } catch (error) {
-            console.error('Erro ao confirmar consulta:', error);
-            const err = asAxiosError(error);
-            const errorMessage = err?.response?.data?.message || '';
-            if (errorMessage.includes('already confirmed')) {
-                console.log('Consulta já estava confirmada. Exibindo sucesso.');
-                setLoading(false);
-                return;
-            }
-
-            setError(true);
-            setLoading(false);
-        }
-    }, [appointmentId]);
+    const [loading, setLoading] = useState(!!appointmentId);
+    const [error, setError] = useState(!appointmentId);
 
     useEffect(() => {
-        if (!appointmentId) {
-            setError(true);
-            setLoading(false);
-            return;
-        }
+        if (!appointmentId) return;
 
-        confirmAppointment();
-    }, [appointmentId, confirmAppointment]);
+        api.patch(`/appointments/public/${appointmentId}/confirm`)
+            .then(() => setLoading(false))
+            .catch((error) => {
+                console.error('Erro ao confirmar consulta:', error);
+                const err = asAxiosError(error);
+                const errorMessage = err?.response?.data?.message || '';
+                if (!errorMessage.includes('already confirmed')) {
+                    setError(true);
+                }
+                setLoading(false);
+            });
+    }, [appointmentId]);
 
     if (loading) {
         return (

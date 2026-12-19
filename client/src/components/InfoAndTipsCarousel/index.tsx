@@ -24,7 +24,7 @@ export function InfoAndTipsCarousel() {
         };
     }, [embla]);
 
-    const textosCarousel = [
+    const carouselItems = [
         {
             text: (
                 <>
@@ -74,7 +74,7 @@ export function InfoAndTipsCarousel() {
                 setApi={setEmbla}
             >
                 <CarouselContent className="max-w-xl mx-auto">
-                    {textosCarousel.map((item, idx) => (
+                    {carouselItems.map((item, idx) => (
                         <CarouselItem
                             className="flex items-center justify-center text-center"
                             key={idx}
@@ -87,7 +87,7 @@ export function InfoAndTipsCarousel() {
                 <CarouselNext className="cursor-pointer active:scale-90 text-primary-dark bg-primary-light hover:bg-primary hover:text-white -right-2 sm:-right-4 w-8 h-8 sm:w-9 sm:h-9" />
             </Carousel>
             <div className="flex justify-center gap-2 mt-2">
-                {textosCarousel.map((_, idx) => (
+                {carouselItems.map((_, idx) => (
                     <button
                         key={idx}
                         className={`w-3 h-3 rounded-full transition-all ${selectedIndex === idx ? 'bg-primary' : 'bg-primary-light'}`}

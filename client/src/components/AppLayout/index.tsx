@@ -2,9 +2,9 @@
 
 import { NavigationProvider } from '@/components/NavigationProvider';
 import { PageTransition } from '@/components/PageTransition';
-import PublicHeader from '@/components/PublicHeader';
-import Footer from '@/components/footer';
-import { NavBar } from '@/components/navBar';
+import { PublicHeader } from '@/components/PublicHeader';
+import { Footer } from '@/components/Footer';
+import { NavBar } from '@/components/NavBar';
 import { AuthContext } from '@/contexts/AuthContext';
 import { ProfileProvider } from '@/contexts/ProfileContext';
 import { usePathname } from 'next/navigation';

@@ -1,6 +1,7 @@
 'use client';
 
-import FormService from '@/components/formService';
+import type { Modality } from '@/types/modality';
+import { ServiceForm } from '@/components/ServiceForm';
 import { api } from '@/lib/axios';
 import { asAxiosError } from '@/types/axios-error';
 import { useParams } from 'next/navigation';
@@ -14,7 +15,7 @@ interface Service {
     prerequisite?: string;
     value: number;
     duration: number;
-    modality: 'PRESENCIAL' | 'ONLINE' | 'HIBRIDO';
+    modality: Modality;
     imageUrl?: string;
     categories?: Array<{
         id: string;
@@ -22,7 +23,7 @@ interface Service {
     }>;
 }
 
-export default function EditarServicoPage() {
+export default function EditServicePage() {
     const [service, setService] = useState<Service | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const params = useParams();
@@ -39,7 +40,6 @@ export default function EditarServicoPage() {
             try {
                 const response = await api.get(`/services/${serviceId}`);
 
-                // Buscar também as categorias associadas ao serviço
                 const categoriesResponse = await api.get(`/services/${serviceId}/categories`);
 
                 setService({
@@ -93,5 +93,5 @@ export default function EditarServicoPage() {
         );
     }
 
-    return <FormService mode="edit" service={service} />;
+    return <ServiceForm mode="edit" service={service} />;
 }

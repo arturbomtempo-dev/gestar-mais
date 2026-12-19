@@ -1,4 +1,5 @@
 'use client';
+import type { UserType } from '@/types/user-type';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useUserData } from '@/hooks/use-user-data';
@@ -6,14 +7,14 @@ import { convertUserDataToFormData, getUserDisplayInfo } from '@/lib/user-data-u
 import { useNavigation } from '@/hooks/use-navigation';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { LuLoader } from 'react-icons/lu';
-import { getEditInputsData } from '../formEdicao/editInputsData';
-import { SelecionarHorarios } from '../selecionarHorarios';
+import { getEditInputsData } from '../EditUserForm/editInputsData';
+import { ScheduleSelector } from '../ScheduleSelector';
 import { Pencil } from 'lucide-react';
 
 type ProfileFormProps = {
-    TipoPerfil: 'Enfermeira' | 'Paciente';
+    userType: UserType;
 };
 
 function formatCPF(value?: string) {
@@ -43,23 +44,17 @@ function formatCEP(value?: string) {
     return digits.replace(/(\d{5})(\d{3})/, '$1-$2');
 }
 
-export function ProfileForm({ TipoPerfil }: ProfileFormProps) {
+export function ProfileForm({ userType }: ProfileFormProps) {
     const router = useRouter();
     const { userData, loading, error } = useUserData();
     const { startNavigation } = useNavigation();
-    const [profileImage, setProfileImage] = useState<string>('/GestarMaisLogo.png');
-    const [displayName, setDisplayName] = useState<string>('');
 
-    const inputsData = getEditInputsData(TipoPerfil);
-    const userDisplayInfo = getUserDisplayInfo(userData, TipoPerfil);
-    const formData = userData ? convertUserDataToFormData(userData, TipoPerfil) : {};
+    const inputsData = getEditInputsData(userType);
+    const userDisplayInfo = getUserDisplayInfo(userData, userType);
+    const formData = userData ? convertUserDataToFormData(userData, userType) : {};
 
-    useEffect(() => {
-        if (userData) {
-            setDisplayName(userData.name || '');
-            if (userData.imageUrl) setProfileImage(userData.imageUrl);
-        }
-    }, [userData]);
+    const profileImage = userData?.imageUrl || '/GestarMaisLogo.png';
+    const displayName = userData?.name || '';
 
     if (loading) {
         return (
@@ -108,17 +103,17 @@ export function ProfileForm({ TipoPerfil }: ProfileFormProps) {
                             />
                         ) : (
                             <div className="flex h-full w-full items-center justify-center text-primary-dark text-2xl font-bold">
-                                {userDisplayInfo.iniciais}
+                                {userDisplayInfo.initials}
                             </div>
                         )}
                     </div>
 
                     <div className={`text-center ${!userData?.bio ? 'lg:my-8' : ''} lg:text-left`}>
                         <h1 className="text-foreground text-2xl font-bold">
-                            {displayName || userDisplayInfo.nome}
+                            {displayName || userDisplayInfo.name}
                         </h1>
                         <p className="text-muted-foreground mt-1 max-w-xs sm:max-w-md md:max-w-xl px-4 sm:px-0 lg:max-w-md break-words md:mx-0">
-                            {userData?.bio ? userData.bio : userDisplayInfo.subtitulo}
+                            {userData?.bio ? userData.bio : userDisplayInfo.subtitle}
                         </p>
                     </div>
 
@@ -128,7 +123,7 @@ export function ProfileForm({ TipoPerfil }: ProfileFormProps) {
                             onClick={() => {
                                 startNavigation();
                                 router.push(
-                                    TipoPerfil === 'Enfermeira'
+                                    userType === 'NURSE'
                                         ? '/editar-dados-enfermeira'
                                         : '/editar-dados-paciente'
                                 );
@@ -140,7 +135,7 @@ export function ProfileForm({ TipoPerfil }: ProfileFormProps) {
                         </Button>
 
                         <div className="order-1 lg:order-2">
-                            <SelecionarHorarios viewMode={false} />
+                            <ScheduleSelector viewMode={false} />
                         </div>
                     </div>
                 </div>
@@ -175,11 +170,11 @@ export function ProfileForm({ TipoPerfil }: ProfileFormProps) {
                                 typeof rawValue === 'string' ? rawValue : String(rawValue);
                             let value = stringValue;
 
-                            if (input.name === 'CPF') {
+                            if (input.name === 'cpf') {
                                 value = formatCPF(stringValue);
-                            } else if (input.name === 'telefone') {
+                            } else if (input.name === 'phone') {
                                 value = formatPhone(stringValue);
-                            } else if (input.name === 'CEP') {
+                            } else if (input.name === 'cep') {
                                 value = formatCEP(stringValue);
                             }
 

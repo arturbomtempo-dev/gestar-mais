@@ -1,5 +1,5 @@
-import { FormEdicao } from '@/components/formEdicao';
+import { EditUserForm } from '@/components/EditUserForm';
 
 export default function EditNurseDetails() {
-    return <FormEdicao TipoEdicao="Enfermeira" />;
+    return <EditUserForm userType="NURSE" />;
 }

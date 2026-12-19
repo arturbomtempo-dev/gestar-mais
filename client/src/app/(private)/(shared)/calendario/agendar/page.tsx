@@ -1,8 +1,8 @@
 'use client';
 
-import { CalendarProvider } from '@/components/calendar_components/calendar-context';
-import { Button } from '@/components/calendar_components/ui/button';
-import { Calendar } from '@/components/calendar_components/ui/calendar';
+import { CalendarProvider } from '@/components/Calendar/CalendarContext';
+import { Button } from '@/components/Calendar/ui/button';
+import { Calendar } from '@/components/Calendar/ui/calendar';
 import {
     Form,
     FormControl,
@@ -10,20 +10,16 @@ import {
     FormItem,
     FormLabel,
     FormMessage,
-} from '@/components/calendar_components/ui/form';
-import {
-    Popover,
-    PopoverContent,
-    PopoverTrigger,
-} from '@/components/calendar_components/ui/popover';
+} from '@/components/Calendar/ui/form';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/Calendar/ui/popover';
 import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from '@/components/calendar_components/ui/select';
-import { Textarea } from '@/components/calendar_components/ui/textarea';
+} from '@/components/Calendar/ui/select';
+import { Textarea } from '@/components/Calendar/ui/textarea';
 import { AuthContext } from '@/contexts/AuthContext';
 import { api } from '@/lib/axios';
 import Image from 'next/image';
@@ -39,9 +35,9 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 
-type FormData = z.infer<typeof agendamentoSchema>;
+type FormData = z.infer<typeof appointmentSchema>;
 
-const agendamentoSchema = z.object({
+const appointmentSchema = z.object({
     nurseId: z.string().min(1, { message: 'Selecione uma enfermeira' }),
     serviceId: z.string().min(1, { message: 'Selecione um serviço' }),
     color: z.enum(['blue', 'green', 'red', 'yellow', 'purple', 'orange']),
@@ -117,7 +113,6 @@ function generateTimeSlotsForDay(
     ranges: { startTime: string; endTime: string }[],
     intervalMinutes = 30
 ): string[] {
-    console.log('Gerando slots para os horários:', ranges);
     const timeSlots: string[] = [];
 
     if (ranges.length === 0) {
@@ -141,7 +136,6 @@ function generateTimeSlotsForDay(
         });
     }
 
-    console.log('Slots gerados:', timeSlots);
     return timeSlots;
 }
 
@@ -168,7 +162,7 @@ function getAvailableDaysText(schedules: Schedule[]): string {
         .join(', ');
 }
 
-function AgendarPageContent(): ReactElement {
+function ScheduleAppointmentPageContent(): ReactElement {
     const searchParams = useSearchParams();
     const isFollowUpMode = searchParams.get('followUp') === 'true';
     const originAppointmentId = searchParams.get('originAppointmentId');
@@ -188,13 +182,13 @@ function AgendarPageContent(): ReactElement {
 
     const authContext = useContext(AuthContext);
     if (!authContext) {
-        throw new Error('AgendarPage deve ser usado dentro de um AuthProvider');
+        throw new Error('ScheduleAppointmentPage deve ser usado dentro de um AuthProvider');
     }
     const { user } = authContext;
-    const isNurseUser = user?.role === 'NURSE' || user?.role === 'ENFERMEIRA';
+    const isNurseUser = user?.role === 'NURSE';
 
     const form = useForm<FormData>({
-        resolver: zodResolver(agendamentoSchema),
+        resolver: zodResolver(appointmentSchema),
         defaultValues: {
             nurseId: '',
             serviceId: '',
@@ -236,9 +230,6 @@ function AgendarPageContent(): ReactElement {
                 return false;
             }
 
-            console.log('Carregando horários para data:', date);
-            console.log('Horários da enfermeira:', nurseSchedules);
-
             const dayOfWeek = date.getDay();
             const weekDay = [
                 'SUNDAY',
@@ -249,7 +240,6 @@ function AgendarPageContent(): ReactElement {
                 'FRIDAY',
                 'SATURDAY',
             ][dayOfWeek];
-            console.log('Dia da semana:', weekDay);
 
             const daySchedules = nurseSchedules
                 .filter((schedule) => schedule.dayOfWeek === weekDay && schedule.isAvailable)
@@ -257,8 +247,6 @@ function AgendarPageContent(): ReactElement {
                     startTime: schedule.startTime,
                     endTime: schedule.endTime,
                 }));
-
-            console.log('Horários disponíveis para', weekDay + ':', daySchedules);
 
             if (daySchedules.length === 0) {
                 const errorMessage = isNurseUser
@@ -271,7 +259,6 @@ function AgendarPageContent(): ReactElement {
             }
 
             const slots = generateTimeSlotsForDay(daySchedules);
-            console.log('Slots gerados:', slots);
 
             if (slots.length === 0) {
                 const errorMessage = isNurseUser
@@ -293,7 +280,6 @@ function AgendarPageContent(): ReactElement {
             try {
                 const response = await api.get<Schedule[]>(`/schedules/nurse/${nurseId}`);
 
-                console.log('Horários carregados:', response.data);
                 if (response.data.length === 0) {
                     toast.error('Enfermeira não possui horários cadastrados');
                     return;
@@ -327,7 +313,6 @@ function AgendarPageContent(): ReactElement {
 
     useEffect(() => {
         async function loadServices() {
-            // Se estiver em modo de retorno, não precisa carregar todos os serviços
             if (isFollowUpMode) {
                 setIsLoadingServices(false);
                 return;
@@ -361,70 +346,41 @@ function AgendarPageContent(): ReactElement {
         loadServices();
     }, [isFollowUpMode]);
 
-    // Pre-fill nurse/patient and service when in follow-up mode
     useEffect(() => {
         if (!isFollowUpMode || !preselectedServiceId || !user?.id) return;
-
-        console.log('🔄 Modo Retorno - Carregando dados...', {
-            preselectedServiceId,
-            preselectedNurseId,
-            preselectedPatientId,
-            isNurseUser,
-        });
 
         const loadData = async () => {
             setIsLoadingServices(true);
             setIsLoadingNurses(true);
 
             try {
-                // 1. SEMPRE carregar o serviço
                 const serviceRes = await api.get<Service>(`/services/${preselectedServiceId}`);
-                console.log('✅ Serviço:', serviceRes.data.title);
                 setServices([serviceRes.data]);
                 setPreloadedService(serviceRes.data);
 
-                // 2. Para ENFERMEIRA: carregar paciente + horários da enfermeira
                 if (isNurseUser && preselectedPatientId) {
                     const patientRes = await api.get<Nurse>(`/users/${preselectedPatientId}`);
-                    console.log('✅ Paciente:', patientRes.data.name);
                     setNurses([patientRes.data]);
                     setPreloadedPatient(patientRes.data);
 
-                    // Setar valores NO FORM
                     setTimeout(() => {
                         form.setValue('serviceId', preselectedServiceId, { shouldValidate: false });
                         form.setValue('nurseId', preselectedPatientId, { shouldValidate: false });
-                        console.log('📝 Form values SET (enfermeira):', {
-                            serviceId: preselectedServiceId,
-                            nurseId: preselectedPatientId,
-                        });
                     }, 100);
 
-                    // Carregar horários DA ENFERMEIRA LOGADA
                     await loadNurseSchedules(user.id);
-                }
-                // 3. Para PACIENTE: carregar enfermeira + horários dela
-                else if (!isNurseUser && preselectedNurseId) {
+                } else if (!isNurseUser && preselectedNurseId) {
                     const nurseRes = await api.get<Nurse>(`/users/${preselectedNurseId}`);
-                    console.log('✅ Enfermeira:', nurseRes.data.name);
                     setNurses([nurseRes.data]);
                     setPreloadedPatient(nurseRes.data);
 
-                    // Setar valores NO FORM
                     setTimeout(() => {
                         form.setValue('serviceId', preselectedServiceId, { shouldValidate: false });
                         form.setValue('nurseId', preselectedNurseId, { shouldValidate: false });
-                        console.log('📝 Form values SET (paciente):', {
-                            serviceId: preselectedServiceId,
-                            nurseId: preselectedNurseId,
-                        });
                     }, 100);
 
-                    // Carregar horários DA ENFERMEIRA
                     await loadNurseSchedules(preselectedNurseId);
                 }
-
-                console.log('✅ TODOS os dados carregados com sucesso!');
             } catch (error) {
                 console.error('❌ Erro ao carregar dados:', error);
                 toast.error('Erro ao carregar dados do retorno');
@@ -463,8 +419,6 @@ function AgendarPageContent(): ReactElement {
 
             const service = services.find((s: Service) => s.id === data.serviceId);
 
-            // Em modo retorno, não precisa validar enfermeira/paciente pois vem da consulta original
-            // Fora do modo retorno, validar normalmente
             if (!isFollowUpMode) {
                 const nurse = nurses.find((n) => n.id === data.nurseId);
 
@@ -523,10 +477,7 @@ function AgendarPageContent(): ReactElement {
             });
 
             try {
-                let response;
-
                 if (isFollowUpMode && originAppointmentId) {
-                    // Create follow-up appointment
                     const followUpPayload = {
                         originAppointmentId,
                         date: format(data.date, 'yyyy-MM-dd'),
@@ -534,34 +485,27 @@ function AgendarPageContent(): ReactElement {
                         observation: data.notes || undefined,
                     };
 
-                    console.log('Enviando dados de retorno para API:', followUpPayload);
-                    response = await api.post('/appointments/follow-up', followUpPayload);
-                    console.log('Retorno criado com sucesso:', response.data);
+                    await api.post('/appointments/follow-up', followUpPayload);
                 } else {
-                    // Create regular appointment
-                    // Para enfermeira: data.nurseId contém o patientId, user.id contém o nurseId
-                    // Para paciente: data.nurseId contém o nurseId, user.id contém o patientId
                     const appointmentPayload = isNurseUser
                         ? {
-                              nurseId: user.id, // Enfermeira logada
-                              patientId: data.nurseId, // Campo "Paciente" selecionado
+                              nurseId: user.id,
+                              patientId: data.nurseId,
                               serviceId: data.serviceId,
                               date: format(data.date, 'yyyy-MM-dd'),
                               startTime: data.time,
                               observation: data.notes || undefined,
                           }
                         : {
-                              nurseId: data.nurseId, // Enfermeira selecionada
-                              patientId: user.id, // Paciente logado
+                              nurseId: data.nurseId,
+                              patientId: user.id,
                               serviceId: data.serviceId,
                               date: format(data.date, 'yyyy-MM-dd'),
                               startTime: data.time,
                               observation: data.notes || undefined,
                           };
 
-                    console.log('Enviando dados para API:', appointmentPayload);
-                    response = await api.post('/appointments', appointmentPayload);
-                    console.log('Consulta criada com sucesso:', response.data);
+                    await api.post('/appointments', appointmentPayload);
                 }
 
                 toast.success(
@@ -627,19 +571,10 @@ function AgendarPageContent(): ReactElement {
                                 control={form.control}
                                 name="serviceId"
                                 render={({ field }) => {
-                                    // Em modo retorno, sempre usa preloadedService ou busca no array
                                     const selectedService = isFollowUpMode
                                         ? preloadedService ||
                                           services.find((s) => s.id === field.value)
                                         : services.find((s) => s.id === field.value);
-
-                                    console.log('🔍 Renderizando campo de serviço:', {
-                                        fieldValue: field.value,
-                                        selectedService,
-                                        servicesLength: services.length,
-                                        preloadedService,
-                                        isFollowUpMode,
-                                    });
 
                                     return (
                                         <FormItem className="w-full">
@@ -706,20 +641,10 @@ function AgendarPageContent(): ReactElement {
                                 name="nurseId"
                                 render={({ field }) => {
                                     const serviceSelected = form.watch('serviceId');
-                                    // Em modo de retorno, sempre usa preloadedPatient ou busca no array
                                     const selectedNurse = isFollowUpMode
                                         ? preloadedPatient ||
                                           nurses.find((n) => n.id === field.value)
                                         : nurses.find((n) => n.id === field.value);
-
-                                    console.log('🔍 Renderizando campo de enfermeira/paciente:', {
-                                        fieldValue: field.value,
-                                        selectedNurse,
-                                        nursesLength: nurses.length,
-                                        preloadedPatient,
-                                        isFollowUpMode,
-                                        isNurseUser,
-                                    });
 
                                     return (
                                         <FormItem className="w-full">
@@ -849,7 +774,6 @@ function AgendarPageContent(): ReactElement {
                                                     mode="single"
                                                     selected={field.value}
                                                     onSelect={(date) => {
-                                                        console.log('Data selecionada:', date);
                                                         if (date) {
                                                             const selectedNurseId =
                                                                 form.getValues('nurseId');
@@ -1003,10 +927,10 @@ function AgendarPageContent(): ReactElement {
     );
 }
 
-export default function AgendarPage() {
+export default function ScheduleAppointmentPage() {
     return (
         <CalendarProvider users={[]} events={[]}>
-            <AgendarPageContent />
+            <ScheduleAppointmentPageContent />
         </CalendarProvider>
     );
 }

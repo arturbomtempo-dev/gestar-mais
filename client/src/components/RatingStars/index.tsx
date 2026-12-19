@@ -8,7 +8,7 @@ type StarsProps = {
     className?: string;
 };
 
-export default function RatingStars({ score, max = 5, size = 16, className = '' }: StarsProps) {
+export function RatingStars({ score, max = 5, size = 16, className = '' }: StarsProps) {
     const stars = Array.from({ length: max }, (_, index) => {
         const filled = index < Math.round(score);
         const cls = filled

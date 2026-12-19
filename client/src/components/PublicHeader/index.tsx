@@ -48,21 +48,18 @@ const authItems: NavigationItem[] = [
     },
 ];
 
-export default function PublicHeader() {
+export function PublicHeader() {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const pathname = usePathname();
     const { user } = useAuth();
     const { handleNavigation } = useSmartNavigation();
 
-    // Páginas onde não deve aparecer nenhum header
     const noHeaderPages = ['/login', '/cadastro-paciente', '/cadastro-enfermeira'];
 
-    // Se estiver em uma página que não deve ter header, não renderiza nada
     if (noHeaderPages.includes(pathname)) {
         return null;
     }
 
-    // Se o usuário estiver logado, não renderiza o header público
     if (user) {
         return null;
     }
@@ -82,7 +79,6 @@ export default function PublicHeader() {
         <header className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 shadow-sm">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex items-center justify-between h-16">
-                    {/* Logo */}
                     <Link
                         href="/"
                         onClick={(e) => handleNavigation(e, '/')}
@@ -101,7 +97,6 @@ export default function PublicHeader() {
                         </div>
                     </Link>
 
-                    {/* Desktop Navigation */}
                     <nav className="hidden md:flex items-center gap-8">
                         {navigationItems.map((item) => (
                             <Link
@@ -118,7 +113,6 @@ export default function PublicHeader() {
                         ))}
                     </nav>
 
-                    {/* Desktop Auth Buttons */}
                     <div className="hidden md:flex items-center gap-3">
                         {authItems.map((item) => {
                             const isLogin = item.href === '/login';
@@ -142,7 +136,6 @@ export default function PublicHeader() {
                         })}
                     </div>
 
-                    {/* Mobile Menu Button */}
                     <button
                         onClick={toggleMobileMenu}
                         className="md:hidden flex items-center justify-center w-10 h-10 rounded-lg text-[var(--text-strong-color)] hover:bg-gray-100 transition-colors"
@@ -156,11 +149,9 @@ export default function PublicHeader() {
                 </div>
             </div>
 
-            {/* Mobile Menu */}
             {isMobileMenuOpen && (
                 <div className="md:hidden border-t border-gray-200 bg-white">
                     <div className="px-4 py-4 space-y-4">
-                        {/* Navigation Links */}
                         <div className="space-y-2">
                             {navigationItems.map((item) => (
                                 <Link
@@ -182,7 +173,6 @@ export default function PublicHeader() {
                             ))}
                         </div>
 
-                        {/* Auth Buttons */}
                         <div className="pt-4 border-t border-gray-200 space-y-2">
                             {authItems.map((item) => {
                                 const isLogin = item.href === '/login';

@@ -25,7 +25,7 @@ export class CategoriesService {
                 },
             });
         } catch (error) {
-            throw new Error('Erro ao criar categoria: ' + error.message);
+            throw new Error('Erro ao criar categoria: ' + (error as Error).message);
         }
     }
 
@@ -44,7 +44,7 @@ export class CategoriesService {
                 },
             });
         } catch (error) {
-            throw new Error('Erro ao buscar categorias: ' + error.message);
+            throw new Error('Erro ao buscar categorias: ' + (error as Error).message);
         }
     }
 
@@ -82,7 +82,7 @@ export class CategoriesService {
             if (error instanceof NotFoundException) {
                 throw error;
             }
-            throw new Error('Erro ao buscar categoria: ' + error.message);
+            throw new Error('Erro ao buscar categoria: ' + (error as Error).message);
         }
     }
 
@@ -110,7 +110,7 @@ export class CategoriesService {
                 },
             });
         } catch (error) {
-            throw new Error('Erro ao atualizar categoria: ' + error.message);
+            throw new Error('Erro ao atualizar categoria: ' + (error as Error).message);
         }
     }
 
@@ -122,7 +122,7 @@ export class CategoriesService {
                 where: { id },
             });
         } catch (error) {
-            throw new Error('Erro ao excluir categoria: ' + error.message);
+            throw new Error('Erro ao excluir categoria: ' + (error as Error).message);
         }
     }
 
@@ -149,7 +149,7 @@ export class CategoriesService {
                 },
             });
         } catch (error) {
-            throw new Error('Erro ao buscar categorias com serviços: ' + error.message);
+            throw new Error('Erro ao buscar categorias com serviços: ' + (error as Error).message);
         }
     }
 
@@ -180,7 +180,7 @@ export class CategoriesService {
 
             return categoryServices.map((cs) => cs.service);
         } catch (error) {
-            throw new Error('Erro ao buscar serviços da categoria: ' + error.message);
+            throw new Error('Erro ao buscar serviços da categoria: ' + (error as Error).message);
         }
     }
 }

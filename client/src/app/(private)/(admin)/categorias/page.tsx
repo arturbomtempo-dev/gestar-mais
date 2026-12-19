@@ -1,7 +1,7 @@
 'use client';
 
-import CategoryGrid from '@/app/(private)/(admin)/categorias/_components/categoryGrid';
-import CategoryModal from '@/app/(private)/(admin)/categorias/_components/categoryModal';
+import { CategoryGrid } from '@/app/(private)/(admin)/categorias/_components/CategoryGrid';
+import { CategoryModal } from '@/app/(private)/(admin)/categorias/_components/CategoryModal';
 import { useAuth } from '@/hooks/use-auth';
 import { api } from '@/lib/axios';
 import { useEffect, useState } from 'react';
@@ -16,7 +16,7 @@ interface Category {
     };
 }
 
-export default function CategoriasPage() {
+export default function CategoriesPage() {
     const { loading } = useAuth();
     const [categories, setCategories] = useState<Category[] | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -79,7 +79,6 @@ export default function CategoriasPage() {
         <div className="min-h-screen bg-gray-50 pt-16 pl-0 sm:pt-0">
             <div className="p-4 sm:p-6 lg:p-8">
                 <div className="mx-auto max-w-7xl">
-                    {/* Header */}
                     <div className="mb-8">
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                             <div>

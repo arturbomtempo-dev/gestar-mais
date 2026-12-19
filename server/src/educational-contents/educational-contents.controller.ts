@@ -31,6 +31,7 @@ import { multerConfig } from '../upload/multer.config';
 import { CreateEducationalContentDto } from './dto/create-educational-content.dto';
 import { UpdateEducationalContentDto } from './dto/update-educational-content.dto';
 import { EducationalContentsService } from './educational-contents.service';
+import type { AuthenticatedRequest } from '../auth/interfaces/authenticated-request.interface';
 
 @ApiTags('Conteúdos Educacionais')
 @Controller('educational-contents')
@@ -74,11 +75,11 @@ export class EducationalContentsController {
     @ApiResponse({ status: 403, description: 'Apenas enfermeiras e admins podem criar conteúdos' })
     @UseInterceptors(FileInterceptor('image', multerConfig))
     create(
-        @Req() req: any,
+        @Req() req: AuthenticatedRequest,
         @Body() createEducationalContentDto: CreateEducationalContentDto,
         @UploadedFile() image?: Express.Multer.File
     ) {
-        const userId = req.user?.id as string;
+        const userId = req.user.id;
         return this.educationalContentsService.create(createEducationalContentDto, userId, image);
     }
 
@@ -169,7 +170,7 @@ export class EducationalContentsController {
     @ApiResponse({ status: 404, description: 'Conteúdo não encontrado' })
     @UseInterceptors(FileInterceptor('image', multerConfig))
     update(
-        @Req() req: any,
+        @Req() req: AuthenticatedRequest,
         @Param('id', ParseUUIDPipe) id: string,
         @Body() updateEducationalContentDto: UpdateEducationalContentDto,
         @UploadedFile() image?: Express.Multer.File
@@ -198,7 +199,7 @@ export class EducationalContentsController {
         description: 'Você só pode deletar seus próprios conteúdos (ou ser admin)',
     })
     @ApiResponse({ status: 404, description: 'Conteúdo não encontrado' })
-    remove(@Req() req: any, @Param('id', ParseUUIDPipe) id: string) {
+    remove(@Req() req: AuthenticatedRequest, @Param('id', ParseUUIDPipe) id: string) {
         const user = req.user;
         return this.educationalContentsService.remove(id, user);
     }

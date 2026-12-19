@@ -1,5 +1,5 @@
-import EducationalContentRegistrationModal from '@/app/(public)/conteudos-educacionais/_components/createEducationalContentModal';
-import DeleteModal from '@/components/deleteModal';
+import { EducationalContentRegistrationModal } from '@/app/(public)/conteudos-educacionais/_components/EducationalContentRegistrationModal';
+import { DeleteModal } from '@/components/DeleteModal';
 import { useAuth } from '@/hooks/use-auth';
 import { useSmartNavigation } from '@/hooks/use-navigation';
 import { getUserInitials } from '@/utils/getUserInitials';
@@ -50,7 +50,6 @@ export function EducationContentCard({
     const hasNurseImage = isProbablyImageUrl(nurseImage);
     return (
         <div className="relative w-full group">
-            {/* Área clicável do Link */}
             <Link
                 href={`/detalhes-conteudo/${id}`}
                 className="block w-full"
@@ -108,7 +107,6 @@ export function EducationContentCard({
                 </div>
             </Link>
 
-            {/* Botões de ação fora do Link */}
             {canEditOrDelete && (
                 <div className="absolute transition-all duration-200 ease-in-out bottom-5 left-5 group-active:scale-95 group-hover:scale-110 flex items-center space-x-1 backdrop-blur-sm rounded-lg p-1">
                     <EducationalContentRegistrationModal

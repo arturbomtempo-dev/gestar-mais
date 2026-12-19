@@ -4,6 +4,7 @@ import {
     BadRequestException,
     ForbiddenException,
 } from '@nestjs/common';
+import { Prisma, User } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateEducationalContentDto } from './dto/create-educational-content.dto';
 import { UpdateEducationalContentDto } from './dto/update-educational-content.dto';
@@ -21,7 +22,6 @@ export class EducationalContentsService {
         userId: string,
         image?: Express.Multer.File
     ) {
-        // Validate all categories exist
         const categories = await this.prisma.category.findMany({
             where: { id: { in: createEducationalContentDto.categoryIds } },
         });
@@ -35,7 +35,7 @@ export class EducationalContentsService {
         if (image) {
             try {
                 imageUrl = await this.uploadService.uploadImage(image);
-            } catch (error) {
+            } catch {
                 throw new BadRequestException('Failed to upload image');
             }
         }
@@ -141,7 +141,7 @@ export class EducationalContentsService {
     async update(
         id: string,
         updateEducationalContentDto: UpdateEducationalContentDto,
-        user: any,
+        user: User,
         image?: Express.Multer.File
     ) {
         const existingContent = await this.prisma.educationalContent.findUnique({
@@ -171,15 +171,10 @@ export class EducationalContentsService {
         if (image) {
             try {
                 imageUrl = await this.uploadService.uploadImage(image);
-            } catch (error) {
+            } catch {
                 throw new BadRequestException('Failed to upload image');
             }
         }
-
-        const updateData = {
-            ...updateEducationalContentDto,
-            imageUrl,
-        };
 
         if (updateEducationalContentDto.links !== undefined) {
             await this.prisma.educationalContentLink.deleteMany({
@@ -209,7 +204,7 @@ export class EducationalContentsService {
             }
         }
 
-        const dataToUpdate: any = {};
+        const dataToUpdate: Prisma.EducationalContentUpdateInput = {};
         if (updateEducationalContentDto.title !== undefined)
             dataToUpdate.title = updateEducationalContentDto.title;
         if (updateEducationalContentDto.description !== undefined)
@@ -234,7 +229,7 @@ export class EducationalContentsService {
         return educationalContent;
     }
 
-    async remove(id: string, user: any) {
+    async remove(id: string, user: User) {
         const existingContent = await this.prisma.educationalContent.findUnique({
             where: { id },
         });

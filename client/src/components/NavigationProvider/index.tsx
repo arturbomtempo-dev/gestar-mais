@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { NavigationContext } from '@/hooks/use-navigation';
 
@@ -21,9 +21,11 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
         router.push(href);
     };
 
-    useEffect(() => {
+    const [previousPathname, setPreviousPathname] = useState(pathname);
+    if (previousPathname !== pathname) {
+        setPreviousPathname(pathname);
         setIsNavigating(false);
-    }, [pathname]);
+    }
 
     return (
         <NavigationContext.Provider

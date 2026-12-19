@@ -1,4 +1,4 @@
-import CalendarPage from './CalendarPage';
+import { CalendarPage } from './_components/CalendarPage';
 
 export default function Calendar() {
     return (

@@ -8,7 +8,6 @@ import {
     IsString,
     Length,
     Matches,
-    MinDate,
     MinLength,
     ValidateIf,
 } from 'class-validator';
@@ -78,7 +77,7 @@ export class CreateUserDto {
     @ApiProperty({
         description: 'Bio da enfermeira',
     })
-    @ValidateIf((obj) => obj.role === 'NURSE')
+    @ValidateIf((obj: { role?: Roles }) => obj.role === 'NURSE')
     @IsOptional()
     @IsString()
     bio?: string;
@@ -133,7 +132,7 @@ export class CreateUserDto {
         example: 'COREN-MG-12345',
         pattern: '^COREN-[A-Z]{2}-\\d{4,6}$',
     })
-    @ValidateIf((obj) => obj.role === 'NURSE')
+    @ValidateIf((obj: { role?: Roles }) => obj.role === 'NURSE')
     @Matches(/^COREN-[A-Z]{2}-\d{4,6}$/, {
         message: 'Invalid COREN format. Expected: COREN-UF-XXXXX',
     })
@@ -144,7 +143,7 @@ export class CreateUserDto {
         example: '1990-05-15',
         format: 'date',
     })
-    @ValidateIf((obj) => obj.role === 'PATIENT')
+    @ValidateIf((obj: { role?: Roles }) => obj.role === 'PATIENT')
     @IsDateString({}, { message: 'birthDate must be a valid date' })
     birthDate?: string;
 

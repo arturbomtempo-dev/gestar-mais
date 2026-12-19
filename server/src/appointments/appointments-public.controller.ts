@@ -12,7 +12,7 @@ import {
 import { ApiBody, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Public } from 'src/auth';
 import { AppointmentsService } from './appointments.service';
-import { ChatbotAppointmentDto } from './dto/chatbot-Chatbot-appointment.dto';
+import { ChatbotAppointmentDto } from './dto/chatbot-appointment.dto';
 
 @ApiTags('Consultas - Público')
 @Controller('appointments/public')

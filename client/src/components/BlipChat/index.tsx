@@ -13,7 +13,7 @@ interface BlipChatConstructor {
     new (): BlipChatInstance;
 }
 
-export default function BlipChat() {
+export function BlipChat() {
     const APP_KEY = process.env.NEXT_PUBLIC_BLIP_APP_KEY;
     const CUSTOM_URL = process.env.NEXT_PUBLIC_BLIP_CUSTOM_URL;
 

@@ -15,9 +15,9 @@ export function formatDuration(minutes: number): string {
 
 export function formatModality(modality: string): string {
     const modalityMap: Record<string, string> = {
-        PRESENCIAL: 'Presencial',
+        IN_PERSON: 'Presencial',
         ONLINE: 'Online',
-        HIBRIDO: 'Híbrido',
+        HYBRID: 'Híbrido',
     };
 
     return modalityMap[modality] || modality;

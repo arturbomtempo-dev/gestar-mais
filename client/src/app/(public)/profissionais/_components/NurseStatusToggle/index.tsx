@@ -21,7 +21,7 @@ interface NurseStatusToggleProps {
     isDeactivated?: boolean;
 }
 
-export default function NurseStatusToggle({
+export function NurseStatusToggle({
     nurseName,
     status,
     onApprove,
@@ -61,7 +61,6 @@ export default function NurseStatusToggle({
         <>
             <div className="flex flex-col gap-2">
                 <div className="flex gap-2">
-                    {/* Botão Aprovar */}
                     <button
                         type="button"
                         onClick={handleApproveClick}
@@ -81,7 +80,6 @@ export default function NurseStatusToggle({
                         aria-checked={isApproved}
                         aria-label="Aprovar enfermeira"
                     >
-                        {/* Texto do estado */}
                         <span
                             className={`
                             absolute font-semibold transition-opacity duration-200 z-10 text-xs
@@ -91,7 +89,6 @@ export default function NurseStatusToggle({
                             {isApproved ? 'Aprovada' : 'Aprovar'}
                         </span>
 
-                        {/* Botão deslizante */}
                         {isApproved && (
                             <span
                                 className="
@@ -102,7 +99,6 @@ export default function NurseStatusToggle({
                         )}
                     </button>
 
-                    {/* Botão Rejeitar */}
                     <button
                         type="button"
                         onClick={handleRejectClick}
@@ -122,7 +118,6 @@ export default function NurseStatusToggle({
                         aria-checked={isRejected}
                         aria-label="Rejeitar enfermeira"
                     >
-                        {/* Texto do estado */}
                         <span
                             className={`
                             absolute font-semibold transition-opacity duration-200 z-10 text-xs
@@ -132,7 +127,6 @@ export default function NurseStatusToggle({
                             {isRejected ? 'Rejeitada' : 'Rejeitar'}
                         </span>
 
-                        {/* Botão deslizante */}
                         {isRejected && (
                             <span
                                 className="
@@ -144,7 +138,6 @@ export default function NurseStatusToggle({
                     </button>
                 </div>
 
-                {/* Mensagem informativa para enfermeiras desassociadas */}
                 {isDeactivated && (
                     <div className="bg-blue-50 border border-blue-300 rounded-lg p-3">
                         <p className="text-xs text-blue-700 text-center">
@@ -158,7 +151,6 @@ export default function NurseStatusToggle({
                 )}
             </div>
 
-            {/* Modal de Confirmação - Aprovar */}
             <AlertDialog open={showApproveDialog} onOpenChange={setShowApproveDialog}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
@@ -187,7 +179,6 @@ export default function NurseStatusToggle({
                 </AlertDialogContent>
             </AlertDialog>
 
-            {/* Modal de Confirmação - Rejeitar */}
             <AlertDialog open={showRejectDialog} onOpenChange={setShowRejectDialog}>
                 <AlertDialogContent>
                     <AlertDialogHeader>

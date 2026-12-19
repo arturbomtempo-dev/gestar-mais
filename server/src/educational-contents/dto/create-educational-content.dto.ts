@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform, Type } from 'class-transformer';
+import { Transform } from 'class-transformer';
 import {
     IsArray,
     IsNotEmpty,
@@ -9,7 +9,6 @@ import {
     IsUUID,
     MaxLength,
     MinLength,
-    ValidateNested,
 } from 'class-validator';
 
 export class CreateEducationalContentDto {
@@ -31,10 +30,10 @@ export class CreateEducationalContentDto {
         type: [String],
         isArray: true,
     })
-    @Transform(({ value }) => {
+    @Transform(({ value }: { value: unknown }): unknown => {
         if (typeof value === 'string') {
             try {
-                return JSON.parse(value);
+                return JSON.parse(value) as unknown;
             } catch {
                 return [value];
             }
@@ -76,10 +75,10 @@ export class CreateEducationalContentDto {
         isArray: true,
     })
     @IsOptional()
-    @Transform(({ value }) => {
+    @Transform(({ value }: { value: unknown }): unknown => {
         if (typeof value === 'string') {
             try {
-                return JSON.parse(value);
+                return JSON.parse(value) as unknown;
             } catch {
                 return undefined;
             }

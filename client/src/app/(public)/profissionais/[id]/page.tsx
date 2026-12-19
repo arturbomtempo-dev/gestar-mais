@@ -4,11 +4,11 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { api } from '@/lib/axios';
 import { toast } from 'sonner';
-import NurseProfile from '../_components/NurseProfile';
+import { NurseProfile } from '../_components/NurseProfile';
 import { RatingGrid } from '../_components/RatingGrid';
 import { UserData } from '@/hooks/use-user-data';
 
-export default function ProfissionalPage() {
+export default function ProfessionalPage() {
     const params = useParams();
     const id = params?.id as string | undefined;
     const [nurse, setNurse] = useState<UserData | null>(null);

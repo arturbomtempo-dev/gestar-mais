@@ -30,10 +30,12 @@ enum DayOfWeek {
   SATURDAY
 }
 
-enum Modalidade {
-  PRESENCIAL
-  HIBRIDO
+enum Modality {
+  IN_PERSON @map("PRESENCIAL")
+  HYBRID    @map("HIBRIDO")
   ONLINE
+
+  @@map("Modalidade")
 }
 
 enum AppointmentStatus {
@@ -131,7 +133,7 @@ model Service {
   title        String
   description  String
   value        Decimal    @db.Decimal(10, 2)
-  modality     Modalidade
+  modality     Modality
   duration     Int
   active       Boolean    @default(true)
   prerequisite String?

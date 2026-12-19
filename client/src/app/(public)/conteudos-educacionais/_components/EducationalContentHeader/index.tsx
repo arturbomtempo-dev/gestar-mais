@@ -1,6 +1,6 @@
 'use client';
 
-import EducationalContentRegistrationModal from '@/app/(public)/conteudos-educacionais/_components/createEducationalContentModal';
+import { EducationalContentRegistrationModal } from '@/app/(public)/conteudos-educacionais/_components/EducationalContentRegistrationModal';
 import { useAuth } from '@/hooks/use-auth';
 import { Search } from 'lucide-react';
 
@@ -32,7 +32,6 @@ export function EducationalContentHeader({
             </div>
 
             <div className="flex flex-col gap-3 w-full sm:flex-row sm:items-center lg:w-auto">
-                {/* Campo de busca */}
                 <div className="relative flex items-center rounded-lg border border-gray-300 w-full sm:flex-1 lg:flex-initial lg:w-64 xl:w-80">
                     <Search className="absolute left-3 h-4 w-4 text-gray-400" />
                     <input
@@ -44,7 +43,6 @@ export function EducationalContentHeader({
                     />
                 </div>
 
-                {/* Botão de criar */}
                 {showCreateButton && (
                     <div className="flex-shrink-0 w-full sm:w-auto">
                         <EducationalContentRegistrationModal

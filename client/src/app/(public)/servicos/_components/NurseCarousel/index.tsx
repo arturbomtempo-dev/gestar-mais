@@ -21,7 +21,7 @@ interface NurseCarouselProps {
     nurses: Nurse[];
 }
 
-export default function NurseCarousel({ nurses }: NurseCarouselProps) {
+export function NurseCarousel({ nurses }: NurseCarouselProps) {
     if (nurses.length === 0) {
         return (
             <div className="text-center py-4">
@@ -70,7 +70,6 @@ export default function NurseCarousel({ nurses }: NurseCarouselProps) {
                     ))}
                 </CarouselContent>
 
-                {/* Botões de navegação - só aparecem se houver mais de 3 enfermeiras em desktop ou mais de 1 em mobile */}
                 {nurses.length > 1 && (
                     <>
                         <CarouselPrevious className="left-0 -translate-x-1/2" />

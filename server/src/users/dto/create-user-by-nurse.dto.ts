@@ -12,10 +12,6 @@ import {
     ValidateIf,
 } from 'class-validator';
 
-/**
- * DTO used when a nurse creates a patient. Password is optional here because
- * the backend will generate a secure password if none is provided.
- */
 export class CreateUserByNurseDto {
     @IsString()
     @MinLength(3, { message: 'Name must be at least 3 characters long' })
@@ -56,7 +52,6 @@ export class CreateUserByNurseDto {
     @MinLength(3, { message: 'City must be at least 3 characters long' })
     city: string;
 
-    // Password is optional for nurse-created accounts; service will generate one if missing
     @IsOptional()
     @IsString()
     @MinLength(8, { message: 'Password must be at least 8 characters long' })
@@ -65,13 +60,13 @@ export class CreateUserByNurseDto {
     })
     password?: string;
 
-    @ValidateIf((obj) => obj.role === 'NURSE')
+    @ValidateIf((obj: { role?: Roles }) => obj.role === 'NURSE')
     @Matches(/^COREN-[A-Z]{2}-\d{4,6}$/, {
         message: 'Invalid COREN format. Expected: COREN-UF-XXXXX',
     })
     coren?: string;
 
-    @ValidateIf((obj) => obj.role === 'PATIENT')
+    @ValidateIf((obj: { role?: Roles }) => obj.role === 'PATIENT')
     @IsDateString({}, { message: 'birthDate must be a valid date' })
     birthDate?: string;
 

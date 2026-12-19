@@ -1,12 +1,13 @@
 import { ExceptionFilter, Catch, ArgumentsHost, HttpException, HttpStatus } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import type { Request, Response } from 'express';
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
     catch(exception: unknown, host: ArgumentsHost) {
         const ctx = host.switchToHttp();
-        const response = ctx.getResponse();
-        const request = ctx.getRequest();
+        const response = ctx.getResponse<Response>();
+        const request = ctx.getRequest<Request>();
 
         let status = HttpStatus.INTERNAL_SERVER_ERROR;
         let message: string | string[] = 'Internal server error';
@@ -14,16 +15,17 @@ export class AllExceptionsFilter implements ExceptionFilter {
         if (exception instanceof HttpException) {
             status = exception.getStatus();
             const res = exception.getResponse();
-            message = typeof res === 'string' ? res : (res as any).message;
+            message =
+                typeof res === 'string' ? res : (res as { message: string | string[] }).message;
         } else if (exception instanceof Prisma.PrismaClientKnownRequestError) {
             switch (exception.code) {
-                case 'P2002':
-                    const fields = Array.isArray(exception.meta?.target)
-                        ? exception.meta.target.join(', ')
-                        : 'field';
+                case 'P2002': {
+                    const target = exception.meta?.target;
+                    const fields = Array.isArray(target) ? target.join(', ') : 'field';
                     status = HttpStatus.BAD_REQUEST;
                     message = `Duplicate value for field(s): ${fields}`;
                     break;
+                }
                 default:
                     status = HttpStatus.BAD_REQUEST;
                     message = 'Database error';

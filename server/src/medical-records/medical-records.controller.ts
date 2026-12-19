@@ -20,6 +20,7 @@ import { RoleGuard } from '../auth/role/role.guard';
 import { CreateMedicalRecordDto } from './dto/create-medical-record.dto';
 import { UpdateMedicalRecordDto } from './dto/update-medical-record.dto';
 import { MedicalRecordsService } from './medical-records.service';
+import type { AuthenticatedRequest } from '../auth/interfaces/authenticated-request.interface';
 
 @ApiTags('Prontuários Médicos')
 @Controller('medical-records')
@@ -39,7 +40,10 @@ export class MedicalRecordsController {
     @ApiResponse({ status: 400, description: 'Paciente já possui prontuário ou dados inválidos' })
     @ApiResponse({ status: 403, description: 'Apenas enfermeiras podem criar prontuários' })
     @ApiResponse({ status: 404, description: 'Paciente ou enfermeira não encontrado' })
-    create(@Body() createMedicalRecordDto: CreateMedicalRecordDto, @Req() req: any) {
+    create(
+        @Body() createMedicalRecordDto: CreateMedicalRecordDto,
+        @Req() req: AuthenticatedRequest
+    ) {
         return this.medicalRecordsService.create(createMedicalRecordDto, req.user.id);
     }
 
@@ -53,7 +57,7 @@ export class MedicalRecordsController {
     })
     @ApiResponse({ status: 200, description: 'Lista de prontuários retornada com sucesso' })
     @ApiResponse({ status: 403, description: 'Acesso negado' })
-    findAll(@Req() req: any) {
+    findAll(@Req() req: AuthenticatedRequest) {
         return this.medicalRecordsService.findAll(req.user.id, req.user.role);
     }
 
@@ -73,7 +77,7 @@ export class MedicalRecordsController {
     @ApiResponse({ status: 200, description: 'Prontuário encontrado com sucesso' })
     @ApiResponse({ status: 403, description: 'Acesso negado ao prontuário' })
     @ApiResponse({ status: 404, description: 'Prontuário não encontrado' })
-    findOne(@Param('id', ParseUUIDPipe) id: string, @Req() req: any) {
+    findOne(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedRequest) {
         return this.medicalRecordsService.findOne(id, req.user.id, req.user.role);
     }
 
@@ -93,7 +97,10 @@ export class MedicalRecordsController {
     @ApiResponse({ status: 200, description: 'Prontuário encontrado com sucesso' })
     @ApiResponse({ status: 403, description: 'Acesso negado ao prontuário' })
     @ApiResponse({ status: 404, description: 'Prontuário não encontrado para esta paciente' })
-    findByPatientId(@Param('patientId', ParseUUIDPipe) patientId: string, @Req() req: any) {
+    findByPatientId(
+        @Param('patientId', ParseUUIDPipe) patientId: string,
+        @Req() req: AuthenticatedRequest
+    ) {
         return this.medicalRecordsService.findByPatientId(patientId, req.user.id, req.user.role);
     }
 
@@ -137,7 +144,7 @@ export class MedicalRecordsController {
     update(
         @Param('id', ParseUUIDPipe) id: string,
         @Body() updateMedicalRecordDto: UpdateMedicalRecordDto,
-        @Req() req: any
+        @Req() req: AuthenticatedRequest
     ) {
         return this.medicalRecordsService.update(id, updateMedicalRecordDto, req.user.id);
     }

@@ -1,3 +1,4 @@
+import type { Modality } from '@/types/modality';
 import { useAuth } from '@/hooks/use-auth';
 import { api } from '@/lib/axios';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -14,7 +15,7 @@ type ServiceResponse = {
     description: string;
     value: number;
     duration: number;
-    modality: 'PRESENCIAL' | 'ONLINE' | 'HIBRIDO';
+    modality: Modality;
     active: boolean;
     imageUrl?: string;
     prerequisite?: string;
@@ -32,7 +33,7 @@ export type Service = {
     description: string;
     value: number;
     duration: number;
-    modality: 'PRESENCIAL' | 'ONLINE' | 'HIBRIDO';
+    modality: Modality;
     active: boolean;
     imageUrl?: string;
     prerequisite?: string;
@@ -72,11 +73,9 @@ export function useServices() {
             let transformedServices: Service[] = [];
 
             if (isAdmin) {
-                // Admin vê todos os serviços (ativos e inativos)
                 const response = await api.get('/services');
                 transformedServices = response.data.map(transformServiceData);
             } else if (isPatient) {
-                // Paciente vê apenas serviços ativos com enfermeiras
                 const response = await api.get('/services/active');
                 const activeServices = response.data.map(transformServiceData);
 
@@ -97,14 +96,13 @@ export function useServices() {
 
                 transformedServices = servicesWithNurses.filter((service) => service !== null);
             } else {
-                // Usuário não logado ou outro role: vê apenas serviços ativos
                 const response = await api.get('/services/active');
                 transformedServices = response.data.map(transformServiceData);
             }
 
             return transformedServices;
         },
-        enabled: true, // ✅ Sempre habilitado (mesmo sem usuário logado)
+        enabled: true,
         staleTime: 5 * 60 * 1000,
         gcTime: 10 * 60 * 1000,
         refetchOnWindowFocus: false,

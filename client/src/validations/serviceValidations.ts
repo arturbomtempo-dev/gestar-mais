@@ -24,7 +24,7 @@ export const serviceFormSchema = z.object({
             (val) => !isNaN(Number(val)) && Number(val) > 0,
             'Duração deve ser um número positivo'
         ),
-    modality: z.enum(['PRESENCIAL', 'ONLINE', 'HIBRIDO'], {
+    modality: z.enum(['IN_PERSON', 'ONLINE', 'HYBRID'], {
         message: 'Modalidade é obrigatória',
     }),
     categories: z.array(z.string()).min(1, 'Selecione pelo menos uma categoria'),
@@ -32,13 +32,12 @@ export const serviceFormSchema = z.object({
 
 export type ServiceFormData = z.infer<typeof serviceFormSchema>;
 
-// Valores padrão para o formulário
 export const defaultServiceValues: ServiceFormData = {
     title: '',
     description: '',
     prerequisites: '',
     price: '',
     duration: '',
-    modality: 'PRESENCIAL',
+    modality: 'IN_PERSON',
     categories: [],
 };

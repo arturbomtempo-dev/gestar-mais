@@ -22,11 +22,7 @@ export function RatingGrid({ nurse }: NurseProfileProps) {
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 6;
 
-    const { data: ratings = [], isLoading: loadingRatings, error } = useRating(nurse.id);
-
-    console.log('Ratings data:', ratings);
-    console.log('Loading:', loadingRatings);
-    console.log('Error:', error);
+    const { data: ratings = [], isLoading: loadingRatings } = useRating(nurse.id);
 
     const totalPages = Math.ceil(ratings.length / itemsPerPage);
     const startIndex = (currentPage - 1) * itemsPerPage;
@@ -87,7 +83,6 @@ export function RatingGrid({ nurse }: NurseProfileProps) {
 
                                     {Array.from({ length: totalPages }, (_, i) => i + 1).map(
                                         (page) => {
-                                            // Mostra primeira página, última página, página atual e páginas adjacentes
                                             if (
                                                 page === 1 ||
                                                 page === totalPages ||

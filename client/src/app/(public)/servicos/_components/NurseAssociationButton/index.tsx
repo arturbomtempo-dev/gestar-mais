@@ -14,7 +14,7 @@ interface NurseAssociationButtonProps {
     onAssociationChange?: () => void;
 }
 
-export default function NurseAssociationButton({
+export function NurseAssociationButton({
     serviceId,
     serviceName,
     onAssociationChange,
@@ -27,7 +27,6 @@ export default function NurseAssociationButton({
 
     const isNurse = user?.role === 'NURSE';
 
-    // Verificar se a enfermeira já está associada ao serviço
     const checkAssociation = useCallback(async () => {
         if (!isNurse || !user?.id) {
             setCheckingAssociation(false);
@@ -50,7 +49,6 @@ export default function NurseAssociationButton({
         }
     }, [isNurse, user?.id, serviceId]);
 
-    // Associar enfermeira ao serviço
     const handleAssociate = async () => {
         if (!user?.id) return;
 
@@ -90,7 +88,6 @@ export default function NurseAssociationButton({
         }
     };
 
-    // Desassociar enfermeira do serviço
     const handleDisassociate = async () => {
         if (!user?.id) return;
 
@@ -99,7 +96,6 @@ export default function NurseAssociationButton({
             await api.delete(`/services/${serviceId}/nurses/${user.id}`);
             setIsAssociated(false);
             toast.success(`Você foi desassociada do serviço "${serviceName}"`);
-            // Invalidate nurses list and current user's cache so UI updates
             try {
                 queryClient.invalidateQueries({
                     predicate: (query) =>
@@ -141,12 +137,10 @@ export default function NurseAssociationButton({
         checkAssociation();
     }, [checkAssociation]);
 
-    // Não renderizar se não for enfermeira
     if (!isNurse) {
         return null;
     }
 
-    // Loading inicial para verificar associação
     if (checkingAssociation) {
         return (
             <button

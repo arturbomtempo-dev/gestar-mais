@@ -3,35 +3,28 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Tema claro (padrão) */
 :root,
 :root[data-theme='light'] {
-    /* Base colors */
     --white-color: #fff;
     --black-color: #000;
 
-    /* Brand colors */
-    --primary-color: #b26be4; /* destaque: botões, step, etc */
-    --primary-light-color: #d3a9e7; /* backgrounds suaves */
-    --primary-dark-color: #7311d4; /* títulos */
+    --primary-color: #b26be4;
+    --primary-light-color: #d3a9e7;
+    --primary-dark-color: #7311d4;
     --bg-color: #e5d0f3;
-    --accent-color: #a840ee8c; /* efeitos / detalhes */
+    --accent-color: #a840ee8c;
     --hover-color: #ad46ff;
 
-    /* Text colors */
     --text-strong-color: #403a42;
     --text-muted-color: #6c5d72;
     --placeholder-color: #95869a;
 
-    /* UI colors */
     --border-color: #d7d7d7;
     --background-color: var(--white-color);
     --foreground-color: var(--black-color);
 
-    /* Font */
     --font-sans: 'Inter';
 
-    /* Others */
     --destructive-hover-color: #c10007;
 }
 
@@ -117,7 +110,6 @@
     --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* Tema escuro */
 @media (prefers-color-scheme: dark) {
     :root,
     :root[data-theme='dark'] {

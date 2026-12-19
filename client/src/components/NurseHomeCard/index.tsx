@@ -1,12 +1,12 @@
-import ServiceModal from '@/app/(public)/servicos/_components/serviceModal';
+import { ServiceModal } from '@/app/(public)/servicos/_components/ServiceModal';
 import { UserData } from '@/hooks/use-user-data';
 import { getUserInitials } from '@/utils/getUserInitials';
 import { Eye } from 'lucide-react';
 import Image from 'next/image';
 import { useState } from 'react';
-import { Button } from '../calendar_components/ui/button';
+import { Button } from '../Calendar/ui/button';
 import Link from 'next/link';
-import RatingStars from '../RatingStars';
+import { RatingStars } from '../RatingStars';
 import { getRatingStats } from '@/utils/getAverageValue';
 import { useRating } from '@/hooks/use-rating';
 
@@ -25,7 +25,6 @@ export function NurseHomeCard({ nurse }: NurseHomeCardProps) {
     return (
         <>
             <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-all duration-300 ease-in-out hover:scale-101 hover:shadow-2xl flex flex-col h-full">
-                {/* Header - sempre layout vertical para home */}
                 <div className="px-6 pt-6 flex flex-col items-center">
                     <div className="relative mb-3 h-20 w-20 lg:h-24 lg:w-24 overflow-hidden rounded-full bg-primary-light flex-shrink-0">
                         {nurse.imageUrl ? (

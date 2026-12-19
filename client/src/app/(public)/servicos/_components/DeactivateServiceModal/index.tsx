@@ -20,7 +20,7 @@ interface DeactivateServiceModalProps {
     isLoading?: boolean;
 }
 
-export default function DeactivateServiceModal({
+export function DeactivateServiceModal({
     isOpen,
     onClose,
     onConfirm,

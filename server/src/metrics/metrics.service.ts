@@ -4,6 +4,7 @@ import {
     Injectable,
     NotFoundException,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { RatingPeriodQueryDto } from './dto/rating-period-query.dto';
 import {
@@ -51,7 +52,7 @@ export class MetricsService {
             throw new BadRequestException('User is not a nurse');
         }
 
-        const whereClause: any = {
+        const whereClause: Prisma.RatingWhereInput = {
             nurseId: nurseId,
         };
 
@@ -164,7 +165,7 @@ export class MetricsService {
             throw new BadRequestException('User is not a nurse');
         }
 
-        const appointmentWhereClause: any = {
+        const appointmentWhereClause: Prisma.AppointmentWhereInput = {
             nurseId: nurseId,
             status: 'COMPLETED',
         };

@@ -28,7 +28,6 @@ export const MaskedInput = React.forwardRef<HTMLInputElement, MaskedInputProps>(
                     className
                 )}
                 onAccept={(value) => {
-                    // Criar um evento sintético para compatibilidade
                     if (onChange) {
                         const syntheticEvent = {
                             target: { value, name: props.name || '' },

@@ -5,11 +5,13 @@ import {
     NotFoundException,
     UnauthorizedException,
 } from '@nestjs/common';
-import bcrypt from 'bcrypt';
+import { AppointmentStatus, Prisma } from '@prisma/client';
+import type { User as PrismaUser } from '@prisma/client';
 import { User } from 'src/users/entities/user.entity';
+import type { AppointmentUpdateMailOptions } from '../mail/interfaces/mail-options.interface';
 import { MailService } from '../mail/mail.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { ChatbotAppointmentDto } from './dto/chatbot-Chatbot-appointment.dto';
+import { ChatbotAppointmentDto } from './dto/chatbot-appointment.dto';
 import { CreateAppointmentDto } from './dto/create-appointment.dto';
 import { UpdateAppointmentDto } from './dto/update-appointment.dto';
 import {
@@ -82,21 +84,17 @@ export class AppointmentsService {
     async findByNurse(nurseId: string, status?: string, startDate?: string) {
         await this.validator.validateNurse(nurseId);
 
-        const where: any = {
+        const where: Prisma.AppointmentWhereInput = {
             nurseId,
         };
 
         if (status) {
-            where.status = status;
+            where.status = status as AppointmentStatus;
         }
 
         if (startDate) {
-            where.date = {};
-
-            if (startDate) {
-                const [year, month, day] = startDate.split('-').map(Number);
-                where.date.gte = new Date(year, month - 1, day);
-            }
+            const [year, month, day] = startDate.split('-').map(Number);
+            where.date = { gte: new Date(year, month - 1, day) };
         }
 
         const appointments = await this.prisma.appointment.findMany({
@@ -113,21 +111,17 @@ export class AppointmentsService {
     async findByPatient(patientId: string, status?: string, startDate?: string) {
         await this.validator.validatePatient(patientId);
 
-        const where: any = {
+        const where: Prisma.AppointmentWhereInput = {
             patientId,
         };
 
         if (status) {
-            where.status = status;
+            where.status = status as AppointmentStatus;
         }
 
         if (startDate) {
-            where.date = {};
-
-            if (startDate) {
-                const [year, month, day] = startDate.split('-').map(Number);
-                where.date.gte = new Date(year, month - 1, day);
-            }
+            const [year, month, day] = startDate.split('-').map(Number);
+            where.date = { gte: new Date(year, month - 1, day) };
         }
 
         const appointments = await this.prisma.appointment.findMany({
@@ -187,7 +181,7 @@ export class AppointmentsService {
             isAdmin
         );
 
-        const dataToUpdate: any = {};
+        const dataToUpdate: Prisma.AppointmentUncheckedUpdateInput = {};
 
         const currentAppointment = await this.prisma.appointment.findUnique({
             where: { id },
@@ -202,7 +196,7 @@ export class AppointmentsService {
             throw new NotFoundException('Appointment not found.');
         }
 
-        const changes: any = {};
+        const changes: AppointmentUpdateMailOptions['changes'] = {};
         let hasChanges = false;
 
         const { duration: serviceDuration, serviceId: newServiceId } =
@@ -420,7 +414,7 @@ export class AppointmentsService {
         };
     }
 
-    async confirm(id: string, userId: string, userRole: string) {
+    async confirm(id: string, userId: string) {
         const appointment = await this.findOne(id);
 
         this.validator.validateConfirmation(appointment, userId);
@@ -439,8 +433,8 @@ export class AppointmentsService {
         };
     }
 
-    async markPaymentConfirmed(user: User, id: string) {
-        const userEntity = Object.assign(new User(), user) as User;
+    async markPaymentConfirmed(user: PrismaUser, id: string) {
+        const userEntity = Object.assign(new User(), user);
 
         const appointment = await this.findOne(id);
 
@@ -694,27 +688,10 @@ export class AppointmentsService {
         userId: string,
         userRole: string
     ) {
-        console.log('🚀 Iniciando createFollowUp no service:', {
-            originAppointmentId,
-            date,
-            startTime,
-            observation,
-            userId,
-            userRole,
-        });
-
         const originAppointment =
             await this.validator.validateFollowUpEligibility(originAppointmentId);
-        console.log('✅ Consulta original encontrada:', {
-            id: originAppointment.id,
-            patientId: originAppointment.patientId,
-            nurseId: originAppointment.nurseId,
-            status: originAppointment.status,
-            date: originAppointment.date,
-        });
 
-        console.log('⏳ Validando permissão...');
-        await this.validator.validateFollowUpPermission(originAppointment, userId, userRole);
+        this.validator.validateFollowUpPermission(originAppointment, userId, userRole);
 
         const isNurseOrAdmin = userRole === 'NURSE' || userRole === 'ADMIN';
         this.validator.validateDateRange(date, isNurseOrAdmin);
@@ -816,15 +793,17 @@ export class AppointmentsService {
     }
 
     async getFollowUpChain(appointmentId: string) {
-        const chain: any[] = [];
+        const include = {
+            followUpAppointment: true,
+            nurse: { select: { id: true, name: true, email: true } },
+            patient: { select: { id: true, name: true, email: true } },
+            service: { select: { id: true, title: true } },
+        } satisfies Prisma.AppointmentInclude;
+
+        const chain: Prisma.AppointmentGetPayload<{ include: typeof include }>[] = [];
         let currentAppointment = await this.prisma.appointment.findUnique({
             where: { id: appointmentId },
-            include: {
-                followUpAppointment: true,
-                nurse: { select: { id: true, name: true, email: true } },
-                patient: { select: { id: true, name: true, email: true } },
-                service: { select: { id: true, title: true } },
-            },
+            include,
         });
 
         while (currentAppointment) {
@@ -832,12 +811,7 @@ export class AppointmentsService {
             currentAppointment = currentAppointment.followUpAppointment
                 ? await this.prisma.appointment.findUnique({
                       where: { id: currentAppointment.followUpAppointment.id },
-                      include: {
-                          followUpAppointment: true,
-                          nurse: { select: { id: true, name: true, email: true } },
-                          patient: { select: { id: true, name: true, email: true } },
-                          service: { select: { id: true, title: true } },
-                      },
+                      include,
                   })
                 : null;
         }

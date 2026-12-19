@@ -91,7 +91,7 @@ export class ServicesService {
                 where: { id },
                 data: updateServiceDto,
             });
-        } catch (error) {
+        } catch {
             throw new BadRequestException('Erro ao atualizar serviço');
         }
     }
@@ -103,7 +103,7 @@ export class ServicesService {
             return await this.prismaService.service.delete({
                 where: { id },
             });
-        } catch (error) {
+        } catch {
             throw new BadRequestException('Erro ao remover serviço');
         }
     }

@@ -13,7 +13,7 @@ export class UploadService {
                     resource_type: 'image',
                 },
                 (error, result) => {
-                    if (error) return reject(error);
+                    if (error) return reject(new Error(error.message));
                     if (!result) return reject(new Error('Cloudinary returned undefined result'));
                     resolve(result.secure_url);
                 }

@@ -12,7 +12,7 @@ import {
 @ValidatorConstraint({ name: 'isBeforeEndDate', async: false })
 class IsBeforeEndDateConstraint implements ValidatorConstraintInterface {
     validate(startDate: Date, args: ValidationArguments) {
-        const endDate = (args.object as any).endDate;
+        const { endDate } = args.object as RatingPeriodQueryDto;
         if (!endDate) return true;
         return startDate <= endDate;
     }
@@ -31,7 +31,7 @@ export class RatingPeriodQueryDto {
         required: false,
     })
     @IsOptional()
-    @Transform(({ value }) => {
+    @Transform(({ value }: { value: string | undefined }) => {
         if (!value || value === '') return undefined;
         const date = new Date(value);
         date.setHours(0, 0, 0, 0);
@@ -50,7 +50,7 @@ export class RatingPeriodQueryDto {
         required: false,
     })
     @IsOptional()
-    @Transform(({ value }) => {
+    @Transform(({ value }: { value: string | undefined }) => {
         if (!value || value === '') return undefined;
         const date = new Date(value);
         date.setHours(23, 59, 59, 999);

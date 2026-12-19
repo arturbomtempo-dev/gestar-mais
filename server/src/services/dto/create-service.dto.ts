@@ -1,3 +1,4 @@
+import { Modality } from '@prisma/client';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
     IsBoolean,
@@ -7,16 +8,9 @@ import {
     IsOptional,
     IsPositive,
     IsString,
-    Max,
     Min,
     MinLength,
 } from 'class-validator';
-
-enum Modalidade {
-    PRESENCIAL = 'PRESENCIAL',
-    HIBRIDO = 'HIBRIDO',
-    ONLINE = 'ONLINE',
-}
 
 export class CreateServiceDto {
     @ApiProperty({
@@ -54,11 +48,11 @@ export class CreateServiceDto {
 
     @ApiProperty({
         description: 'Modalidade de atendimento do serviço',
-        enum: Modalidade,
-        example: Modalidade.PRESENCIAL,
+        enum: Modality,
+        example: Modality.IN_PERSON,
     })
-    @IsEnum(Modalidade, { message: 'Modalidade deve ser PRESENCIAL, HÍBRIDO ou ONLINE' })
-    modality: Modalidade;
+    @IsEnum(Modality, { message: 'Modalidade deve ser IN_PERSON, HYBRID ou ONLINE' })
+    modality: Modality;
 
     @ApiProperty({
         description: 'Duração do serviço em minutos',

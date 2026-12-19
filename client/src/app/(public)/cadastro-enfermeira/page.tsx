@@ -1,4 +1,4 @@
-import { FormCadastros } from '@/components/formCadastros';
+import { RegistrationForm } from '@/components/RegistrationForm';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -7,7 +7,7 @@ export default function NurseRegistration() {
         <div className="flex min-h-screen flex-col md:flex-row">
             <div className="bg-primary-light order-2 flex w-full flex-1 items-center justify-center pt-10 md:order-2 md:flex-auto md:pt-6 lg:pt-0">
                 <div className="max-w-2xl px-4 text-center md:px-8">
-                    <FormCadastros TipoCadastro="Enfermeira" />
+                    <RegistrationForm userType="NURSE" />
                     <div className="mt-4">
                         <p className="mb-4 text-xs text-white">
                             Já possui cadastro? Faça login{' '}

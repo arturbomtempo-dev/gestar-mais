@@ -35,6 +35,7 @@ import { CancelAppointmentDto } from './dto/cancel-appointment.dto';
 import { CreateAppointmentDto } from './dto/create-appointment.dto';
 import { CreateFollowUpDto } from './dto/create-follow-up.dto';
 import { UpdateAppointmentDto } from './dto/update-appointment.dto';
+import type { AuthenticatedRequest } from '../auth/interfaces/authenticated-request.interface';
 
 @ApiTags('Consultas')
 @ApiBearerAuth('JWT-auth')
@@ -269,7 +270,7 @@ export class AppointmentsController {
     update(
         @Param('id') id: string,
         @Body(ValidationPipe) updateAppointmentDto: UpdateAppointmentDto,
-        @Request() req: any
+        @Request() req: AuthenticatedRequest
     ) {
         const user = req.user;
         return this.appointmentsService.update(id, updateAppointmentDto, user.id, user.role);
@@ -294,7 +295,7 @@ export class AppointmentsController {
         status: 403,
         description: 'Usuário sem permissão.',
     })
-    markPaymentConfirmed(@Param('id') id: string, @Request() req: any) {
+    markPaymentConfirmed(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
         return this.appointmentsService.markPaymentConfirmed(req.user, id);
     }
 
@@ -329,9 +330,9 @@ export class AppointmentsController {
         status: 403,
         description: 'Apenas a paciente dona da consulta pode confirmá-la.',
     })
-    confirm(@Param('id') id: string, @Request() req: any) {
+    confirm(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
         const user = req.user;
-        return this.appointmentsService.confirm(id, user.id, user.role);
+        return this.appointmentsService.confirm(id, user.id);
     }
 
     @Delete(':id')
@@ -346,13 +347,13 @@ export class AppointmentsController {
         type: CancelAppointmentDto,
         required: false,
         examples: {
-            comMotivo: {
+            withReason: {
                 summary: 'Cancelamento com justificativa',
                 value: {
                     cancellationReason: 'Paciente solicitou remarcação por motivos pessoais',
                 },
             },
-            semMotivo: {
+            withoutReason: {
                 summary: 'Cancelamento sem justificativa',
                 value: {},
             },
@@ -385,7 +386,7 @@ export class AppointmentsController {
     cancel(
         @Param('id') id: string,
         @Body(ValidationPipe) cancelDto: CancelAppointmentDto,
-        @Request() req: any
+        @Request() req: AuthenticatedRequest
     ) {
         const user = req.user;
         return this.appointmentsService.cancel(
@@ -419,22 +420,12 @@ export class AppointmentsController {
     @ApiResponse({ status: 403, description: 'Sem permissão para agendar retorno desta consulta' })
     async createFollowUp(
         @Body(ValidationPipe) createFollowUpDto: CreateFollowUpDto,
-        @Req() req: any
+        @Req() req: AuthenticatedRequest
     ) {
         const { originAppointmentId, date, startTime, observation } = createFollowUpDto;
         const user = req.user;
         const userId = user.id;
         const userRole = user.role;
-
-        console.log('📥 Recebendo requisição de retorno:', {
-            originAppointmentId,
-            date,
-            startTime,
-            observation,
-            userId,
-            userRole,
-            fullUser: user,
-        });
 
         return await this.appointmentsService.createFollowUp(
             originAppointmentId,
@@ -550,7 +541,7 @@ export class AppointmentsController {
         @Param('nurseId') nurseId: string,
         @Query('month') month: string,
         @Query('year') year: string,
-        @Request() req: any
+        @Request() req: AuthenticatedRequest
     ) {
         const userId = req.user.id;
         const userRole = req.user.role;

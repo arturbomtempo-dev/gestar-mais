@@ -1,5 +1,5 @@
 import { ProfileForm } from '@/components/ProfileForm';
 
 export default function PatientProfile() {
-    return <ProfileForm TipoPerfil="Paciente" />;
+    return <ProfileForm userType="PATIENT" />;
 }

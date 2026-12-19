@@ -57,7 +57,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 } catch {}
             }
 
-            // Se tem token mas não tem user, valida com API
             if (token) {
                 try {
                     const resp = await api.get('/auth/me');

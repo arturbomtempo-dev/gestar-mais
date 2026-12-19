@@ -1,8 +1,8 @@
 'use client';
 
-import ServiceModal from '@/app/(public)/servicos/_components/serviceModal';
-import RatingStars from '@/components/RatingStars';
-import { SelecionarHorarios } from '@/components/selecionarHorarios';
+import { ServiceModal } from '@/app/(public)/servicos/_components/ServiceModal';
+import { RatingStars } from '@/components/RatingStars';
+import { ScheduleSelector } from '@/components/ScheduleSelector';
 import { useRating } from '@/hooks/use-rating';
 import { UserData } from '@/hooks/use-user-data';
 import { formatCEP, formatPhone } from '@/utils/formatData';
@@ -15,7 +15,7 @@ type NurseProfileProps = {
     nurse: UserData;
 };
 
-export default function NurseProfile({ nurse }: NurseProfileProps) {
+export function NurseProfile({ nurse }: NurseProfileProps) {
     const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
     const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
 
@@ -77,7 +77,7 @@ export default function NurseProfile({ nurse }: NurseProfileProps) {
                         </div>
 
                         <div className="mt-4 mx-auto">
-                            <SelecionarHorarios
+                            <ScheduleSelector
                                 viewMode={true}
                                 selectedNurseId={nurse.id}
                                 nurseName={nurse.name}
@@ -133,7 +133,6 @@ export default function NurseProfile({ nurse }: NurseProfileProps) {
                 </section>
             </div>
 
-            {/* Service modal remains as a child controlled modal when a service is selected */}
             {selectedServiceId && (
                 <ServiceModal
                     isOpen={isServiceModalOpen}

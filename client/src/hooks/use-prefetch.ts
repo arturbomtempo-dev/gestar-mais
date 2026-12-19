@@ -2,18 +2,15 @@ import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/axios';
 
-// Hook para prefetch inteligente de rotas
 export function usePrefetch() {
     const router = useRouter();
     const queryClient = useQueryClient();
 
     const prefetchRoute = (route: string) => {
-        // Prefetch da rota do Next.js
         router.prefetch(route);
     };
 
     const prefetchUserData = (userId: string) => {
-        // Prefetch dos dados do usuário
         queryClient.prefetchQuery({
             queryKey: ['user', userId],
             queryFn: async () => {
@@ -25,7 +22,6 @@ export function usePrefetch() {
     };
 
     const prefetchNurses = (limit?: number) => {
-        // Prefetch das enfermeiras
         queryClient.prefetchQuery({
             queryKey: ['nurses', limit],
             queryFn: async () => {

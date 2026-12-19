@@ -1,24 +1,22 @@
+import type { UserType } from '@/types/user-type';
 import { UserData } from '@/hooks/use-user-data';
 
-export function convertUserDataToFormData(
-    userData: UserData,
-    tipoEdicao: 'Enfermeira' | 'Paciente'
-) {
+export function convertUserDataToFormData(userData: UserData, userType: UserType) {
     const baseFormData = {
-        nome: userData.name || '',
-        CPF: userData.cpf || '',
-        telefone: userData.phone || '',
-        CEP: userData.cep || '',
-        cidade: userData.city || '',
-        logradouro: userData.street || '',
-        numero: userData.number || '',
-        complemento: userData.complement || '',
-        bairro: userData.neighborhood || '',
+        name: userData.name || '',
+        cpf: userData.cpf || '',
+        phone: userData.phone || '',
+        cep: userData.cep || '',
+        city: userData.city || '',
+        street: userData.street || '',
+        number: userData.number || '',
+        complement: userData.complement || '',
+        neighborhood: userData.neighborhood || '',
         email: userData.email || '',
-        senha: '',
+        password: '',
     };
 
-    if (tipoEdicao === 'Enfermeira') {
+    if (userType === 'NURSE') {
         return {
             ...baseFormData,
             coren: userData.coren || '',
@@ -31,32 +29,29 @@ export function convertUserDataToFormData(
 
         return {
             ...baseFormData,
-            dataNascimento: birthDate,
+            birthDate: birthDate,
         };
     }
 }
 
-export function getUserDisplayInfo(
-    userData: UserData | null,
-    tipoEdicao: 'Enfermeira' | 'Paciente'
-) {
+export function getUserDisplayInfo(userData: UserData | null, userType: UserType) {
     if (!userData) {
-        return tipoEdicao === 'Enfermeira'
+        return userType === 'NURSE'
             ? {
-                  nome: 'Enfermeira',
-                  subtitulo: 'Enfermeira Obstetra',
-                  iniciais: 'EN',
-                  altFoto: 'Foto da enfermeira',
+                  name: 'Enfermeira',
+                  subtitle: 'Enfermeira Obstetra',
+                  initials: 'EN',
+                  photoAlt: 'Foto da enfermeira',
               }
             : {
-                  nome: 'Gestante',
-                  subtitulo: 'Gestante',
-                  iniciais: 'GE',
-                  altFoto: 'Foto da gestante',
+                  name: 'Gestante',
+                  subtitle: 'Gestante',
+                  initials: 'GE',
+                  photoAlt: 'Foto da gestante',
               };
     }
 
-    const iniciais = userData.name
+    const initials = userData.name
         .split(' ')
         .map((word) => word.charAt(0))
         .slice(0, 2)
@@ -64,10 +59,10 @@ export function getUserDisplayInfo(
         .toUpperCase();
 
     return {
-        nome: userData.name,
-        subtitulo: tipoEdicao === 'Enfermeira' ? 'Enfermeira Obstetra' : 'Gestante',
-        iniciais,
-        altFoto: `Foto ${tipoEdicao === 'Enfermeira' ? 'da enfermeira' : 'da gestante'}`,
+        name: userData.name,
+        subtitle: userType === 'NURSE' ? 'Enfermeira Obstetra' : 'Gestante',
+        initials,
+        photoAlt: `Foto ${userType === 'NURSE' ? 'da enfermeira' : 'da gestante'}`,
         imageUrl: userData.imageUrl,
     };
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { BackButton } from '@/components/backButton';
+import { BackButton } from '@/components/BackButton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { api } from '@/lib/axios';

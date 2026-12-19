@@ -1,6 +1,6 @@
 'use client';
 
-import { BackButton } from '@/components/backButton';
+import { BackButton } from '@/components/BackButton';
 import { api } from '@/lib/axios';
 import { asAxiosError } from '@/types/axios-error';
 import { getUserInitials } from '@/utils/getUserInitials';
@@ -41,7 +41,7 @@ type EducationalContent = {
     links?: LinkItem[];
 };
 
-export default function EducationalContentDetail() {
+export function EducationalContentDetails() {
     const params = useParams();
     const id = (params?.id as string) || '';
     const [item, setItem] = useState<EducationalContent | null>(null);
@@ -72,7 +72,6 @@ export default function EducationalContentDetail() {
                 if (!mounted) return;
                 setItem(res.data);
 
-                // Buscar autor
                 if (res.data.userId) {
                     try {
                         const authorRes = await api.get(`/users/${res.data.userId}`);

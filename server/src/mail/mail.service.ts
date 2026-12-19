@@ -39,7 +39,9 @@ export class MailService {
             this.logger.log(`E-mail de redefinição de senha enviado para: ${email}`);
         } catch (error) {
             this.logger.error(`Erro ao enviar e-mail para ${email}:`, error);
-            throw new Error(`Falha ao enviar e-mail de redefinição de senha: ${error.message}`);
+            throw new Error(
+                `Falha ao enviar e-mail de redefinição de senha: ${(error as Error).message}`
+            );
         }
     }
 
@@ -48,7 +50,7 @@ export class MailService {
         const frontendUrl = this.configService.get<string>('FRONTEND_URL', 'http://localhost:3000');
         const loginUrl = `${frontendUrl}/login`;
 
-        const roleTranslation = {
+        const roleTranslation: Record<string, string> = {
             PATIENT: 'Paciente',
             NURSE: 'Enfermeira',
             ADMIN: 'Administrador',
@@ -76,7 +78,7 @@ export class MailService {
             this.logger.log(`E-mail de boas-vindas enviado para: ${email} (template: ${template})`);
         } catch (error) {
             this.logger.error(`Erro ao enviar e-mail para ${email}:`, error);
-            throw new Error(`Falha ao enviar e-mail de boas-vindas: ${error.message}`);
+            throw new Error(`Falha ao enviar e-mail de boas-vindas: ${(error as Error).message}`);
         }
     }
 
@@ -100,7 +102,7 @@ export class MailService {
             this.logger.log(`E-mail de confirmação de consulta enviado para: ${email}`);
         } catch (error) {
             this.logger.error(`Erro ao enviar e-mail para ${email}:`, error);
-            throw new Error(`Falha ao enviar e-mail de confirmação: ${error.message}`);
+            throw new Error(`Falha ao enviar e-mail de confirmação: ${(error as Error).message}`);
         }
     }
 
@@ -125,7 +127,7 @@ export class MailService {
             this.logger.log(`E-mail de cancelamento de consulta enviado para: ${email}`);
         } catch (error) {
             this.logger.error(`Erro ao enviar e-mail para ${email}:`, error);
-            throw new Error(`Falha ao enviar e-mail de cancelamento: ${error.message}`);
+            throw new Error(`Falha ao enviar e-mail de cancelamento: ${(error as Error).message}`);
         }
     }
 
@@ -170,7 +172,7 @@ export class MailService {
             );
         } catch (error) {
             this.logger.error(`Erro ao enviar e-mail de lembrete para ${email}:`, error);
-            throw new Error(`Falha ao enviar e-mail de lembrete: ${error.message}`);
+            throw new Error(`Falha ao enviar e-mail de lembrete: ${(error as Error).message}`);
         }
     }
 
@@ -235,7 +237,7 @@ export class MailService {
             this.logger.log(`E-mail de atualização de consulta enviado para paciente: ${email}`);
         } catch (error) {
             this.logger.error(`Erro ao enviar e-mail para ${email}:`, error);
-            throw new Error(`Falha ao enviar e-mail de atualização: ${error.message}`);
+            throw new Error(`Falha ao enviar e-mail de atualização: ${(error as Error).message}`);
         }
     }
 
@@ -295,18 +297,23 @@ export class MailService {
                     changesList,
                     updatedByText,
                     updatedBy,
-                    dashboardUrl: `${frontendUrl}/enfermeira/calendario`,
+                    dashboardUrl: `${frontendUrl}/calendario`,
                 },
             });
 
             this.logger.log(`E-mail de atualização de consulta enviado para enfermeira: ${email}`);
         } catch (error) {
             this.logger.error(`Erro ao enviar e-mail para ${email}:`, error);
-            throw new Error(`Falha ao enviar e-mail de atualização: ${error.message}`);
+            throw new Error(`Falha ao enviar e-mail de atualização: ${(error as Error).message}`);
         }
     }
 
-    async sendEmail(to: string, subject: string, template: string, context: any): Promise<void> {
+    async sendEmail(
+        to: string,
+        subject: string,
+        template: string,
+        context: Record<string, unknown>
+    ): Promise<void> {
         try {
             await this.mailerService.sendMail({
                 to,
@@ -318,7 +325,7 @@ export class MailService {
             this.logger.log(`E-mail customizado enviado para: ${to} (template: ${template})`);
         } catch (error) {
             this.logger.error(`Erro ao enviar e-mail para ${to}:`, error);
-            throw new Error(`Falha ao enviar e-mail: ${error.message}`);
+            throw new Error(`Falha ao enviar e-mail: ${(error as Error).message}`);
         }
     }
 
@@ -341,7 +348,7 @@ export class MailService {
             this.logger.log(`E-mail de aprovação de enfermeira enviado para: ${email}`);
         } catch (error) {
             this.logger.error(`Erro ao enviar e-mail de aprovação para ${email}:`, error);
-            throw new Error(`Falha ao enviar e-mail de aprovação: ${error.message}`);
+            throw new Error(`Falha ao enviar e-mail de aprovação: ${(error as Error).message}`);
         }
     }
 
@@ -361,7 +368,7 @@ export class MailService {
             this.logger.log(`E-mail de rejeição de enfermeira enviado para: ${email}`);
         } catch (error) {
             this.logger.error(`Erro ao enviar e-mail de rejeição para ${email}:`, error);
-            throw new Error(`Falha ao enviar e-mail de rejeição: ${error.message}`);
+            throw new Error(`Falha ao enviar e-mail de rejeição: ${(error as Error).message}`);
         }
     }
 
@@ -381,7 +388,7 @@ export class MailService {
             this.logger.log(`E-mail de desassociação de enfermeira enviado para: ${email}`);
         } catch (error) {
             this.logger.error(`Erro ao enviar e-mail de desassociação para ${email}:`, error);
-            throw new Error(`Falha ao enviar e-mail de desassociação: ${error.message}`);
+            throw new Error(`Falha ao enviar e-mail de desassociação: ${(error as Error).message}`);
         }
     }
 
@@ -414,7 +421,9 @@ export class MailService {
             );
         } catch (error) {
             this.logger.error(`Erro ao enviar e-mail para ${email}:`, error);
-            throw new Error(`Falha ao enviar e-mail de criação de paciente: ${error.message}`);
+            throw new Error(
+                `Falha ao enviar e-mail de criação de paciente: ${(error as Error).message}`
+            );
         }
     }
 
@@ -445,7 +454,7 @@ export class MailService {
             );
         } catch (error) {
             this.logger.error(`Erro ao enviar e-mail de avaliação para ${email}:`, error);
-            throw new Error(`Falha ao enviar e-mail de avaliação: ${error.message}`);
+            throw new Error(`Falha ao enviar e-mail de avaliação: ${(error as Error).message}`);
         }
     }
 }

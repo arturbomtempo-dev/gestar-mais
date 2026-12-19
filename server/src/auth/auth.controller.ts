@@ -6,6 +6,7 @@ import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { Public } from './public.decorator';
+import type { AuthenticatedRequest } from './interfaces/authenticated-request.interface';
 
 @ApiTags('Autenticação')
 @Controller('auth')
@@ -23,14 +24,14 @@ export class AuthController {
     @ApiBody({
         type: LoginDto,
         examples: {
-            paciente: {
+            patient: {
                 summary: 'Login como Paciente',
                 value: {
                     email: 'paciente@example.com',
                     password: 'senha123',
                 },
             },
-            enfermeira: {
+            nurse: {
                 summary: 'Login como Enfermeira',
                 value: {
                     email: 'enfermeira@example.com',
@@ -122,7 +123,7 @@ export class AuthController {
         status: 401,
         description: 'Não autenticado (token inválido ou ausente).',
     })
-    me(@Request() req: any) {
+    me(@Request() req: AuthenticatedRequest) {
         const user = req.user;
 
         if (!user) {
@@ -152,13 +153,13 @@ export class AuthController {
     @ApiBody({
         type: ForgotPasswordDto,
         examples: {
-            paciente: {
+            patient: {
                 summary: 'Paciente esqueceu a senha',
                 value: {
                     email: 'paciente@example.com',
                 },
             },
-            enfermeira: {
+            nurse: {
                 summary: 'Enfermeira esqueceu a senha',
                 value: {
                     email: 'enfermeira@example.com',
@@ -196,7 +197,7 @@ export class AuthController {
     @ApiBody({
         type: ResetPasswordDto,
         examples: {
-            exemplo: {
+            example: {
                 summary: 'Redefinir senha',
                 value: {
                     token: 'a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6',

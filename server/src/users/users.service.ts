@@ -6,10 +6,13 @@ import {
     NotFoundException,
 } from '@nestjs/common';
 import bcrypt from 'bcrypt';
+import { randomInt } from 'crypto';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { Prisma } from '@prisma/client';
+import type { User as PrismaUser } from '@prisma/client';
 import { User } from './entities/user.entity';
 
 @Injectable()
@@ -20,10 +23,10 @@ export class UsersService {
     ) {}
 
     async create(
-        createUserDto: CreateUserDto & { imageUrl?: string },
+        createUserDto: Omit<CreateUserDto, 'password'> & { password?: string; imageUrl?: string },
         options?: { createdBy?: 'nurse'; creatorName?: string }
     ) {
-        if ((createUserDto as any).bio !== undefined && createUserDto.role !== 'NURSE') {
+        if (createUserDto.bio !== undefined && createUserDto.role !== 'NURSE') {
             throw new ForbiddenException('Only users with role NURSE can have a bio');
         }
 
@@ -44,13 +47,12 @@ export class UsersService {
 
         const status = createUserDto.role === 'NURSE' ? 'PENDING' : 'APPROVED';
 
-        // If created by a nurse and no password provided, generate a secure random password
         let generatedPassword: string | undefined = undefined;
         if (options?.createdBy === 'nurse' && !createUserDto.password) {
             generatedPassword = this.generateRandomPassword(12);
         }
 
-        const passwordToHash = generatedPassword ?? (createUserDto.password as string | undefined);
+        const passwordToHash = generatedPassword ?? createUserDto.password;
         if (!passwordToHash) {
             throw new BadRequestException('Password is required');
         }
@@ -67,7 +69,6 @@ export class UsersService {
 
         try {
             if (options?.createdBy === 'nurse') {
-                // Send a special email informing the patient that a nurse created the account and providing credentials
                 await this.mailService.sendPatientCreatedByNurseEmail({
                     email: newUser.email,
                     patientName: newUser.name,
@@ -95,21 +96,22 @@ export class UsersService {
         const specials = '!@#$%^&*()-_=+[]{};:,.<>?';
         const all = letters + numbers + specials;
 
-        // ensure at least one of each
-        let password = '';
-        password += letters[Math.floor(Math.random() * letters.length)];
-        password += numbers[Math.floor(Math.random() * numbers.length)];
-        password += specials[Math.floor(Math.random() * specials.length)];
+        const characters = [
+            letters[randomInt(letters.length)],
+            numbers[randomInt(numbers.length)],
+            specials[randomInt(specials.length)],
+        ];
 
-        for (let i = password.length; i < length; i++) {
-            password += all[Math.floor(Math.random() * all.length)];
+        while (characters.length < length) {
+            characters.push(all[randomInt(all.length)]);
         }
 
-        // shuffle
-        return password
-            .split('')
-            .sort(() => 0.5 - Math.random())
-            .join('');
+        for (let i = characters.length - 1; i > 0; i--) {
+            const j = randomInt(i + 1);
+            [characters[i], characters[j]] = [characters[j], characters[i]];
+        }
+
+        return characters.join('');
     }
 
     findAll() {
@@ -138,7 +140,6 @@ export class UsersService {
 
         if (!user) return null;
 
-        // Se for enfermeira, mapeia os serviços
         if (user.role === 'NURSE') {
             return {
                 ...user,
@@ -199,8 +200,11 @@ export class UsersService {
             );
     }
 
-    async update(user: User, updateUserDto: UpdateUserDto & { imageUrl?: string }): Promise<any> {
-        const userEntity = Object.assign(new User(), user) as User;
+    async update(
+        user: PrismaUser,
+        updateUserDto: UpdateUserDto & { imageUrl?: string }
+    ): Promise<Omit<PrismaUser, 'password'>> {
+        const userEntity = Object.assign(new User(), user);
 
         const id = userEntity.id;
         const existingUser = await this.prismaService.user.findUnique({
@@ -211,34 +215,35 @@ export class UsersService {
             throw new NotFoundException(`User with ID ${id} not found`);
         }
 
-        const updateData = { ...updateUserDto };
+        const { birthDate: rawBirthDate, ...updateFields } = updateUserDto;
+        const updateData: Prisma.UserUpdateInput = { ...updateFields };
 
-        if (updateUserDto.imageUrl) {
-            (updateData as any).imageUrl = updateUserDto.imageUrl;
-        }
-
-        if (updateData.email && updateData.email !== existingUser.email) {
+        if (updateFields.email && updateFields.email !== existingUser.email) {
             const emailExists = await this.prismaService.user.findUnique({
-                where: { email: updateData.email },
+                where: { email: updateFields.email },
             });
             if (emailExists) {
                 throw new ConflictException('Email already in use');
             }
         }
 
-        if (updateData.cpf && updateData.cpf !== existingUser.cpf) {
+        if (updateFields.cpf && updateFields.cpf !== existingUser.cpf) {
             const cpfExists = await this.prismaService.user.findUnique({
-                where: { cpf: updateData.cpf },
+                where: { cpf: updateFields.cpf },
             });
             if (cpfExists) {
                 throw new ConflictException('CPF already in use');
             }
         }
 
-        if (userEntity.isNurse() && updateData.coren && updateData.coren !== existingUser.coren) {
+        if (
+            userEntity.isNurse() &&
+            updateFields.coren &&
+            updateFields.coren !== existingUser.coren
+        ) {
             const corenExists = await this.prismaService.user.findFirst({
                 where: {
-                    coren: updateData.coren,
+                    coren: updateFields.coren,
                     NOT: { id },
                 },
             });
@@ -247,8 +252,8 @@ export class UsersService {
             }
         }
 
-        if (userEntity.isPatient() && updateData.birthDate) {
-            const birthDate = new Date(updateData.birthDate);
+        if (userEntity.isPatient() && rawBirthDate) {
+            const birthDate = new Date(rawBirthDate);
             const minBirthDate = new Date();
             minBirthDate.setFullYear(minBirthDate.getFullYear() - 10);
 
@@ -256,39 +261,35 @@ export class UsersService {
                 throw new BadRequestException('Patient must be at least 10 years old');
             }
 
-            (updateData as any).birthDate = birthDate;
+            updateData.birthDate = birthDate;
         }
 
-        if (userEntity.isPatient() && updateData.coren) {
+        if (userEntity.isPatient() && updateFields.coren) {
             throw new ForbiddenException('Patients cannot edit COREN');
         }
 
-        if (userEntity.isNurse() && updateData.birthDate) {
+        if (userEntity.isNurse() && rawBirthDate) {
             throw new ForbiddenException('Nurses cannot edit birth date');
         }
 
-        if (!userEntity.isNurse() && updateData.bio) {
+        if (!userEntity.isNurse() && updateFields.bio) {
             throw new ForbiddenException('Only nurses can have bio');
         }
 
-        if (updateData.password) {
-            (updateData as any).password = bcrypt.hashSync(updateData.password, 10);
+        if (updateFields.password) {
+            updateData.password = bcrypt.hashSync(updateFields.password, 10);
         }
 
-        try {
-            const updatedUser = await this.prismaService.user.update({
-                where: { id },
-                data: {
-                    ...updateData,
-                    updatedAt: new Date(),
-                },
-            });
+        const updatedUser = await this.prismaService.user.update({
+            where: { id },
+            data: {
+                ...updateData,
+                updatedAt: new Date(),
+            },
+        });
 
-            const { password: _, ...userWithoutPassword } = updatedUser;
-            return userWithoutPassword;
-        } catch (error) {
-            throw error;
-        }
+        const { password: _, ...userWithoutPassword } = updatedUser;
+        return userWithoutPassword;
     }
 
     async remove(id: string): Promise<void> {

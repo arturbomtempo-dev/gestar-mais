@@ -4,7 +4,7 @@ import { api } from '@/lib/axios';
 import { getUserInitials } from '@/utils/getUserInitials';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
-import RatingStars from '@/components/RatingStars';
+import { RatingStars } from '@/components/RatingStars';
 
 type RatingCardProps = {
     rating: Rating;

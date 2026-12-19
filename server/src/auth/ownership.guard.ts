@@ -20,7 +20,8 @@ export class OwnershipGuard implements CanActivate {
             return true;
         }
 
-        const resourceOwnerId = request.params[ownershipParam] || request.body[ownershipParam];
+        const body = request.body as Record<string, string | undefined> | undefined;
+        const resourceOwnerId = request.params[ownershipParam] || body?.[ownershipParam];
 
         if (!resourceOwnerId) {
             throw new ForbiddenException('Resource owner ID not found.');

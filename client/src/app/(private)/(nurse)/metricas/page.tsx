@@ -178,7 +178,6 @@ export default function RatingReportPage() {
 
     return (
         <div className="container mx-auto px-4 py-8">
-            {/* Seleção de Período */}
             <div className="mb-8 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                 <h2 className="mb-4 text-xl font-semibold text-gray-900">Filtrar por Período</h2>
                 <p className="mb-4 text-sm text-gray-600">
@@ -218,7 +217,6 @@ export default function RatingReportPage() {
                 </div>
             </div>
 
-            {/* Estado Vazio - Nenhuma métrica encontrada */}
             {hasSearched && metrics && metrics.summary.totalRatings === 0 && (
                 <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 py-16">
                     <AlertCircle className="mb-4 h-16 w-16 text-gray-400" />
@@ -233,8 +231,6 @@ export default function RatingReportPage() {
                 </div>
             )}
 
-            {/* Métricas */}
-            {/* Se houver métricas de atividade E avaliações, mostrar primeiro */}
             {activityMetrics && metrics && metrics.summary.totalRatings > 0 && (
                 <>
                     <div className="mb-8">
@@ -246,7 +242,6 @@ export default function RatingReportPage() {
                         </p>
                     </div>
 
-                    {/* Cards resumo atividade */}
                     <div className="mb-8 grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                             <p className="text-sm text-gray-600">Total de Horas Trabalhadas</p>
@@ -265,7 +260,6 @@ export default function RatingReportPage() {
                         </div>
                     </div>
 
-                    {/* Gráfico Horas Trabalhadas */}
                     <div className="mb-8 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                         <div className="mb-6">
                             <h3 className="text-lg font-semibold text-gray-900">
@@ -297,7 +291,6 @@ export default function RatingReportPage() {
                         </ResponsiveContainer>
                     </div>
 
-                    {/* Pie e Barra por Serviço */}
                     <div className="mb-8 grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                             <h3 className="text-lg font-semibold text-gray-900">
@@ -374,7 +367,6 @@ export default function RatingReportPage() {
                         </p>
                     </div>
 
-                    {/* Cards de Resumo */}
                     <div className="mb-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
                         <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                             <p className="text-sm text-gray-600">Média Geral</p>
@@ -409,7 +401,6 @@ export default function RatingReportPage() {
                         </div>
                     </div>
 
-                    {/* Gráfico de Evolução de Notas */}
                     <div className="mb-8 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                         <div className="mb-6">
                             <h3 className="text-lg font-semibold text-gray-900">
@@ -454,7 +445,6 @@ export default function RatingReportPage() {
                         </ResponsiveContainer>
                     </div>
 
-                    {/* Gráfico de Número de Avaliações */}
                     <div className="mb-8 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                         <div className="mb-6">
                             <h3 className="text-lg font-semibold text-gray-900">

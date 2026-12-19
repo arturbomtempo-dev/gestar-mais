@@ -10,7 +10,6 @@ interface NavigationContextType {
     navigateToPage: (href: string) => void;
 }
 
-// Context para controlar loading globalmente
 const NavigationContext = createContext<NavigationContextType>({
     isNavigating: false,
     startNavigation: () => {},
@@ -26,7 +25,6 @@ export function useNavigation() {
     return context;
 }
 
-// Hook para navegação inteligente (sem loading se já estiver na página)
 export function useSmartNavigation() {
     const { startNavigation } = useNavigation();
     const pathname = usePathname();
@@ -35,7 +33,6 @@ export function useSmartNavigation() {
     const handleNavigation = (e: React.MouseEvent, targetHref: string) => {
         e.preventDefault();
 
-        // Se já estiver na página de destino, não faz nada
         if (pathname === targetHref) {
             return;
         }
@@ -45,7 +42,6 @@ export function useSmartNavigation() {
     };
 
     const navigateTo = (targetHref: string) => {
-        // Se já estiver na página de destino, não faz nada
         if (pathname === targetHref) {
             return;
         }

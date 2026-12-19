@@ -1,25 +1,26 @@
+import type { UserType } from '@/types/user-type';
 import { z } from 'zod';
 
-const validation_register_send = z.object({
-    nome: z.string().min(3, 'Nome deve ter pelo menos 3 caracteres.'),
-    CPF: z.string().length(11, 'CPF deve ter exatamente 11 caracteres.'),
-    telefone: z.string().length(11, 'Telefone deve ter exatamente 11 dígitos.'),
-    CEP: z.string().length(8, 'CEP deve ter exatamente 8 dígitos.'),
-    cidade: z.string().min(3, 'Cidade deve ter pelo menos 3 caracteres.'),
-    logradouro: z.string().min(5, 'Logradouro deve ter pelo menos 5 caracteres.'),
-    numero: z.string().min(1, 'Campo de número deve ser preenchido.'),
-    complemento: z.string().optional(),
-    bairro: z.string().min(3, 'Bairro deve ter pelo menos 3 caracteres.'),
+const baseRegisterSchema = z.object({
+    name: z.string().min(3, 'Nome deve ter pelo menos 3 caracteres.'),
+    cpf: z.string().length(11, 'CPF deve ter exatamente 11 caracteres.'),
+    phone: z.string().length(11, 'Telefone deve ter exatamente 11 dígitos.'),
+    cep: z.string().length(8, 'CEP deve ter exatamente 8 dígitos.'),
+    city: z.string().min(3, 'Cidade deve ter pelo menos 3 caracteres.'),
+    street: z.string().min(5, 'Logradouro deve ter pelo menos 5 caracteres.'),
+    number: z.string().min(1, 'Campo de número deve ser preenchido.'),
+    complement: z.string().optional(),
+    neighborhood: z.string().min(3, 'Bairro deve ter pelo menos 3 caracteres.'),
     email: z.email('Deve ser um email válido.'),
-    confirmarEmail: z.email('Deve ser um email válido.'),
-    senha: z
+    confirmEmail: z.email('Deve ser um email válido.'),
+    password: z
         .string()
         .min(8, 'Senha deve ter pelo menos 8 caracteres.')
         .regex(
             /^(?=.*[A-Za-z])(?=.*\d)(?=.*[\W_]).*$/,
             'Senha deve conter no minimo 8 caracteres com letra, número e caractere especial'
         ),
-    confirmarSenha: z
+    confirmPassword: z
         .string()
         .min(8, 'Senha deve ter pelo menos 8 caracteres.')
         .regex(
@@ -27,9 +28,9 @@ const validation_register_send = z.object({
             'Senha deve conter no minimo 8 caracteres com letra, número e caractere especial'
         ),
 });
-const validation_register_paciente = validation_register_send
+const patientRegisterSchema = baseRegisterSchema
     .extend({
-        dataNascimento: z
+        birthDate: z
             .string()
             .min(1, 'Data de nascimento deve ser preenchida.')
             .refine((date) => {
@@ -37,16 +38,16 @@ const validation_register_paciente = validation_register_send
                 return dateObj <= new Date();
             }, 'Data de nascimento não pode ser uma data futura.'),
     })
-    .refine((data) => data.email === data.confirmarEmail, {
+    .refine((data) => data.email === data.confirmEmail, {
         message: 'Os emails não coincidem.',
-        path: ['confirmarEmail'],
+        path: ['confirmEmail'],
     })
-    .refine((data) => data.senha === data.confirmarSenha, {
+    .refine((data) => data.password === data.confirmPassword, {
         message: 'As senhas não coincidem.',
-        path: ['confirmarSenha'],
+        path: ['confirmPassword'],
     });
 
-const validation_register_enfermeira = validation_register_send
+const nurseRegisterSchema = baseRegisterSchema
     .extend({
         coren: z
             .string()
@@ -55,46 +56,42 @@ const validation_register_enfermeira = validation_register_send
                 'Formato de COREN inválido. Esperado: COREN-UF-XXXXX'
             ),
     })
-    .refine((data) => data.email === data.confirmarEmail, {
+    .refine((data) => data.email === data.confirmEmail, {
         message: 'Os emails não coincidem.',
-        path: ['confirmarEmail'],
+        path: ['confirmEmail'],
     })
-    .refine((data) => data.senha === data.confirmarSenha, {
+    .refine((data) => data.password === data.confirmPassword, {
         message: 'As senhas não coincidem.',
-        path: ['confirmarSenha'],
+        path: ['confirmPassword'],
     });
 
-// For the nurse-created patient flow we want a schema that does not require senha/confirmarSenha
-const validation_register_paciente_nurse = validation_register_paciente.omit({
-    senha: true,
-    confirmarSenha: true,
+const nurseCreatedPatientRegisterSchema = patientRegisterSchema.omit({
+    password: true,
+    confirmPassword: true,
 });
 
-export const getValidationSchema = (
-    tipoCadastro: 'Enfermeira' | 'Paciente',
-    createdByNurse = false
-) => {
-    if (tipoCadastro === 'Paciente') {
-        return createdByNurse ? validation_register_paciente_nurse : validation_register_paciente;
+export const getValidationSchema = (userType: UserType, createdByNurse = false) => {
+    if (userType === 'PATIENT') {
+        return createdByNurse ? nurseCreatedPatientRegisterSchema : patientRegisterSchema;
     }
 
-    return validation_register_enfermeira;
+    return nurseRegisterSchema;
 };
 
-export const default_values_register_send = {
-    nome: '',
-    dataNascimento: '',
+export const registerDefaultValues = {
+    name: '',
+    birthDate: '',
     coren: '',
-    CPF: '',
-    telefone: '',
-    CEP: '',
-    cidade: '',
-    logradouro: '',
-    numero: '',
-    complemento: '',
-    bairro: '',
+    cpf: '',
+    phone: '',
+    cep: '',
+    city: '',
+    street: '',
+    number: '',
+    complement: '',
+    neighborhood: '',
     email: '',
-    confirmarEmail: '',
-    senha: '',
-    confirmarSenha: '',
+    confirmEmail: '',
+    password: '',
+    confirmPassword: '',
 };

@@ -38,6 +38,7 @@ import { CreateUserByNurseDto } from './dto/create-user-by-nurse.dto';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UsersService } from './users.service';
+import type { AuthenticatedRequest } from '../auth/interfaces/authenticated-request.interface';
 
 @ApiTags('Usuários')
 @Controller('users')
@@ -165,8 +166,8 @@ export class UsersController {
     })
     async createByNurse(
         @Body() createUserDto: CreateUserByNurseDto,
-        @UploadedFile() file?: Express.Multer.File,
-        @Request() req?: any
+        @UploadedFile() file: Express.Multer.File | undefined,
+        @Request() req: AuthenticatedRequest
     ) {
         let imageUrl: string | undefined;
 
@@ -176,9 +177,10 @@ export class UsersController {
 
         const creatorName = req?.user?.name || 'Enfermeira';
 
-        // Ensure role is PATIENT when created by nurse unless explicitly provided.
-        // Build a payload object that matches CreateUserDto shape so typing stays safe.
-        const payload: any = {
+        const payload: Omit<CreateUserDto, 'password'> & {
+            password?: string;
+            imageUrl?: string;
+        } = {
             name: createUserDto.name,
             cpf: createUserDto.cpf,
             email: createUserDto.email,
@@ -250,7 +252,7 @@ export class UsersController {
     })
     @ApiResponse({ status: 200, description: 'Dados do usuário' })
     @ApiResponse({ status: 404, description: 'Usuário não encontrado' })
-    findOne(@Param('id') id: string, @Request() req: any) {
+    findOne(@Param('id') id: string) {
         return this.usersService.findOne(id);
     }
 
@@ -293,14 +295,14 @@ export class UsersController {
     async update(
         @Param('id') id: string,
         @Body() updateUserDto: UpdateUserDto,
-        @Request() req: any,
+        @Request() req: AuthenticatedRequest,
         @UploadedFile() file?: Express.Multer.File
     ) {
         if (req.user.role !== 'ADMIN' && req.user.id !== id) {
             throw new ForbiddenException('You can only edit your own profile');
         }
 
-        if (updateUserDto && (updateUserDto as any).bio !== undefined) {
+        if (updateUserDto?.bio !== undefined) {
             if (req.user.role !== 'NURSE' && req.user.role !== 'ADMIN') {
                 throw new ForbiddenException('Only nurses or admins can set or edit the bio');
             }
@@ -346,7 +348,7 @@ export class UsersController {
         },
     })
     @ApiResponse({ status: 403, description: 'Apenas admins podem acessar esta rota' })
-    async getAllNurses(@Request() req: any) {
+    async getAllNurses(@Request() req: AuthenticatedRequest) {
         if (req.user.role !== 'ADMIN') {
             throw new ForbiddenException('Only admins can access this route');
         }
@@ -381,7 +383,7 @@ export class UsersController {
     @ApiResponse({ status: 400, description: 'Usuário não é uma enfermeira' })
     @ApiResponse({ status: 403, description: 'Apenas admins podem aprovar enfermeiras' })
     @ApiResponse({ status: 404, description: 'Enfermeira não encontrada' })
-    async approveNurse(@Param('id') id: string, @Request() req: any) {
+    async approveNurse(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
         if (req.user.role !== 'ADMIN') {
             throw new ForbiddenException('Only admins can approve nurses');
         }
@@ -416,7 +418,7 @@ export class UsersController {
     @ApiResponse({ status: 400, description: 'Usuário não é uma enfermeira' })
     @ApiResponse({ status: 403, description: 'Apenas admins podem rejeitar enfermeiras' })
     @ApiResponse({ status: 404, description: 'Enfermeira não encontrada' })
-    async rejectNurse(@Param('id') id: string, @Request() req: any) {
+    async rejectNurse(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
         if (req.user.role !== 'ADMIN') {
             throw new ForbiddenException('Only admins can reject nurses');
         }
@@ -454,7 +456,7 @@ export class UsersController {
     })
     @ApiResponse({ status: 403, description: 'Apenas a própria enfermeira pode se desassociar' })
     @ApiResponse({ status: 404, description: 'Enfermeira não encontrada' })
-    async deactivateNurse(@Param('id') id: string, @Request() req: any) {
+    async deactivateNurse(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
         if (req.user.role !== 'NURSE' || req.user.id !== id) {
             throw new ForbiddenException('You can only deactivate your own account');
         }
@@ -515,7 +517,7 @@ export class UsersController {
             'Você só pode acessar seus próprios horários ou apenas enfermeiras têm horários',
     })
     @ApiResponse({ status: 404, description: 'Usuário não encontrado' })
-    async getUserSchedules(@Param('id') id: string, @Request() req: any) {
+    async getUserSchedules(@Param('id') id: string) {
         const user = await this.usersService.findOne(id);
         if (!user) {
             throw new NotFoundException('User not found');
@@ -539,7 +541,7 @@ export class UsersController {
         description: 'ID da enfermeira',
         example: '123e4567-e89b-12d3-a456-426614174001',
     })
-    async getUserServices(@Param('id') id: string, @Request() req: any) {
+    async getUserServices(@Param('id') id: string) {
         const user = await this.usersService.findOne(id);
         if (!user) {
             throw new NotFoundException('User not found');

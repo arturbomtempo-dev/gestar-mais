@@ -1,5 +1,5 @@
-import ServiceModal from '@/app/(public)/servicos/_components/serviceModal';
-import { SelecionarHorarios } from '@/components/selecionarHorarios';
+import { ServiceModal } from '@/app/(public)/servicos/_components/ServiceModal';
+import { ScheduleSelector } from '@/components/ScheduleSelector';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -86,7 +86,7 @@ export function NurseProfileModal({ nurse }: NurseProfileModal) {
                             </div>
 
                             <div className="mt-4 sm:mt-auto mx-auto">
-                                <SelecionarHorarios
+                                <ScheduleSelector
                                     viewMode={true}
                                     selectedNurseId={nurse.id}
                                     nurseName={nurse.name}
@@ -150,7 +150,6 @@ export function NurseProfileModal({ nurse }: NurseProfileModal) {
                 </DialogFooter>
             </DialogContent>
 
-            {/* Modal do Serviço */}
             {selectedServiceId && (
                 <ServiceModal
                     isOpen={isServiceModalOpen}

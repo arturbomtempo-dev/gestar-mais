@@ -56,7 +56,7 @@ export class CategoriesController {
                     name: 'Pós-Natal',
                 },
             },
-            pediatria: {
+            pediatrics: {
                 summary: 'Categoria Pediatria',
                 value: {
                     name: 'Pediatria',
@@ -180,7 +180,7 @@ export class CategoriesController {
     @ApiBody({
         type: UpdateCategoryDto,
         examples: {
-            atualizarNome: {
+            updateName: {
                 summary: 'Atualizar nome da categoria',
                 value: {
                     name: 'Pré-Natal e Gestação',

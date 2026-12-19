@@ -55,7 +55,7 @@ export class SchedulesService {
 
             return schedule;
         } catch (error) {
-            if (error.code === 'P2002') {
+            if ((error as { code?: string }).code === 'P2002') {
                 throw new BadRequestException('Já existe um horário para este dia e hora');
             }
             throw error;

@@ -8,15 +8,8 @@ interface ScheduleServiceButtonProps {
     className?: string;
 }
 
-export default function ScheduleServiceButton({
-    serviceId,
-    serviceName,
-    className = '',
-}: ScheduleServiceButtonProps) {
-    const handleScheduleClick = () => {
-        // TODO: Implementar lógica de agendamento
-        console.log(`Agendar serviço: ${serviceName} (ID: ${serviceId})`);
-    };
+export function ScheduleServiceButton({ className = '' }: ScheduleServiceButtonProps) {
+    const handleScheduleClick = () => {};
 
     return (
         <button

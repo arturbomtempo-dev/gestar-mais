@@ -1,7 +1,5 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
-import { useEffect, useState, useRef } from 'react';
 import { useNavigation } from '@/hooks/use-navigation';
 
 function LoadingSpinner() {
@@ -16,23 +14,11 @@ function LoadingSpinner() {
 }
 
 export function PageTransition({ children }: { children: React.ReactNode }) {
-    const pathname = usePathname();
-    const [displayChildren, setDisplayChildren] = useState(children);
-    const previousPathname = useRef(pathname);
-    const { isNavigating, finishNavigation } = useNavigation();
-
-    useEffect(() => {
-        if (previousPathname.current !== pathname) {
-            finishNavigation();
-
-            setDisplayChildren(children);
-            previousPathname.current = pathname;
-        }
-    }, [pathname, children, finishNavigation]);
+    const { isNavigating } = useNavigation();
 
     if (isNavigating) {
         return <LoadingSpinner />;
     }
 
-    return <>{displayChildren}</>;
+    return <>{children}</>;
 }

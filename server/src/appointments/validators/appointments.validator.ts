@@ -5,6 +5,7 @@ import {
     Injectable,
     NotFoundException,
 } from '@nestjs/common';
+import { Appointment, DayOfWeek, Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { UpdateAppointmentDto } from '../dto/update-appointment.dto';
 import {
@@ -127,7 +128,7 @@ export class AppointmentsValidator {
 
     async validateNurseSchedule(nurseId: string, dayOfWeek: string, startTime: string) {
         const schedules = await this.prisma.schedule.findMany({
-            where: { nurseId, dayOfWeek: dayOfWeek as any, isAvailable: true },
+            where: { nurseId, dayOfWeek: dayOfWeek as DayOfWeek, isAvailable: true },
         });
 
         if (schedules.length === 0) {
@@ -169,7 +170,7 @@ export class AppointmentsValidator {
         endTime: string
     ) {
         const schedules = await this.prisma.schedule.findMany({
-            where: { nurseId, dayOfWeek: dayOfWeek as any, isAvailable: true },
+            where: { nurseId, dayOfWeek: dayOfWeek as DayOfWeek, isAvailable: true },
         });
 
         const startMinutes = timeToMinutes(startTime);
@@ -210,7 +211,7 @@ export class AppointmentsValidator {
         const normalizedDate = new Date(date);
         normalizedDate.setHours(0, 0, 0, 0);
 
-        const where: any = {
+        const where: Prisma.AppointmentWhereInput = {
             nurseId,
             date: normalizedDate,
             status: { in: ['SCHEDULED', 'CONFIRMED'] },
@@ -243,7 +244,7 @@ export class AppointmentsValidator {
     }
 
     validateUpdatePermission(
-        appointment: any,
+        appointment: Appointment,
         userId: string,
         userRole: string
     ): {
@@ -263,7 +264,7 @@ export class AppointmentsValidator {
     }
 
     validateEditableStatus(
-        appointment: any,
+        appointment: Appointment,
         isNurse: boolean = false,
         isAdmin: boolean = false
     ): void {
@@ -333,7 +334,7 @@ export class AppointmentsValidator {
         return { duration: currentService.duration };
     }
 
-    validateConfirmation(appointment: any, userId: string): void {
+    validateConfirmation(appointment: Appointment, userId: string): void {
         if (appointment.patientId !== userId) {
             throw new ForbiddenException('Only the patient of this appointment can confirm it.');
         }
@@ -351,7 +352,6 @@ export class AppointmentsValidator {
         }
     }
 
-    // Validações para retornos
     async validateFollowUpEligibility(originAppointmentId: string) {
         const originAppointment = await this.prisma.appointment.findUnique({
             where: { id: originAppointmentId },
@@ -362,19 +362,16 @@ export class AppointmentsValidator {
             throw new NotFoundException('Consulta original não encontrada.');
         }
 
-        // Verificar se a consulta original foi completada
         if (originAppointment.status !== 'COMPLETED') {
             throw new BadRequestException(
                 'Apenas consultas finalizadas (COMPLETED) podem ter retornos agendados.'
             );
         }
 
-        // Verificar se já existe um retorno para esta consulta
         if (originAppointment.followUpAppointment) {
             throw new BadRequestException('Esta consulta já possui um retorno agendado.');
         }
 
-        // Verificar se a consulta foi realizada dentro dos últimos 30 dias
         const appointmentDate = new Date(originAppointment.date);
         const today = new Date();
         today.setHours(0, 0, 0, 0);
@@ -392,28 +389,14 @@ export class AppointmentsValidator {
         return originAppointment;
     }
 
-    async validateFollowUpPermission(
-        originAppointment: any,
+    validateFollowUpPermission(
+        originAppointment: Appointment,
         userId: string,
         userRole: string
-    ): Promise<boolean> {
-        console.log('🔍 Validando permissão para retorno:', {
-            originAppointmentId: originAppointment.id,
-            patientId: originAppointment.patientId,
-            nurseId: originAppointment.nurseId,
-            userId: userId,
-            userRole: userRole,
-        });
-
+    ): boolean {
         const isPatient = originAppointment.patientId === userId;
         const isNurse = originAppointment.nurseId === userId;
         const isAdmin = userRole === 'ADMIN';
-
-        console.log('🔍 Resultados da validação:', {
-            isPatient,
-            isNurse,
-            isAdmin,
-        });
 
         if (!isPatient && !isNurse && !isAdmin) {
             console.error('❌ Permissão negada para retorno');
@@ -422,7 +405,6 @@ export class AppointmentsValidator {
             );
         }
 
-        console.log('✅ Permissão concedida para retorno');
         return true;
     }
 }

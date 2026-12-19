@@ -1,8 +1,4 @@
-export enum UserRole {
-    ADMIN = 'ADMIN',
-    NURSE = 'NURSE',
-    PATIENT = 'PATIENT',
-}
+import { Roles } from '@prisma/client';
 
 export class User {
     public id: string;
@@ -13,7 +9,7 @@ export class User {
 
     public password: string;
 
-    public role: UserRole;
+    public role: Roles;
 
     public phone?: string;
 
@@ -28,14 +24,14 @@ export class User {
     public updatedAt?: Date;
 
     public isPatient(): boolean {
-        return this.role === UserRole.PATIENT;
+        return this.role === Roles.PATIENT;
     }
 
     public isNurse(): boolean {
-        return this.role === UserRole.NURSE;
+        return this.role === Roles.NURSE;
     }
 
     public isAdmin(): boolean {
-        return this.role === UserRole.ADMIN;
+        return this.role === Roles.ADMIN;
     }
 }

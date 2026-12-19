@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { RatingModal } from '@/components/calendar_components/rating/RatingModal';
+import { RatingModal } from '@/components/Calendar/RatingModal';
 import { Loader2 } from 'lucide-react';
 import { api } from '@/lib/axios';
 import { toast } from 'sonner';
 import { asAxiosError } from '@/types/axios-error';
 
-export default function AvaliarConsultaPage() {
+export default function RateAppointmentPage() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const appointmentId = searchParams.get('appointmentId');
@@ -27,19 +27,16 @@ export default function AvaliarConsultaPage() {
             return;
         }
 
-        // Buscar dados da consulta
         const fetchAppointment = async () => {
             try {
                 const response = await api.get(`/appointments/${appointmentId}`);
 
-                // Verificar se a consulta está completa
                 if (response.data.status !== 'COMPLETED') {
                     toast.error('Esta consulta ainda não foi concluída.');
                     router.push('/');
                     return;
                 }
 
-                // Verificar se já foi avaliada
                 try {
                     await api.get(`/rating/appointment/${appointmentId}`);
                     toast.info('Esta consulta já foi avaliada.');
@@ -47,7 +44,6 @@ export default function AvaliarConsultaPage() {
                     return;
                 } catch (error) {
                     const err = asAxiosError(error);
-                    // Se der 404, significa que não foi avaliada ainda (OK)
                     if (err.response?.status !== 404) {
                         throw error;
                     }

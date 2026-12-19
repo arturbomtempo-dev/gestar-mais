@@ -1,35 +1,33 @@
-export function convertFormDataToBackend(
-    formData: Record<string, unknown>,
-    tipoEdicao: 'Enfermeira' | 'Paciente'
-) {
+import type { UserType } from '@/types/user-type';
+export function convertFormDataToBackend(formData: Record<string, unknown>, userType: UserType) {
     const backendData: Record<string, unknown> = {};
 
-    if (formData.nome !== undefined) backendData.name = formData.nome;
-    if (formData.CPF !== undefined) backendData.cpf = formData.CPF;
-    if (formData.telefone !== undefined) backendData.phone = formData.telefone;
-    if (formData.CEP !== undefined) backendData.cep = formData.CEP;
-    if (formData.cidade !== undefined) backendData.city = formData.cidade;
-    if (formData.logradouro !== undefined) backendData.street = formData.logradouro;
-    if (formData.numero !== undefined) backendData.number = formData.numero;
-    if (formData.complemento !== undefined) backendData.complement = formData.complemento;
-    if (formData.bairro !== undefined) backendData.neighborhood = formData.bairro;
+    if (formData.name !== undefined) backendData.name = formData.name;
+    if (formData.cpf !== undefined) backendData.cpf = formData.cpf;
+    if (formData.phone !== undefined) backendData.phone = formData.phone;
+    if (formData.cep !== undefined) backendData.cep = formData.cep;
+    if (formData.city !== undefined) backendData.city = formData.city;
+    if (formData.street !== undefined) backendData.street = formData.street;
+    if (formData.number !== undefined) backendData.number = formData.number;
+    if (formData.complement !== undefined) backendData.complement = formData.complement;
+    if (formData.neighborhood !== undefined) backendData.neighborhood = formData.neighborhood;
     if (formData.email !== undefined) backendData.email = formData.email;
 
     if (
-        formData.senha &&
-        typeof formData.senha === 'string' &&
-        formData.senha.trim() !== '' &&
-        formData.senha !== '••••••••'
+        formData.password &&
+        typeof formData.password === 'string' &&
+        formData.password.trim() !== '' &&
+        formData.password !== '••••••••'
     ) {
-        backendData.password = formData.senha;
+        backendData.password = formData.password;
     }
 
-    if (tipoEdicao === 'Enfermeira') {
+    if (userType === 'NURSE') {
         if (formData.coren !== undefined) backendData.coren = formData.coren;
         if (formData.bio !== undefined) backendData.bio = formData.bio;
     } else {
-        if (formData.dataNascimento !== undefined) {
-            backendData.birthDate = formData.dataNascimento;
+        if (formData.birthDate !== undefined) {
+            backendData.birthDate = formData.birthDate;
         }
     }
 
@@ -39,14 +37,10 @@ export function convertFormDataToBackend(
 export function getChangedFields(
     originalData: Record<string, unknown>,
     currentData: Record<string, unknown>,
-    tipoEdicao: 'Enfermeira' | 'Paciente'
+    userType: UserType
 ) {
     const changedFields: Record<string, unknown> = {};
-    const backendData = convertFormDataToBackend(currentData, tipoEdicao);
-
-    console.log('getChangedFields - originalData:', originalData);
-    console.log('getChangedFields - currentData:', currentData);
-    console.log('getChangedFields - backendData:', backendData);
+    const backendData = convertFormDataToBackend(currentData, userType);
 
     const fieldsToCompare = [
         'name',
@@ -61,7 +55,7 @@ export function getChangedFields(
         'email',
     ];
 
-    if (tipoEdicao === 'Enfermeira') {
+    if (userType === 'NURSE') {
         fieldsToCompare.push('coren');
         fieldsToCompare.push('bio');
     } else {
@@ -81,15 +75,7 @@ export function getChangedFields(
             originalValue = originalValue.split('T')[0];
         }
 
-        console.log(`Comparando campo ${field}:`, {
-            original: originalValue,
-            novo: newValue,
-            saoIguais: originalValue === newValue,
-            novoEhUndefined: newValue === undefined,
-        });
-
         if (newValue !== undefined && originalValue !== newValue) {
-            console.log(`Campo ${field} foi alterado: ${originalValue} -> ${newValue}`);
             changedFields[field] = newValue;
         }
     });

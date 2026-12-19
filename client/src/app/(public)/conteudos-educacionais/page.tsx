@@ -2,7 +2,7 @@
 
 import { EducationContentCard } from '@/app/(public)/conteudos-educacionais/_components/EducationContentCard';
 import { EducationalContentHeader } from '@/app/(public)/conteudos-educacionais/_components/EducationalContentHeader';
-import EducationalContentRegistrationModal from '@/app/(public)/conteudos-educacionais/_components/createEducationalContentModal';
+import { EducationalContentRegistrationModal } from '@/app/(public)/conteudos-educacionais/_components/EducationalContentRegistrationModal';
 import { CategoryFilter } from '@/components/CategoryFilter';
 import {
     AlertDialog,
@@ -108,7 +108,6 @@ export default function EducationalContent() {
         };
     }, [user?.id, user?.role, loading]);
 
-    // Escutar eventos de criação de conteúdo para atualizar a lista
     useEffect(() => {
         const handleContentCreated = () => {
             fetchEducationalContents();
@@ -127,7 +126,6 @@ export default function EducationalContent() {
         <div className="min-h-screen bg-gray-50 pt-16 pl-0 sm:pt-0">
             <div className="p-4 sm:p-6 lg:p-8 pr-4 sm:pr-6 lg:pr-8">
                 <div className="mx-auto max-w-7xl w-full">
-                    {/* Header */}
                     <div className="mb-8">
                         <EducationalContentHeader
                             searchQuery={searchQuery}

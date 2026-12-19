@@ -15,6 +15,7 @@ import { RatingPeriodQueryDto } from './dto/rating-period-query.dto';
 import { MetricsService } from './metrics.service';
 
 import { RatingPeriodQueryDto as PeriodDto } from './dto/rating-period-query.dto';
+import type { AuthenticatedRequest } from '../auth/interfaces/authenticated-request.interface';
 
 @ApiTags('Métricas da Enfermeira')
 @Controller('metrics')
@@ -113,7 +114,7 @@ export class MetricsController {
     getNurseRatingMetrics(
         @Param('nurseId', ParseUUIDPipe) nurseId: string,
         @Query() query: RatingPeriodQueryDto,
-        @Req() req: any
+        @Req() req: AuthenticatedRequest
     ) {
         return this.metricsService.getNurseRatingMetrics(nurseId, query, req.user.id);
     }
@@ -150,7 +151,7 @@ export class MetricsController {
     getNurseActivityMetrics(
         @Param('nurseId', ParseUUIDPipe) nurseId: string,
         @Query() query: PeriodDto,
-        @Req() req: any
+        @Req() req: AuthenticatedRequest
     ) {
         return this.metricsService.getNurseActivityMetrics(nurseId, query, req.user.id);
     }

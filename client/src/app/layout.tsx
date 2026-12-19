@@ -1,5 +1,5 @@
 import { AppLayout } from '@/components/AppLayout';
-import BlipChat from '@/components/BlipChat';
+import { BlipChat } from '@/components/BlipChat';
 import { QueryProvider } from '@/providers/QueryProvider';
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';

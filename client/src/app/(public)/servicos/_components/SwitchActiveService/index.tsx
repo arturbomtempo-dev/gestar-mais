@@ -6,7 +6,7 @@ interface SwitchActiveServiceProps {
     disabled?: boolean;
 }
 
-export default function SwitchActiveService({
+export function SwitchActiveService({
     isActive,
     onToggle,
     disabled = false,
@@ -38,7 +38,6 @@ export default function SwitchActiveService({
                 aria-checked={isActive}
                 aria-label={isActive ? 'Desativar serviço' : 'Ativar serviço'}
             >
-                {/* Texto do estado */}
                 <span
                     className={`
                         absolute font-semibold transition-opacity duration-200 z-10
@@ -48,7 +47,6 @@ export default function SwitchActiveService({
                     {isActive ? 'Ativo' : 'Inativo'}
                 </span>
 
-                {/* Botão deslizante */}
                 <span
                     className={`
                         absolute top-1 inline-block rounded-full bg-white shadow-lg transform transition-transform duration-300 ease-in-out
