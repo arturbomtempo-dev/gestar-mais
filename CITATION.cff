@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it using the metadata from this file.
+type: software
+title: "Gestar+: Digital Platform for Obstetric Care"
+abstract: >-
+  Gestar+ is a web platform that connects pregnant patients to an obstetric nurse. Patients browse
+  the services offered, book appointments from the nurse's available time slots, follow their
+  medical records and read educational content, while the nurse manages schedules, appointments,
+  follow-ups, patients and reports. It is built with a Next.js client and a NestJS REST API on top
+  of PostgreSQL and Prisma.
+authors:
+  - given-names: Artur
+    family-names: Bomtempo Colen
+    affiliation: Pontifícia Universidade Católica de Minas Gerais
+  - given-names: Eduarda
+    family-names: Vieira Gonçalves
+    affiliation: Pontifícia Universidade Católica de Minas Gerais
+  - given-names: Eric
+    family-names: Gregório Leal
+    affiliation: Pontifícia Universidade Católica de Minas Gerais
+  - given-names: Giuliano
+    family-names: Libanio Beghini Percope
+    affiliation: Pontifícia Universidade Católica de Minas Gerais
+  - given-names: Laura
+    family-names: Campos Pontara Lopes
+    affiliation: Pontifícia Universidade Católica de Minas Gerais
+  - given-names: Eveline
+    family-names: Alonso Veloso
+    affiliation: Pontifícia Universidade Católica de Minas Gerais
+  - given-names: Juliana
+    family-names: Amaral Baroni de Carvalho
+    affiliation: Pontifícia Universidade Católica de Minas Gerais
+keywords:
+  - obstetrics
+  - prenatal care
+  - pregnant women
+  - maternal and child health
+  - electronic medical records
+  - appointment scheduling
+  - nursing
+  - Next.js
+  - NestJS
+repository-code: https://github.com/arturbomtempo-dev/gestar-mais
+license: MIT
+version: 1.0.0
+date-released: 2025-12-10
