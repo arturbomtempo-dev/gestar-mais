@@ -137,7 +137,7 @@ export function NurseProfileModal({ nurse }: NurseProfileModal) {
                                 <div>Cidade: {nurse.city}</div>
                                 <div>CEP: {formatCEP(nurse.cep)}</div>
                                 <div>Numero: {nurse.number}</div>
-                                <div>Complemento: {nurse.complement || '—'}</div>
+                                <div>Complemento: {nurse.complement || 'Não informado'}</div>
                                 <div>Logradouro: {nurse.street}</div>
                             </div>
                         </div>

@@ -126,7 +126,7 @@ export function NurseProfile({ nurse }: NurseProfileProps) {
                             <div>Cidade: {nurse.city}</div>
                             <div>CEP: {formatCEP(nurse.cep)}</div>
                             <div>Número: {nurse.number}</div>
-                            <div>Complemento: {nurse.complement || '—'}</div>
+                            <div>Complemento: {nurse.complement || 'Não informado'}</div>
                             <div>Logradouro: {nurse.street}</div>
                         </div>
                     </div>

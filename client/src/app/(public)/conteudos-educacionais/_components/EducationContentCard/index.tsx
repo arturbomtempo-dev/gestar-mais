@@ -100,7 +100,7 @@ export function EducationContentCard({
                                         {nurseName}
                                     </span>
                                 </div>
-                                <span className="text-xs text-[#B0A2B4]">{date || '—'}</span>
+                                <span className="text-xs text-[#B0A2B4]">{date || 'Sem data'}</span>
                             </>
                         )}
                     </div>
