@@ -10,7 +10,7 @@
         "Laura Campos Pontara Lopes"
     ],
     "private": true,
-    "license": "CC-BY-4.0",
+    "license": "MIT",
     "scripts": {
         "build": "prisma generate && nest build && cp -r src/mail/templates dist/mail",
         "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
