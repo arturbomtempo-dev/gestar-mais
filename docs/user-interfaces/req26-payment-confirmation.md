@@ -24,10 +24,10 @@
 
 | Nº  | Nome                | Ação                                                | Restrições |
 | --- | ------------------- | --------------------------------------------------- | ---------- |
-| 1   | X (Fechar)          | Fecha o modal de detalhes e volta para o calendário | Nenhum     |
-| 2   | Editar              | Abre modal de edição                                | Nenhum     |
-| 3   | Cancelar            | Abre modal de cancelamento de consulta              | Nenhum     |
-| 4   | Confirmar pagamento | Abre modal de confirmação de pagamento              | Nenhum     |
+| 1   | X (Fechar)          | Fecha o modal de detalhes e volta para o calendário | Nenhuma    |
+| 2   | Editar              | Abre modal de edição                                | Nenhuma    |
+| 3   | Cancelar            | Abre modal de cancelamento de consulta              | Nenhuma    |
+| 4   | Confirmar pagamento | Abre modal de confirmação de pagamento              | Nenhuma    |
 
 ---
 
@@ -46,5 +46,5 @@
 
 | Nº  | Nome      | Ação                                                                                  | Restrições / Observações |
 | --- | --------- | ------------------------------------------------------------------------------------- | ------------------------ |
-| 1   | Cancelar  | Fecha o modal de confirmação e retorna ao modal de detalhes                           | Nenhum                   |
-| 2   | Confirmar | Confirma o pagamento, atualiza o status da consulta para "Pago" e volta ao calendário | Nenhum                   |
+| 1   | Cancelar  | Fecha o modal de confirmação e retorna ao modal de detalhes                           | Nenhuma                  |
+| 2   | Confirmar | Confirma o pagamento, atualiza o status da consulta para "Pago" e volta ao calendário | Nenhuma                  |

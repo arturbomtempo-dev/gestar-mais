@@ -18,8 +18,8 @@
 
 ### 4. Comandos
 
-| Nº  | Nome             | Ação                                                                      | Restrições                             |
-| --- | ---------------- | ------------------------------------------------------------------------- | -------------------------------------- |
-| 1   | Entrar           | Exibe mensagem de sucesso e redireciona para a tela de perfil. do usuário | Dados válidos e cadastrados no sistema |
-| 2   | Voltar           | Redireciona para a tela acessada anteriormente pelo usuário               | Nenhum                                 |
-| 3   | Esqueceu a senha | Redireciona para a tela de redefinição de senha                           | Nenhum                                 |
+| Nº  | Nome             | Ação                                                                     | Restrições                             |
+| --- | ---------------- | ------------------------------------------------------------------------ | -------------------------------------- |
+| 1   | Entrar           | Exibe mensagem de sucesso e redireciona para a tela de perfil do usuário | Dados válidos e cadastrados no sistema |
+| 2   | Voltar           | Redireciona para a tela acessada anteriormente pelo usuário              | Nenhuma                                |
+| 3   | Esqueceu a senha | Redireciona para a tela de redefinição de senha                          | Nenhuma                                |

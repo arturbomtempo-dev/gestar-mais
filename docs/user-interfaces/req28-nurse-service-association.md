@@ -25,8 +25,8 @@
 
 | Nº  | Nome                  | Ação                                                   | Restrições |
 | --- | --------------------- | ------------------------------------------------------ | ---------- |
-| 1   | Associar-se/Associada | Vincula/desvincula a enfermeira ao serviço selecionado | Nenhum     |
-| 2   | Visualizar Detalhes   | Abre modal com detalhes do serviço selecionado         | Nenhum     |
+| 1   | Associar-se/Associada | Vincula/desvincula a enfermeira ao serviço selecionado | Nenhuma    |
+| 2   | Visualizar Detalhes   | Abre modal com detalhes do serviço selecionado         | Nenhuma    |
 
 ---
 
@@ -53,11 +53,11 @@
 | 6   | Duração            | Tempo estimado para a realização do serviço.                                       | -                           | -       | Numérico | Não editável |
 | 7   | Modalidade         | Indica a modalidade que o serviço será prestado.                                   | Presencial, Online, Híbrido | -       | Texto    | Não editável |
 | 8   | Pré-requisitos     | Condições necessárias para a realização do serviço (ex: ambiente calmo e privado). | -                           | -       | Texto    | Não editável |
-| 7   | Nome da Enfermeira | Nome da profissional associada e disponível para o atendimento.                    | -                           | -       | Texto    | Não editável |
-| 9   | Foto da Enfermeira | Foto da profissional associada e disponível para o atendimento.                    | -                           | -       | Imagem   | Não editável |
+| 9   | Nome da Enfermeira | Nome da profissional associada e disponível para o atendimento.                    | -                           | -       | Texto    | Não editável |
+| 10  | Foto da Enfermeira | Foto da profissional associada e disponível para o atendimento.                    | -                           | -       | Imagem   | Não editável |
 
 ### 4. Comandos
 
-| Nº  | Nome       | Ação                                         | Restrições   |
-| --- | ---------- | -------------------------------------------- | ------------ |
-| 1   | Fechar (X) | Fecha o modal e retorna à página de serviços | Não editável |
+| Nº  | Nome       | Ação                                         | Restrições |
+| --- | ---------- | -------------------------------------------- | ---------- |
+| 1   | Fechar (X) | Fecha o modal e retorna à página de serviços | Nenhuma    |

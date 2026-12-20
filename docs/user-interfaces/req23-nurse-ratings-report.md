@@ -15,7 +15,7 @@
 | --- | --------------------- | ------------------------------------------------------------- | --------------- | ------- | -------- | ------------ |
 | 1   | Data de início        | Data inicial do período do relatório                          | -               | -       | Data     | Obrigatório  |
 | 2   | Data de fim           | Data final do período do relatório                            | -               | -       | Data     | Obrigatório  |
-| 3   | Média geral           | Média das avaliações (escala de 0 a 5)                             | -               | -       | Numérico | Não editável |
+| 3   | Média geral           | Média das avaliações (escala de 1 a 5)                        | -               | -       | Numérico | Não editável |
 | 4   | Total de avaliações   | Quantidade total de avaliações no período                     | -               | -       | Inteiro  | Não editável |
 | 5   | Nota máxima           | Maior nota recebida no período                                | -               | -       | Numérico | Não editável |
 | 6   | Nota mínima           | Menor nota recebida no período                                | -               | -       | Numérico | Não editável |

@@ -25,7 +25,7 @@
 
 | Nº  | Nome     | Ação                     | Restrições                 |
 | --- | -------- | ------------------------ | -------------------------- |
-| 1   | Cancelar | Fecha o modal sem salvar | Nenhum                     |
+| 1   | Cancelar | Fecha o modal sem salvar | Nenhuma                    |
 | 2   | Salvar   | Salva alterações         | Valida campos obrigatórios |
 
 ---
@@ -55,6 +55,6 @@
 
 | Nº  | Nome       | Ação                                     | Restrições |
 | --- | ---------- | ---------------------------------------- | ---------- |
-| 1   | Fechar (X) | Fecha o modal de detalhes                | Nenhum     |
-| 2   | Editar     | Abre o modal de edição                   | Nenhum     |
-| 3   | Cancelar   | Abre o modal de cancelamento da consulta | Nenhum     |
+| 1   | Fechar (X) | Fecha o modal de detalhes                | Nenhuma    |
+| 2   | Editar     | Abre o modal de edição                   | Nenhuma    |
+| 3   | Cancelar   | Abre o modal de cancelamento da consulta | Nenhuma    |

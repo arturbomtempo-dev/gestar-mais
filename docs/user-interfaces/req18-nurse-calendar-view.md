@@ -23,15 +23,15 @@
 
 | Nº  | Nome               | Ação                                                                    | Restrições |
 | --- | ------------------ | ----------------------------------------------------------------------- | ---------- |
-| 1   | Filtrar por tipo   | Filtra consultas por tipo (passado / confirmado / agendado / cancelado) | Nenhum     |
-| 2   | Filtrar por dia    | Exibe apenas o dia selecionado (detalhes diários)                       | Nenhum     |
-| 3   | Filtrar por semana | Exibe a visão semanal                                                   | Nenhum     |
-| 4   | Filtrar por mês    | Exibe a visão mensal (padrão)                                           | Nenhum     |
-| 5   | Filtrar por ano    | Exibe a visão anual                                                     | Nenhum     |
-| 6   | Gerenciar horários | Abre o modal de Gerenciar Horários                                      | Nenhum     |
-| 7   | Mês anterior       | Navega para o mês anterior                                              | Nenhum     |
-| 8   | Próximo mês        | Navega para o mês posterior                                             | Nenhum     |
-| 9   | Detalhes           | Ao clicar em uma célula de consulta, abre a tela de detalhes            | Nenhum     |
+| 1   | Filtrar por tipo   | Filtra consultas por tipo (passado / confirmado / agendado / cancelado) | Nenhuma    |
+| 2   | Filtrar por dia    | Exibe apenas o dia selecionado (detalhes diários)                       | Nenhuma    |
+| 3   | Filtrar por semana | Exibe a visão semanal                                                   | Nenhuma    |
+| 4   | Filtrar por mês    | Exibe a visão mensal (padrão)                                           | Nenhuma    |
+| 5   | Filtrar por ano    | Exibe a visão anual                                                     | Nenhuma    |
+| 6   | Gerenciar horários | Abre o modal de Gerenciar Horários                                      | Nenhuma    |
+| 7   | Mês anterior       | Navega para o mês anterior                                              | Nenhuma    |
+| 8   | Próximo mês        | Navega para o mês posterior                                             | Nenhuma    |
+| 9   | Detalhes           | Ao clicar em uma célula de consulta, abre a tela de detalhes            | Nenhuma    |
 
 ---
 
@@ -59,9 +59,9 @@
 
 | Nº  | Nome              | Ação                                                 | Restrições |
 | --- | ----------------- | ---------------------------------------------------- | ---------- |
-| 1   | Fechar (X)        | Fecha o modal e retorna ao calendário                | Nenhum     |
-| 2   | Editar            | Redireciona para o modal de edição de consulta       | Nenhum     |
-| 3   | Cancelar consulta | Redireciona para o modal de cancelamento de consulta | Nenhum     |
+| 1   | Fechar (X)        | Fecha o modal e retorna ao calendário                | Nenhuma    |
+| 2   | Editar            | Redireciona para o modal de edição de consulta       | Nenhuma    |
+| 3   | Cancelar consulta | Redireciona para o modal de cancelamento de consulta | Nenhuma    |
 
 ## Detalhes da Consulta que foi realizada dentro dos últimos 30 dias
 
@@ -76,21 +76,21 @@
 
 ### 3. Campos
 
-| Nº  | Nome        | Descrição                                              | Valores válidos | Formato | Tipo  | Restrições   |
-| --- | ----------- | ------------------------------------------------------ | --------------- | ------- | ----- | ------------ |
-| 1   | Paciente | Paciente responsável por agendar a consulta            | -               | -       | Texto | Não editável |
-| 2   | Data        | Data de início, fim e dia da semana da consulta | -               | -       | Texto | Não editável |
-| 3   | Horário     | Horário de início e término da consulta                | -               | -       | Texto | Não editável |
-| 4   | Observação  | Observações da consulta feita pela paciente            | -               | -       | Texto | Não editável |
+| Nº  | Nome       | Descrição                                       | Valores válidos | Formato | Tipo  | Restrições   |
+| --- | ---------- | ----------------------------------------------- | --------------- | ------- | ----- | ------------ |
+| 1   | Paciente   | Paciente responsável por agendar a consulta     | -               | -       | Texto | Não editável |
+| 2   | Data       | Data de início, fim e dia da semana da consulta | -               | -       | Texto | Não editável |
+| 3   | Horário    | Horário de início e término da consulta         | -               | -       | Texto | Não editável |
+| 4   | Observação | Observações da consulta feita pela paciente     | -               | -       | Texto | Não editável |
 
 ### 4. Comandos
 
-| Nº  | Nome              | Ação                                                 | Restrições |
-| --- | ----------------- | ---------------------------------------------------- | ---------- |
-| 1   | Fechar (X)        | Fecha o modal e retorna ao calendário                | Nenhum     |
-| 2   | Agendar Retorno   | Redireciona para o formulário de agendamento de retorno      | Nenhum     |
+| Nº  | Nome            | Ação                                                    | Restrições |
+| --- | --------------- | ------------------------------------------------------- | ---------- |
+| 1   | Fechar (X)      | Fecha o modal e retorna ao calendário                   | Nenhuma    |
+| 2   | Agendar Retorno | Redireciona para o formulário de agendamento de retorno | Nenhuma    |
 
-## Detalhes da Consulta que foi realizada a mais de 30 dias
+## Detalhes da Consulta que foi realizada há mais de 30 dias
 
 ### 1. Leiaute sugerido
 
@@ -98,20 +98,20 @@
 
 ### 2. Relacionamentos com Outras Interfaces
 
-- **Origem:** acessada ao clicar em uma célula de consulta já realizada a mais de 30 dias no calendário.
+- **Origem:** acessada ao clicar em uma célula de consulta já realizada há mais de 30 dias no calendário.
 - **Destino:** permite retornar ao calendário.
 
 ### 3. Campos
 
-| Nº  | Nome        | Descrição                                              | Valores válidos | Formato | Tipo  | Restrições   |
-| --- | ----------- | ------------------------------------------------------ | --------------- | ------- | ----- | ------------ |
-| 1   | Paciente | Paciente responsável por agendar a consulta            | -               | -       | Texto | Não editável |
-| 2   | Data        | Data de início, fim e dia da semana da consulta | -               | -       | Texto | Não editável |
-| 3   | Horário     | Horário de início e término da consulta                | -               | -       | Texto | Não editável |
-| 4   | Observação  | Observações da consulta feita pela paciente            | -               | -       | Texto | Não editável |
+| Nº  | Nome       | Descrição                                       | Valores válidos | Formato | Tipo  | Restrições   |
+| --- | ---------- | ----------------------------------------------- | --------------- | ------- | ----- | ------------ |
+| 1   | Paciente   | Paciente responsável por agendar a consulta     | -               | -       | Texto | Não editável |
+| 2   | Data       | Data de início, fim e dia da semana da consulta | -               | -       | Texto | Não editável |
+| 3   | Horário    | Horário de início e término da consulta         | -               | -       | Texto | Não editável |
+| 4   | Observação | Observações da consulta feita pela paciente     | -               | -       | Texto | Não editável |
 
 ### 4. Comandos
 
-| Nº  | Nome              | Ação                                                 | Restrições |
-| --- | ----------------- | ---------------------------------------------------- | ---------- |
-| 1   | Fechar (X)        | Fecha o modal e retorna ao calendário                | Nenhum     |
+| Nº  | Nome       | Ação                                  | Restrições |
+| --- | ---------- | ------------------------------------- | ---------- |
+| 1   | Fechar (X) | Fecha o modal e retorna ao calendário | Nenhuma    |

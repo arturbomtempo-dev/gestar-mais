@@ -22,9 +22,9 @@
 
 | Nº  | Nome                | Ação                                                 | Restrições |
 | --- | ------------------- | ---------------------------------------------------- | ---------- |
-| 1   | Editar (ícone)      | Abre modal de edição da categoria                    | Nenhum     |
-| 2   | Excluir (ícone)     | Abre modal de confirmação para exclusão da categoria | Nenhum     |
-| 3   | Cadastrar Categoria | Abre modal de cadastro de nova categoria             | Nenhum     |
+| 1   | Editar (ícone)      | Abre modal de edição da categoria                    | Nenhuma    |
+| 2   | Excluir (ícone)     | Abre modal de confirmação para exclusão da categoria | Nenhuma    |
+| 3   | Cadastrar Categoria | Abre modal de cadastro de nova categoria             | Nenhuma    |
 
 ---
 
@@ -41,16 +41,16 @@
 
 ### 3. Campos
 
-| Nº  | Nome              | Descrição         | Valores válidos | Formato | Tipo  | Restrições  |
-| --- | ----------------- | ----------------- | --------------- | ------- | ----- | ----------- |
-| 1   | Nome da Categoria | Nome da categoria | -               | -       | Texto | Obrigatório |
+| Nº  | Nome              | Descrição         | Valores válidos | Formato | Tipo  | Restrições                         |
+| --- | ----------------- | ----------------- | --------------- | ------- | ----- | ---------------------------------- |
+| 1   | Nome da Categoria | Nome da categoria | -               | -       | Texto | Obrigatório, máximo 100 caracteres |
 
 ### 4. Comandos
 
 | Nº  | Nome      | Ação                                                         | Restrições                 |
 | --- | --------- | ------------------------------------------------------------ | -------------------------- |
 | 1   | Adicionar | Exibe mensagem de sucesso e retorna à listagem de categorias | Campo obrigatório validado |
-| 2   | Cancelar  | Fecha o modal e retorna à listagem de categorias             | Nenhum                     |
+| 2   | Cancelar  | Fecha o modal e retorna à listagem de categorias             | Nenhuma                    |
 
 ---
 
@@ -67,16 +67,16 @@
 
 ### 3. Campos
 
-| Nº  | Nome              | Descrição         | Valores válidos | Formato | Tipo  | Restrições  |
-| --- | ----------------- | ----------------- | --------------- | ------- | ----- | ----------- |
-| 1   | Nome da Categoria | Nome da categoria | -               | -       | Texto | Obrigatório |
+| Nº  | Nome              | Descrição         | Valores válidos | Formato | Tipo  | Restrições                         |
+| --- | ----------------- | ----------------- | --------------- | ------- | ----- | ---------------------------------- |
+| 1   | Nome da Categoria | Nome da categoria | -               | -       | Texto | Obrigatório, máximo 100 caracteres |
 
 ### 4. Comandos
 
 | Nº  | Nome      | Ação                                             | Restrições                 |
 | --- | --------- | ------------------------------------------------ | -------------------------- |
 | 1   | Atualizar | Exibe mensagem de sucesso e atualiza a categoria | Campo obrigatório validado |
-| 2   | Cancelar  | Fecha o modal e retorna à listagem de categorias | Nenhum                     |
+| 2   | Cancelar  | Fecha o modal e retorna à listagem de categorias | Nenhuma                    |
 
 ---
 
@@ -101,5 +101,5 @@
 
 | Nº  | Nome     | Ação                                                                                     | Restrições |
 | --- | -------- | ---------------------------------------------------------------------------------------- | ---------- |
-| 1   | Excluir  | Exibe mensagem de sucesso e retorna à listagem de categorias com atualização da exclusão | Nenhum     |
-| 2   | Cancelar | Fecha o modal e retorna à listagem de categorias                                         | Nenhum     |
+| 1   | Excluir  | Exibe mensagem de sucesso e retorna à listagem de categorias com atualização da exclusão | Nenhuma    |
+| 2   | Cancelar | Fecha o modal e retorna à listagem de categorias                                         | Nenhuma    |

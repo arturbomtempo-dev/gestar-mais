@@ -22,7 +22,7 @@
 | Nº  | Nome        | Ação                                                             | Restrições                            |
 | --- | ----------- | ---------------------------------------------------------------- | ------------------------------------- |
 | 1   | Enviar      | Envia e-mail com instruções para redefinição de senha ao usuário | E-mail válido e cadastrado no sistema |
-| 2   | Fazer login | Redireciona para a tela de login                                 | Nenhum                                |
+| 2   | Fazer login | Redireciona para a tela de login                                 | Nenhuma                               |
 
 ---
 
@@ -67,7 +67,7 @@
 
 | Nº  | Nome                 | Descrição                             | Valores válidos | Formato | Tipo  | Restrições                                                               |
 | --- | -------------------- | ------------------------------------- | --------------- | ------- | ----- | ------------------------------------------------------------------------ |
-| 1   | Nova senha           | Nova senha escolhida pelo usuário     |                 | -       | Senha | Obrigatório, mínimo 8 caracteres; letras, números e caracteres especiais |
+| 1   | Nova senha           | Nova senha escolhida pelo usuário     | -               | -       | Senha | Obrigatório, mínimo 8 caracteres; letras, números e caracteres especiais |
 | 2   | Confirmar nova senha | Repetir a nova senha para confirmação | -               | -       | Senha | Obrigatório; deve ser igual ao campo "Nova senha"                        |
 
 ### 4. Comandos
@@ -75,6 +75,6 @@
 | Nº  | Nome              | Ação                                                      | Restrições                                           |
 | --- | ----------------- | --------------------------------------------------------- | ---------------------------------------------------- |
 | 1   | Redefinir Senha   | Valida campos, atualiza senha e exibe mensagem de sucesso | Senha atende regras e "Confirmar nova senha" é igual |
-| 2   | Voltar para login | Redireciona para a tela de login                          | Nenhum                                               |
+| 2   | Voltar para login | Redireciona para a tela de login                          | Nenhuma                                              |
 
 ---

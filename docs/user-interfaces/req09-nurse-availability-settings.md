@@ -20,7 +20,7 @@
 | 3   | COREN       | Número do COREN da enfermeira                                             | -               | COREN-UF-XXXXX                           | Texto                  | Não editável |
 | 4   | CPF         | CPF da enfermeira                                                         | -               | XXX.XXX.XXX-XX                           | Texto                  | Não editável |
 | 5   | Telefone    | Telefone de contato da enfermeira                                         | -               | (XX) XXXXX-XXXX                          | Texto                  | Não editável |
-| 6   | CEP         | CEP do local em que a enfermeira atende                                   | -               | XXXXX-XX                                 | Texto                  | Não editável |
+| 6   | CEP         | CEP do local em que a enfermeira atende                                   | -               | XXXXX-XXX                                | Texto                  | Não editável |
 | 7   | Cidade      | Cidade em que a enfermeira atende                                         | -               | -                                        | Texto                  | Não editável |
 | 8   | Logradouro  | Logradouro em que a enfermeira atende                                     | -               | -                                        | Texto                  | Não editável |
 | 9   | Número      | Número do local em que a enfermeira atende                                | -               | -                                        | Texto                  | Não editável |
@@ -32,8 +32,8 @@
 
 | Nº  | Nome                | Ação                                        | Restrições |
 | --- | ------------------- | ------------------------------------------- | ---------- |
-| 1   | Editar perfil       | Redireciona para a tela de edição dos dados | Nenhum     |
-| 2   | Selecionar horários | Abre modal de gerenciamento de horários     | Nenhum     |
+| 1   | Editar perfil       | Redireciona para a tela de edição dos dados | Nenhuma    |
+| 2   | Selecionar horários | Abre modal de gerenciamento de horários     | Nenhuma    |
 
 ---
 
@@ -52,17 +52,17 @@
 
 | Nº  | Nome           | Descrição                                           | Valores válidos                         | Formato | Tipo     | Restrições                                  |
 | --- | -------------- | --------------------------------------------------- | --------------------------------------- | ------- | -------- | ------------------------------------------- |
-| 1   | Horário Início | Horário de início do atendimento                    | 00:00 - 23:59                           | HH:mm   | Horário  | Obrigatório, válido                         |
-| 2   | Horário Fim    | Horário de término do atendimento                   | 00:00 - 23:59                           | HH:mm   | Horário  | Obrigatório, posterior ao horário de início |
+| 1   | Horário Início | Horário de início do atendimento                    | 00:00 a 23:59                           | HH:mm   | Horário  | Obrigatório, válido                         |
+| 2   | Horário Fim    | Horário de término do atendimento                   | 00:00 a 23:59                           | HH:mm   | Horário  | Obrigatório, posterior ao horário de início |
 | 3   | Status         | Indica se o horário está habilitado ou desabilitado | Habilitado (true), Desabilitado (false) | -       | Booleano | -                                           |
 
 ### 4. Comandos
 
 | Nº  | Nome                  | Ação                                                                                                   | Restrições |
 | --- | --------------------- | ------------------------------------------------------------------------------------------------------ | ---------- |
-| 1   | Adicionar Horário     | Adiciona uma nova linha para configuração de horário                                                   | Nenhum     |
-| 2   | Habilitar/Desabilitar | Alterna o status do horário entre habilitado e desabilitado                                            | Nenhum     |
-| 3   | Excluir Horário       | Remove a linha de horário selecionada                                                                  | Nenhum     |
-| 4   | Cancelar              | Fecha o modal, redirecionando para a tela de perfil                                                    | Nenhum     |
-| 5   | Salvar                | Salva os dados de horários de atendimento da enfermeira no sistema e redireciona para a tela de perfil | Nenhum     |
-| 6   | Fechar (X)            | Fecha o modal, redirecionando para a tela de perfil                                                    | Nenhum     |
+| 1   | Adicionar Horário     | Adiciona uma nova linha para configuração de horário                                                   | Nenhuma    |
+| 2   | Habilitar/Desabilitar | Alterna o status do horário entre habilitado e desabilitado                                            | Nenhuma    |
+| 3   | Excluir Horário       | Remove a linha de horário selecionada                                                                  | Nenhuma    |
+| 4   | Cancelar              | Fecha o modal, redirecionando para a tela de perfil                                                    | Nenhuma    |
+| 5   | Salvar                | Salva os dados de horários de atendimento da enfermeira no sistema e redireciona para a tela de perfil | Nenhuma    |
+| 6   | Fechar (X)            | Fecha o modal, redirecionando para a tela de perfil                                                    | Nenhuma    |

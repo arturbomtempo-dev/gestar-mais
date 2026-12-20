@@ -25,7 +25,7 @@
 
 | Nº  | Nome                | Ação                                              | Restrições |
 | --- | ------------------- | ------------------------------------------------- | ---------- |
-| 1   | Visualizar Detalhes | Abre um modal com detalhes do serviço selecionado | Nenhum     |
+| 1   | Visualizar Detalhes | Abre um modal com detalhes do serviço selecionado | Nenhuma    |
 
 ---
 
@@ -57,5 +57,5 @@
 
 | Nº  | Nome             | Ação                                               | Restrições |
 | --- | ---------------- | -------------------------------------------------- | ---------- |
-| 1   | Agendar Consulta | Redireciona para a tela de agendamento de consulta | Nenhum     |
-| 2   | Fechar           | Fecha o modal e retorna à página de serviços       | Nenhum     |
+| 1   | Agendar Consulta | Redireciona para a tela de agendamento de consulta | Nenhuma    |
+| 2   | Fechar           | Fecha o modal e retorna à página de serviços       | Nenhuma    |

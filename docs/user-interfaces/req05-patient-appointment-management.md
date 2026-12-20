@@ -9,7 +9,7 @@
 ### 2. Relacionamentos com Outras Interfaces
 
 - **Origem:** tela de calendário (paciente) ao clicar em "Agendar Consulta".
-- **Destino:** após agendamento bem‑sucedido, retorna ao calendário e exibe a nova consulta no calendário.
+- **Destino:** após agendamento bem-sucedido, retorna ao calendário e exibe a nova consulta no calendário.
 
 ### 3. Campos
 
@@ -55,10 +55,10 @@
 
 | Nº  | Nome             | Ação                               | Restrições |
 | --- | ---------------- | ---------------------------------- | ---------- |
-| 1   | Filtrar          | Filtra consultas conforme critério | Nenhum     |
-| 2   | Mês anterior     | Navega para o mês anterior         | Nenhum     |
-| 3   | Próximo mês      | Navega para o mês seguinte         | Nenhum     |
-| 4   | Agendar consulta | Abre a tela de agendamento         | Nenhum     |
+| 1   | Filtrar          | Filtra consultas conforme critério | Nenhuma    |
+| 2   | Mês anterior     | Navega para o mês anterior         | Nenhuma    |
+| 3   | Próximo mês      | Navega para o mês seguinte         | Nenhuma    |
+| 4   | Agendar consulta | Abre a tela de agendamento         | Nenhuma    |
 
 ---
 
@@ -76,8 +76,8 @@
 ### 3. Campos (não editáveis)
 
 | Nº  | Nome       | Descrição                               | Valores válidos | Tipo  | Restrições   |
-| --- | ---------- | --------------------------------------- | --------------- | ----- | ------------ |
-| 1   | Enfermeira | Enfermeira responsável pela consulta    | -               | Texto | Não editável |
+| --- | ---------- | --------------------------------------- | --------------- | ----- | ------------ | ------------ |
+| 1   | Enfermeira | Enfermeira responsável pela consulta    | -               | -     | Texto        | Não editável |
 | 2   | Data       | Dia da semana e dia do mês da consulta  | -               | Texto | Não editável |
 | 3   | Horário    | Horário de início e término da consulta | -               | Texto | Não editável |
 | 4   | Observação | Observação registrada pelo paciente     | -               | Texto | Não editável |
@@ -86,9 +86,9 @@
 
 | Nº  | Nome              | Ação                                     | Restrições |
 | --- | ----------------- | ---------------------------------------- | ---------- |
-| 1   | Fechar (X)        | Fecha o modal e retorna ao calendário    | Nenhum     |
-| 2   | Editar            | Abre o modal de edição da consulta       | Nenhum     |
-| 3   | Cancelar consulta | Abre o modal de cancelamento da consulta | Nenhum     |
+| 1   | Fechar (X)        | Fecha o modal e retorna ao calendário    | Nenhuma    |
+| 2   | Editar            | Abre o modal de edição da consulta       | Nenhuma    |
+| 3   | Cancelar consulta | Abre o modal de cancelamento da consulta | Nenhuma    |
 
 ---
 
@@ -105,21 +105,21 @@
 
 ### 3. Campos
 
-| Nº  | Nome        | Descrição                                              | Valores válidos | Formato | Tipo  | Restrições   |
-| --- | ----------- | ------------------------------------------------------ | --------------- | ------- | ----- | ------------ |
-| 1   | Enfermeira | Enfermeira responsável pela consulta    | -               | Texto | Não editável |
-| 2   | Data        | Data de início, fim e dia da semana da consulta | -               | -       | Texto | Não editável |
-| 3   | Horário     | Horário de início e término da consulta                | -               | -       | Texto | Não editável |
-| 4   | Observação  | Observações da consulta feita pela paciente            | -               | -       | Texto | Não editável |
+| Nº  | Nome       | Descrição                                       | Valores válidos | Formato | Tipo  | Restrições   |
+| --- | ---------- | ----------------------------------------------- | --------------- | ------- | ----- | ------------ |
+| 1   | Enfermeira | Enfermeira responsável pela consulta            | -               | -       | Texto | Não editável |
+| 2   | Data       | Data de início, fim e dia da semana da consulta | -               | -       | Texto | Não editável |
+| 3   | Horário    | Horário de início e término da consulta         | -               | -       | Texto | Não editável |
+| 4   | Observação | Observações da consulta feita pela paciente     | -               | -       | Texto | Não editável |
 
 ### 4. Comandos
 
-| Nº  | Nome              | Ação                                                 | Restrições |
-| --- | ----------------- | ---------------------------------------------------- | ---------- |
-| 1   | Fechar (X)        | Fecha o modal e retorna ao calendário                | Nenhum     |
-| 2   | Agendar Retorno   | Redireciona para o formulário de agendamento de retorno      | Nenhum     |
+| Nº  | Nome            | Ação                                                    | Restrições |
+| --- | --------------- | ------------------------------------------------------- | ---------- |
+| 1   | Fechar (X)      | Fecha o modal e retorna ao calendário                   | Nenhuma    |
+| 2   | Agendar Retorno | Redireciona para o formulário de agendamento de retorno | Nenhuma    |
 
-## Detalhes da Consulta que foi realizada a mais de 30 dias
+## Detalhes da Consulta que foi realizada há mais de 30 dias
 
 ### 1. Leiaute sugerido
 
@@ -127,23 +127,23 @@
 
 ### 2. Relacionamentos com Outras Interfaces
 
-- **Origem:** acessada ao clicar em uma célula de consulta já realizada a mais de 30 dias no calendário.
+- **Origem:** acessada ao clicar em uma célula de consulta já realizada há mais de 30 dias no calendário.
 - **Destino:** permite retornar ao calendário.
 
 ### 3. Campos
 
-| Nº  | Nome        | Descrição                                              | Valores válidos | Formato | Tipo  | Restrições   |
-| --- | ----------- | ------------------------------------------------------ | --------------- | ------- | ----- | ------------ |
-| 1   | Enfermeira | Enfermeira responsável pela consulta    | -               | Texto | Não editável |
-| 2   | Data        | Data de início, fim e dia da semana da consulta | -               | -       | Texto | Não editável |
-| 3   | Horário     | Horário de início e término da consulta                | -               | -       | Texto | Não editável |
-| 4   | Observação  | Observações da consulta feita pela paciente            | -               | -       | Texto | Não editável |
+| Nº  | Nome       | Descrição                                       | Valores válidos | Formato | Tipo  | Restrições   |
+| --- | ---------- | ----------------------------------------------- | --------------- | ------- | ----- | ------------ |
+| 1   | Enfermeira | Enfermeira responsável pela consulta            | -               | -       | Texto | Não editável |
+| 2   | Data       | Data de início, fim e dia da semana da consulta | -               | -       | Texto | Não editável |
+| 3   | Horário    | Horário de início e término da consulta         | -               | -       | Texto | Não editável |
+| 4   | Observação | Observações da consulta feita pela paciente     | -               | -       | Texto | Não editável |
 
 ### 4. Comandos
 
-| Nº  | Nome              | Ação                                                 | Restrições |
-| --- | ----------------- | ---------------------------------------------------- | ---------- |
-| 1   | Fechar (X)        | Fecha o modal e retorna ao calendário                | Nenhum     |
+| Nº  | Nome       | Ação                                  | Restrições |
+| --- | ---------- | ------------------------------------- | ---------- |
+| 1   | Fechar (X) | Fecha o modal e retorna ao calendário | Nenhuma    |
 
 ---
 
@@ -168,8 +168,8 @@
 
 | Nº  | Nome                   | Ação                                                                             | Restrições |
 | --- | ---------------------- | -------------------------------------------------------------------------------- | ---------- |
-| 1   | Voltar                 | Fecha o modal e retorna ao calendário                                            | Nenhum     |
-| 2   | Confirmar cancelamento | Cancela a consulta, exibe mensagem de sucesso e retorna ao calendário atualizado | Nenhum     |
+| 1   | Voltar                 | Fecha o modal e retorna ao calendário                                            | Nenhuma    |
+| 2   | Confirmar cancelamento | Cancela a consulta, exibe mensagem de sucesso e retorna ao calendário atualizado | Nenhuma    |
 
 ---
 
@@ -200,6 +200,6 @@
 
 | Nº  | Nome       | Ação                                                                         | Restrições                             |
 | --- | ---------- | ---------------------------------------------------------------------------- | -------------------------------------- |
-| 1   | Fechar (X) | Fecha o modal e retorna ao calendário                                        | Nenhum                                 |
-| 2   | Cancelar   | Fecha o modal sem salvar alterações e retorna ao calendário                  | Nenhum                                 |
+| 1   | Fechar (X) | Fecha o modal e retorna ao calendário                                        | Nenhuma                                |
+| 2   | Cancelar   | Fecha o modal sem salvar alterações e retorna ao calendário                  | Nenhuma                                |
 | 3   | Salvar     | Valida e salva alterações, atualiza o calendário e exibe mensagem de sucesso | Todos os campos obrigatórios validados |

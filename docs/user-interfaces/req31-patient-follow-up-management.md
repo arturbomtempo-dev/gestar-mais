@@ -9,24 +9,24 @@
 ### 2. Relacionamentos com Outras Interfaces
 
 - **Origem:** modal de detalhes de consulta realizada dentro dos últimos 30 dias ao clicar em "Agendar Retorno".
-- **Destino:** após agendamento bem‑sucedido, retorna ao calendário e exibe a nova consulta de retorno no calendário.
+- **Destino:** após agendamento bem-sucedido, retorna ao calendário e exibe a nova consulta de retorno no calendário.
 
 ### 3. Campos
 
-| Nº  | Nome             | Descrição                                          | Valores válidos | Formato | Tipo    | Restrições                                        |
-| --- | ---------------- | -------------------------------------------------- | --------------- | ------- | ------- | ------------------------------------------------- |
-| 1   | Tipo de consulta | Mesmo tipo de serviço da consulta referência para o retorno | -               | -       | Seleção | Não editável                                    |
-| 2   | Enfermeira       | Mesma enfermeira enfermeira responsável da consulta de referência (cadastradas)    | -               | -       | Seleção | Não editável                                      |
-| 3   | Data             | Data desejada para o retorno                      | -               | -       | Data    | Obrigatório, entre hoje e +6 meses                |
-| 4   | Horário          | Horário do retorno                                | -               | HH:MM   | Seleção | Obrigatório, horários disponíveis pela enfermeira |
-| 5   | Observação       | Observação opcional            | -               | -       | Texto   | Opcional                                          |
+| Nº  | Nome             | Descrição                                                   | Valores válidos | Formato | Tipo    | Restrições                                        |
+| --- | ---------------- | ----------------------------------------------------------- | --------------- | ------- | ------- | ------------------------------------------------- |
+| 1   | Tipo de consulta | Mesmo tipo de serviço da consulta referência para o retorno | -               | -       | Seleção | Não editável                                      |
+| 2   | Enfermeira       | Mesma enfermeira responsável pela consulta de referência    | -               | -       | Seleção | Não editável                                      |
+| 3   | Data             | Data desejada para o retorno                                | -               | -       | Data    | Obrigatório, entre hoje e +6 meses                |
+| 4   | Horário          | Horário do retorno                                          | -               | HH:MM   | Seleção | Obrigatório, horários disponíveis pela enfermeira |
+| 5   | Observação       | Observação opcional                                         | -               | -       | Texto   | Opcional                                          |
 
 ### 4. Comandos
 
-| Nº  | Nome             | Ação                                                                               | Restrições                             |
-| --- | ---------------- | ---------------------------------------------------------------------------------- | -------------------------------------- |
+| Nº  | Nome            | Ação                                                                                          | Restrições                             |
+| --- | --------------- | --------------------------------------------------------------------------------------------- | -------------------------------------- |
 | 1   | Agendar Retorno | Valida campos, cadastra a consulta de retorno e retorna ao calendário com mensagem de sucesso | Todos os campos obrigatórios validados |
-| 2   | Cancelar         | Fecha a tela e retorna ao calendário                                               | Nenhuma                                |
+| 2   | Cancelar        | Fecha a tela e retorna ao calendário                                                          | Nenhuma                                |
 
 ---
 
@@ -43,21 +43,21 @@
 
 ### 3. Campos (não editáveis)
 
-| Nº  | Nome       | Descrição                               | Valores válidos | Tipo  | Restrições   |
-| --- | ---------- | --------------------------------------- | --------------- | ----- | ------------ |
-| 1   | Enfermeira | Enfermeira responsável pelo retorno    | -               | Texto | Não editável |
-| 2   | Data       | Dia da semana e dia do mês da consulta  | -               | Texto | Não editável |
-| 3   | Horário    | Horário de início e término da consulta | -               | Texto | Não editável |
-| 4   | Observação | Observação registrada para o retorno    | -               | Texto | Não editável |
-| 5   | Consulta referência | Data e horário de início e fim da consulta que originou o retorno    | -               | Texto | Não editável |
+| Nº  | Nome                | Descrição                                                         | Valores válidos | Tipo  | Restrições   |
+| --- | ------------------- | ----------------------------------------------------------------- | --------------- | ----- | ------------ |
+| 1   | Enfermeira          | Enfermeira responsável pelo retorno                               | -               | Texto | Não editável |
+| 2   | Data                | Dia da semana e dia do mês da consulta                            | -               | Texto | Não editável |
+| 3   | Horário             | Horário de início e término da consulta                           | -               | Texto | Não editável |
+| 4   | Observação          | Observação registrada para o retorno                              | -               | Texto | Não editável |
+| 5   | Consulta referência | Data e horário de início e fim da consulta que originou o retorno | -               | Texto | Não editável |
 
 ### 4. Comandos
 
-| Nº  | Nome              | Ação                                     | Restrições |
-| --- | ----------------- | ---------------------------------------- | ---------- |
-| 1   | Fechar (X)        | Fecha o modal e retorna ao calendário    | Nenhum     |
-| 2   | Editar            | Abre o modal de edição do retorno      | Nenhum     |
-| 3   | Cancelar | Abre o modal de cancelamento do retorno | Nenhum     |
+| Nº  | Nome       | Ação                                    | Restrições |
+| --- | ---------- | --------------------------------------- | ---------- |
+| 1   | Fechar (X) | Fecha o modal e retorna ao calendário   | Nenhuma    |
+| 2   | Editar     | Abre o modal de edição do retorno       | Nenhuma    |
+| 3   | Cancelar   | Abre o modal de cancelamento do retorno | Nenhuma    |
 
 ---
 
@@ -74,25 +74,24 @@
 
 ### 3. Campos (não editáveis)
 
-| Nº  | Nome       | Descrição                               | Valores válidos | Tipo  | Restrições   |
-| --- | ---------- | --------------------------------------- | --------------- | ----- | ------------ |
-| 1   | Enfermeira | Enfermeira responsável pelo retorno    | -               | Texto | Não editável |
-| 2   | Data       | Dia da semana e dia do mês da consulta  | -               | Texto | Não editável |
-| 3   | Horário    | Horário de início e término da consulta | -               | Texto | Não editável |
-| 4   | Observação | Observação registrada para o retorno    | -               | Texto | Não editável |
-| 5   | Consulta referência | Data e horário de início e fim da consulta que originou o retorno    | -               | Texto | Não editável |
+| Nº  | Nome                | Descrição                                                         | Valores válidos | Tipo  | Restrições   |
+| --- | ------------------- | ----------------------------------------------------------------- | --------------- | ----- | ------------ |
+| 1   | Enfermeira          | Enfermeira responsável pelo retorno                               | -               | Texto | Não editável |
+| 2   | Data                | Dia da semana e dia do mês da consulta                            | -               | Texto | Não editável |
+| 3   | Horário             | Horário de início e término da consulta                           | -               | Texto | Não editável |
+| 4   | Observação          | Observação registrada para o retorno                              | -               | Texto | Não editável |
+| 5   | Consulta referência | Data e horário de início e fim da consulta que originou o retorno | -               | Texto | Não editável |
 
 ### 4. Comandos
 
-| Nº  | Nome              | Ação                                     | Restrições |
-| --- | ----------------- | ---------------------------------------- | ---------- |
-| 1   | Fechar (X)        | Fecha o modal e retorna ao calendário    | Nenhum     |
-| 2   | Agendar Retorno            | Abre formulário de agendamento de retorno| Nenhum     |
+| Nº  | Nome            | Ação                                      | Restrições |
+| --- | --------------- | ----------------------------------------- | ---------- |
+| 1   | Fechar (X)      | Fecha o modal e retorna ao calendário     | Nenhuma    |
+| 2   | Agendar Retorno | Abre formulário de agendamento de retorno | Nenhuma    |
 
 ---
 
-
-## Detalhes da Consulta de Retorno já realizada a mais de 30 dias
+## Detalhes da Consulta de Retorno já realizada há mais de 30 dias
 
 ### 1. Leiaute sugerido
 
@@ -100,24 +99,24 @@ Mesmo leiaute da seção anterior, sem o comando “Agendar Retorno”, que deix
 
 ### 2. Relacionamentos com Outras Interfaces
 
-- **Origem:** ao clicar em uma célula de consulta de retorno já realizada a mais 30 dias no calendário.
+- **Origem:** ao clicar em uma célula de consulta de retorno já realizada há mais de 30 dias no calendário.
 - **Destino:** permite retornar ao calendário.
 
 ### 3. Campos (não editáveis)
 
-| Nº  | Nome       | Descrição                               | Valores válidos | Tipo  | Restrições   |
-| --- | ---------- | --------------------------------------- | --------------- | ----- | ------------ |
-| 1   | Enfermeira | Enfermeira responsável pelo retorno    | -               | Texto | Não editável |
-| 2   | Data       | Dia da semana e dia do mês da consulta  | -               | Texto | Não editável |
-| 3   | Horário    | Horário de início e término da consulta | -               | Texto | Não editável |
-| 4   | Observação | Observação registrada para o retorno    | -               | Texto | Não editável |
-| 5   | Consulta referência | Data e horário de início e fim da consulta que originou o retorno    | -               | Texto | Não editável |
+| Nº  | Nome                | Descrição                                                         | Valores válidos | Tipo  | Restrições   |
+| --- | ------------------- | ----------------------------------------------------------------- | --------------- | ----- | ------------ |
+| 1   | Enfermeira          | Enfermeira responsável pelo retorno                               | -               | Texto | Não editável |
+| 2   | Data                | Dia da semana e dia do mês da consulta                            | -               | Texto | Não editável |
+| 3   | Horário             | Horário de início e término da consulta                           | -               | Texto | Não editável |
+| 4   | Observação          | Observação registrada para o retorno                              | -               | Texto | Não editável |
+| 5   | Consulta referência | Data e horário de início e fim da consulta que originou o retorno | -               | Texto | Não editável |
 
 ### 4. Comandos
 
-| Nº  | Nome              | Ação                                     | Restrições |
-| --- | ----------------- | ---------------------------------------- | ---------- |
-| 1   | Fechar (X)        | Fecha o modal e retorna ao calendário    | Nenhum     |
+| Nº  | Nome       | Ação                                  | Restrições |
+| --- | ---------- | ------------------------------------- | ---------- |
+| 1   | Fechar (X) | Fecha o modal e retorna ao calendário | Nenhuma    |
 
 ---
 
@@ -140,10 +139,10 @@ Mesmo leiaute da seção anterior, sem o comando “Agendar Retorno”, que deix
 
 ### 4. Comandos
 
-| Nº  | Nome                   | Ação                                                                             | Restrições |
-| --- | ---------------------- | -------------------------------------------------------------------------------- | ---------- |
-| 1   | Voltar                 | Fecha o modal e retorna ao calendário                                            | Nenhum     |
-| 2   | Confirmar cancelamento | Cancela a consulta de retorno, exibe mensagem de sucesso e retorna ao calendário atualizado | Nenhum     |
+| Nº  | Nome                   | Ação                                                                                        | Restrições |
+| --- | ---------------------- | ------------------------------------------------------------------------------------------- | ---------- |
+| 1   | Voltar                 | Fecha o modal e retorna ao calendário                                                       | Nenhuma    |
+| 2   | Confirmar cancelamento | Cancela a consulta de retorno, exibe mensagem de sucesso e retorna ao calendário atualizado | Nenhuma    |
 
 ---
 
@@ -160,19 +159,18 @@ Mesmo leiaute da seção anterior, sem o comando “Agendar Retorno”, que deix
 
 ### 3. Campos
 
-| Nº  | Nome             | Descrição                                                            | Valores válidos | Formato    | Tipo    | Restrições          |
-| --- | ---------------- | -------------------------------------------------------------------- | --------------- | ---------- | ------- | ------------------- |
-| 1   | Enfermeira      | Enfermeira associada ao retorno              | -               | -          | Seleção | Não editável        |
-| 2   | Tipo de consulta | Tipo de consulta associada ao retorno | -               | -          | Seleção | Não editável         |
-| 3   | Data             | Data da consulta (deve ser válida e no futuro)                       | -               | DD/MM/AAAA | Data    | Obrigatório, futura |
-| 4   | Horário          | Seleção de horário entre os disponíveis pela enfermeira              | -               | HH:MM      | Seleção | Obrigatório         |
-| 5   | Observação       | Observação do retorno                         | -               | Texto      | Texto   | Opcional            |
-
+| Nº  | Nome             | Descrição                                               | Valores válidos | Formato    | Tipo    | Restrições          |
+| --- | ---------------- | ------------------------------------------------------- | --------------- | ---------- | ------- | ------------------- |
+| 1   | Enfermeira       | Enfermeira associada ao retorno                         | -               | -          | Seleção | Não editável        |
+| 2   | Tipo de consulta | Tipo de consulta associada ao retorno                   | -               | -          | Seleção | Não editável        |
+| 3   | Data             | Data da consulta (deve ser válida e no futuro)          | -               | DD/MM/AAAA | Data    | Obrigatório, futura |
+| 4   | Horário          | Seleção de horário entre os disponíveis pela enfermeira | -               | HH:MM      | Seleção | Obrigatório         |
+| 5   | Observação       | Observação do retorno                                   | -               | Texto      | Texto   | Opcional            |
 
 ### 4. Comandos
 
 | Nº  | Nome       | Ação                                                                         | Restrições                             |
 | --- | ---------- | ---------------------------------------------------------------------------- | -------------------------------------- |
-| 1   | Fechar (X) | Fecha o modal e retorna ao calendário                                        | Nenhum                                 |
-| 2   | Cancelar   | Fecha o modal sem salvar alterações e retorna ao calendário                  | Nenhum                                 |
+| 1   | Fechar (X) | Fecha o modal e retorna ao calendário                                        | Nenhuma                                |
+| 2   | Cancelar   | Fecha o modal sem salvar alterações e retorna ao calendário                  | Nenhuma                                |
 | 3   | Salvar     | Valida e salva alterações, atualiza o calendário e exibe mensagem de sucesso | Todos os campos obrigatórios validados |

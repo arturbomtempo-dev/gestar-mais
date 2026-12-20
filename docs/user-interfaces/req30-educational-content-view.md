@@ -27,9 +27,9 @@
 
 | Nº  | Nome                | Ação                                               | Restrições |
 | --- | ------------------- | -------------------------------------------------- | ---------- |
-| 1   | Filtrar Categoria   | Filtra conteúdos pela categoria selecionada        | Nenhum     |
-| 2   | Pesquisar           | Filtra conteúdos pelo texto digitado               | Nenhum     |
-| 3   | Visualizar detalhes | Abre um modal com detalhes do conteúdo selecionado | Nenhum     |
+| 1   | Filtrar Categoria   | Filtra conteúdos pela categoria selecionada        | Nenhuma    |
+| 2   | Pesquisar           | Filtra conteúdos pelo texto digitado               | Nenhuma    |
+| 3   | Visualizar detalhes | Abre um modal com detalhes do conteúdo selecionado | Nenhuma    |
 
 ---
 
@@ -59,4 +59,4 @@
 
 | Nº  | Nome   | Ação                    | Restrições |
 | --- | ------ | ----------------------- | ---------- |
-| 1   | Voltar | Retorna à tela anterior | Nenhum     |
+| 1   | Voltar | Retorna à tela anterior | Nenhuma    |

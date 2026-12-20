@@ -24,8 +24,8 @@
 
 | Nº  | Nome       | Ação                                                | Restrições |
 | --- | ---------- | --------------------------------------------------- | ---------- |
-| 1   | X (Fechar) | Fecha o modal de detalhes e volta para o calendário | Nenhum     |
-| 2   | Avaliar    | Abre modal de avaliação                             | Nenhum     |
+| 1   | X (Fechar) | Fecha o modal de detalhes e volta para o calendário | Nenhuma    |
+| 2   | Avaliar    | Abre modal de avaliação                             | Nenhuma    |
 
 ---
 
@@ -42,10 +42,10 @@
 
 ### 3. Campos
 
-| Nº  | Nome       | Descrição                                                 | Valores válidos | Formato | Tipo  | Restrições  |
-| --- | ---------- | --------------------------------------------------------- | --------------- | ------- | ----- | ----------- |
-| 1   | Nota       | Nota selecionada pela paciente para avaliação da consulta | -               | -       | Texto | Obrigatório |
-| 2   | Comentário | Comentário sobre a consulta realizada                     | -               | -       | Texto | Opcional    |
+| Nº  | Nome       | Descrição                                                 | Valores válidos | Formato | Tipo     | Restrições  |
+| --- | ---------- | --------------------------------------------------------- | --------------- | ------- | -------- | ----------- |
+| 1   | Nota       | Nota selecionada pela paciente para avaliação da consulta | 1 a 5           | -       | Numérico | Obrigatório |
+| 2   | Comentário | Comentário sobre a consulta realizada                     | -               | -       | Texto    | Opcional    |
 
 ### 4. Comandos
 

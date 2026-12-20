@@ -24,8 +24,8 @@
 
 | Nº  | Nome               | Ação                                                      | Restrições |
 | --- | ------------------ | --------------------------------------------------------- | ---------- |
-| 1   | Ver Detalhes       | Abre modal com o perfil completo da enfermeira            | Nenhum     |
-| 2   | Alternar Aprovação | Toggle que aprova ou rejeita o cadastro (atualiza Status) | Nenhum     |
+| 1   | Ver Detalhes       | Abre modal com o perfil completo da enfermeira            | Nenhuma    |
+| 2   | Alternar Aprovação | Toggle que aprova ou rejeita o cadastro (atualiza Status) | Nenhuma    |
 
 ## Modal para aprovar enfermeira
 
@@ -48,8 +48,8 @@
 
 | Nº  | Nome      | Ação                                                            | Restrições |
 | --- | --------- | --------------------------------------------------------------- | ---------- |
-| 1   | Cancelar  | Fecha o modal e volta para a tela de gerenciar enfermeiras      | Nenhum     |
-| 2   | Confirmar | Aprova o cadastro da enfermeira na plataforma (atualiza Status) | Nenhum     |
+| 1   | Cancelar  | Fecha o modal e volta para a tela de gerenciar enfermeiras      | Nenhuma    |
+| 2   | Confirmar | Aprova o cadastro da enfermeira na plataforma (atualiza Status) | Nenhuma    |
 
 ## Modal para rejeitar enfermeira
 
@@ -72,5 +72,5 @@
 
 | Nº  | Nome      | Ação                                                             | Restrições |
 | --- | --------- | ---------------------------------------------------------------- | ---------- |
-| 1   | Cancelar  | Fecha o modal e volta para a tela de gerenciar enfermeiras       | Nenhum     |
-| 2   | Confirmar | Rejeita o cadastro da enfermeira na plataforma (atualiza Status) | Nenhum     |
+| 1   | Cancelar  | Fecha o modal e volta para a tela de gerenciar enfermeiras       | Nenhuma    |
+| 2   | Confirmar | Rejeita o cadastro da enfermeira na plataforma (atualiza Status) | Nenhuma    |

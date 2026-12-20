@@ -17,12 +17,12 @@
 | --- | ----------------- | ------------------------------------------- | --------------- | ----------------- | ------ | ------------ |
 | 1   | Imagem            | Imagem da enfermeira                        | -               | -                 | Imagem | Não editável |
 | 2   | Nome              | Nome completo da enfermeira                 | -               | -                 | Texto  | Não editável |
-| 3   | Ordem (COREN)     | Número da ordem profissional (COREN)        | -               | COREN‑UF‑XXXXX    | Texto  | Não editável |
-| 4   | E-mail            | Endereço de e‑mail                          | -               | Formato de e‑mail | Texto  | Não editável |
-| 5   | Telefone          | Telefone de contato                         | -               | (XX) XXXXX‑XXXX   | Texto  | Não editável |
+| 3   | Ordem (COREN)     | Número da ordem profissional (COREN)        | -               | COREN-UF-XXXXX    | Texto  | Não editável |
+| 4   | E-mail            | Endereço de e-mail                          | -               | Formato de e-mail | Texto  | Não editável |
+| 5   | Telefone          | Telefone de contato                         | -               | (XX) XXXXX-XXXX   | Texto  | Não editável |
 | 6   | Biografia         | Resumo profissional/descrição               | -               | -                 | Texto  | Não editável |
 | 7   | Serviço associado | Serviço ou unidade vinculada                | -               | -                 | Texto  | Não editável |
-| 8   | CEP               | CEP do local de atendimento                 | -               | XXXXX‑XX          | Texto  | Não editável |
+| 8   | CEP               | CEP do local de atendimento                 | -               | XXXXX-XXX         | Texto  | Não editável |
 | 9   | Cidade            | Cidade do local de atendimento              | -               | -                 | Texto  | Não editável |
 | 10  | Bairro            | Bairro do local de atendimento              | -               | -                 | Texto  | Não editável |
 | 11  | Logradouro        | Logradouro do local de atendimento          | -               | -                 | Texto  | Não editável |
@@ -33,9 +33,9 @@
 
 | Nº  | Nome         | Ação                                      | Restrições |
 | --- | ------------ | ----------------------------------------- | ---------- |
-| 1   | Ver horários | Abre o modal de gerenciamento de horários | Nenhum     |
-| 2   | Fechar       | Fecha o modal/perfil                      | Nenhum     |
-| 3   | Fechar (X)   | Fecha o modal/perfil                      | Nenhum     |
+| 1   | Ver horários | Abre o modal de gerenciamento de horários | Nenhuma    |
+| 2   | Fechar       | Fecha o modal/perfil                      | Nenhuma    |
+| 3   | Fechar (X)   | Fecha o modal/perfil                      | Nenhuma    |
 
 ---
 
@@ -61,4 +61,4 @@
 
 | Nº  | Nome   | Ação          | Restrições |
 | --- | ------ | ------------- | ---------- |
-| 1   | Fechar | Fecha o modal | Nenhum     |
+| 1   | Fechar | Fecha o modal | Nenhuma    |

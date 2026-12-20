@@ -21,7 +21,7 @@
 | 4   | Descrição      | Descrição do serviço a ser prestado             | -                           | -                     | Texto    | Obrigatório, mínimo 3 caracteres                                 |
 | 5   | Pré-requisitos | Pré-requisitos para realização do serviço       | -                           | -                     | Texto    | -                                                                |
 | 6   | Valor          | Valor a ser cobrado pelo serviço                | -                           | -                     | Numérico | Obrigatório, mínimo 0,01 e possuir no máximo duas casas decimais |
-| 7   | Duração        | Tempo de duração estimado do serviço            | -                           | -                     | Numérico | Obrigatório, mínimo mínimo 5 minutos                             |
+| 7   | Duração        | Tempo de duração estimado do serviço            | -                           | -                     | Numérico | Obrigatório, mínimo 5 minutos                                    |
 | 8   | Modalidade     | Modalidade do serviço a ser realizado           | Presencial, Online, Híbrido | -                     | Seleção  | Obrigatório                                                      |
 
 ### 4. Comandos
@@ -29,7 +29,7 @@
 | Nº  | Nome      | Ação                                                              | Restrições                             |
 | --- | --------- | ----------------------------------------------------------------- | -------------------------------------- |
 | 1   | Cadastrar | Exibe mensagem de sucesso e redireciona para a página de serviços | Todos os campos obrigatórios validados |
-| 2   | Voltar    | Redireciona para a tela acessada anteriormente pelo usuário       | Nenhum                                 |
+| 2   | Voltar    | Redireciona para a tela acessada anteriormente pelo usuário       | Nenhuma                                |
 
 ---
 
@@ -54,7 +54,7 @@
 | 4   | Descrição      | Descrição do serviço a ser prestado             | -                           | -                     | Texto    | Obrigatório, mínimo 3 caracteres                                 |
 | 5   | Pré-requisitos | Pré-requisitos para realização do serviço       | -                           | -                     | Texto    | -                                                                |
 | 6   | Valor          | Valor a ser cobrado pelo serviço                | -                           | -                     | Numérico | Obrigatório, mínimo 0,01 e possuir no máximo duas casas decimais |
-| 7   | Duração        | Tempo de duração estimado do serviço            | -                           | -                     | Numérico | Obrigatório, mínimo mínimo 5 minutos                             |
+| 7   | Duração        | Tempo de duração estimado do serviço            | -                           | -                     | Numérico | Obrigatório, mínimo 5 minutos                                    |
 | 8   | Modalidade     | Modalidade do serviço a ser realizado           | Presencial, Online, Híbrido | -                     | Seleção  | Obrigatório                                                      |
 
 ### 4. Comandos
@@ -62,8 +62,8 @@
 | Nº  | Nome      | Ação                                                        | Restrições                             |
 | --- | --------- | ----------------------------------------------------------- | -------------------------------------- |
 | 1   | Atualizar | Exibe mensagem de sucesso e atualiza os dados do formulário | Todos os campos obrigatórios validados |
-| 2   | Excluir   | Abre o modal de exclusão do serviço                         | Nenhum                                 |
-| 3   | Voltar    | Redireciona para a tela acessada anteriormente pelo usuário | Nenhum                                 |
+| 2   | Excluir   | Abre o modal de exclusão do serviço                         | Nenhuma                                |
+| 3   | Voltar    | Redireciona para a tela acessada anteriormente pelo usuário | Nenhuma                                |
 
 ---
 
@@ -88,8 +88,8 @@
 
 | Nº  | Nome            | Ação                                                                                        | Restrições |
 | --- | --------------- | ------------------------------------------------------------------------------------------- | ---------- |
-| 1   | Excluir serviço | Exibe mensagem de sucesso e redireciona para a tela de serviços com atualização da exclusão | Nenhum     |
-| 2   | Cancelar        | Redireciona para a tela de serviços                                                         | Nenhum     |
+| 1   | Excluir serviço | Exibe mensagem de sucesso e redireciona para a tela de serviços com atualização da exclusão | Nenhuma    |
+| 2   | Cancelar        | Redireciona para a tela de serviços                                                         | Nenhuma    |
 
 ---
 
@@ -119,10 +119,10 @@
 
 | Nº  | Nome            | Ação                                                     | Restrições |
 | --- | --------------- | -------------------------------------------------------- | ---------- |
-| 1   | Novo Serviço    | Redireciona para a tela de cadastro de serviço           | Nenhum     |
-| 2   | Editar (ícone)  | Redireciona para a tela de edição do serviço selecionado | Nenhum     |
-| 3   | Excluir (ícone) | Abre modal de confirmação para exclusão do serviço       | Nenhum     |
-| 4   | Alternar Status | Ativa ou desativa o serviço instantaneamente na listagem | Nenhum     |
+| 1   | Novo Serviço    | Redireciona para a tela de cadastro de serviço           | Nenhuma    |
+| 2   | Editar (ícone)  | Redireciona para a tela de edição do serviço selecionado | Nenhuma    |
+| 3   | Excluir (ícone) | Abre modal de confirmação para exclusão do serviço       | Nenhuma    |
+| 4   | Alternar Status | Ativa ou desativa o serviço instantaneamente na listagem | Nenhuma    |
 
 ---
 
@@ -156,7 +156,7 @@
 
 | Nº  | Nome   | Ação                                         | Restrições |
 | --- | ------ | -------------------------------------------- | ---------- |
-| 1   | Fechar | Fecha o modal e retorna à página de serviços | Nenhum     |
+| 1   | Fechar | Fecha o modal e retorna à página de serviços | Nenhuma    |
 
 ## Modal de desativação de serviço
 
@@ -179,5 +179,5 @@
 
 | Nº  | Nome      | Ação                                                                                      | Restrições |
 | --- | --------- | ----------------------------------------------------------------------------------------- | ---------- |
-| 1   | Desativar | Exibe mensagem de sucesso e redireciona para a tela de serviços com atualização do status | Nenhum     |
-| 2   | Cancelar  | Redireciona para a tela de serviços                                                       | Nenhum     |
+| 1   | Desativar | Exibe mensagem de sucesso e redireciona para a tela de serviços com atualização do status | Nenhuma    |
+| 2   | Cancelar  | Redireciona para a tela de serviços                                                       | Nenhuma    |

@@ -29,9 +29,9 @@
 | --- | ------------------ | ----------------------------------------------------------------- | ----------------------------------------------------- |
 | 1   | Editar (ícone)     | Abre modal de edição do conteúdo (apenas para conteúdos próprios) | O conteúdo ter sido cadastrado pela enfermeira logada |
 | 2   | Excluir (ícone)    | Abre modal de confirmação para exclusão do conteúdo (próprio)     | O conteúdo ter sido cadastrado pela enfermeira logada |
-| 3   | Filtrar Categoria  | Filtra conteúdos pela categoria selecionada                       | Nenhum                                                |
-| 4   | Pesquisar          | Filtra conteúdos pelo texto digitado                              | Nenhum                                                |
-| 5   | Cadastrar Conteúdo | Abre modal de cadastro de novo conteúdo educacional               | Nenhum                                                |
+| 3   | Filtrar Categoria  | Filtra conteúdos pela categoria selecionada                       | Nenhuma                                               |
+| 4   | Pesquisar          | Filtra conteúdos pelo texto digitado                              | Nenhuma                                               |
+| 5   | Cadastrar Conteúdo | Abre modal de cadastro de novo conteúdo educacional               | Nenhuma                                               |
 
 ---
 
@@ -50,7 +50,7 @@
 
 | Nº  | Nome      | Descrição                            | Valores válidos | Formato              | Tipo    | Restrições                                           |
 | --- | --------- | ------------------------------------ | --------------- | -------------------- | ------- | ---------------------------------------------------- |
-| 1   | Título    | Título do conteúdo educacional       | -               | -                    | Texto   | Obrigatório, mínimo 5 caracteres                     |
+| 1   | Título    | Título do conteúdo educacional       | -               | -                    | Texto   | Obrigatório, mínimo 5 e máximo 200 caracteres        |
 | 2   | Categoria | Categoria do conteúdo                | -               | -                    | Seleção | Obrigatório, valores cadastrados pela administradora |
 | 3   | Imagem    | Imagem ilustrativa do conteúdo       | -               | PNG, JPG, JPEG, WEBP | Arquivo | -                                                    |
 | 4   | Descrição | Resumo do conteúdo                   | -               | -                    | Texto   | Obrigatório, mínimo 5 e máximo 150 caracteres        |
@@ -62,7 +62,7 @@
 | Nº  | Nome      | Ação                                                        | Restrições                             |
 | --- | --------- | ----------------------------------------------------------- | -------------------------------------- |
 | 1   | Cadastrar | Exibe mensagem de sucesso e retorna à listagem de conteúdos | Todos os campos obrigatórios validados |
-| 2   | Cancelar  | Fecha o modal e retorna à listagem de conteúdos             | Nenhum                                 |
+| 2   | Cancelar  | Fecha o modal e retorna à listagem de conteúdos             | Nenhuma                                |
 
 ---
 
@@ -81,7 +81,7 @@
 
 | Nº  | Nome      | Descrição                            | Valores válidos | Formato              | Tipo    | Restrições                                           |
 | --- | --------- | ------------------------------------ | --------------- | -------------------- | ------- | ---------------------------------------------------- |
-| 1   | Título    | Título do conteúdo educacional       | -               | -                    | Texto   | Obrigatório, mínimo 5 caracteres                     |
+| 1   | Título    | Título do conteúdo educacional       | -               | -                    | Texto   | Obrigatório, mínimo 5 e máximo 200 caracteres        |
 | 2   | Categoria | Categoria do conteúdo                | -               | -                    | Seleção | Obrigatório, valores cadastrados pela administradora |
 | 3   | Imagem    | Imagem ilustrativa do conteúdo       | -               | PNG, JPG, JPEG, WEBP | Arquivo | -                                                    |
 | 4   | Descrição | Resumo do conteúdo                   | -               | -                    | Texto   | Obrigatório, mínimo 5 e máximo 150 caracteres        |
@@ -93,7 +93,7 @@
 | Nº  | Nome      | Ação                                            | Restrições                             |
 | --- | --------- | ----------------------------------------------- | -------------------------------------- |
 | 1   | Atualizar | Exibe mensagem de sucesso e atualiza o conteúdo | Todos os campos obrigatórios validados |
-| 2   | Cancelar  | Fecha o modal e retorna à listagem de conteúdos | Nenhum                                 |
+| 2   | Cancelar  | Fecha o modal e retorna à listagem de conteúdos | Nenhuma                                |
 
 ---
 
@@ -118,8 +118,8 @@
 
 | Nº  | Nome     | Ação                                                                                    | Restrições |
 | --- | -------- | --------------------------------------------------------------------------------------- | ---------- |
-| 1   | Excluir  | Exibe mensagem de sucesso e retorna à listagem de conteúdos com atualização da exclusão | Nenhum     |
-| 2   | Cancelar | Fecha o modal e retorna à listagem de conteúdos                                         | Nenhum     |
+| 1   | Excluir  | Exibe mensagem de sucesso e retorna à listagem de conteúdos com atualização da exclusão | Nenhuma    |
+| 2   | Cancelar | Fecha o modal e retorna à listagem de conteúdos                                         | Nenhuma    |
 
 ---
 
@@ -149,4 +149,4 @@
 
 | Nº  | Nome   | Ação                    | Restrições |
 | --- | ------ | ----------------------- | ---------- |
-| 1   | Voltar | Retorna à tela anterior | Nenhum     |
+| 1   | Voltar | Retorna à tela anterior | Nenhuma    |

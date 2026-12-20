@@ -4,15 +4,15 @@
 
 ### 1. Leiaute sugerido
 
-#### Etapa 1 - Dados Pessoais
+#### Etapa 1: Dados Pessoais
 
 ![Wireframe](./images/req01/registration-step-1.png)
 
-#### Etapa 2 - Local de Atendimento
+#### Etapa 2: Local de Atendimento
 
 ![Wireframe](./images/req01/registration-step-2.png)
 
-#### Etapa 3 - Dados de Acesso
+#### Etapa 3: Dados de Acesso
 
 ![Wireframe](./images/req01/registration-step-3.png)
 
@@ -30,10 +30,10 @@
 | 3   | COREN            | Número do COREN da enfermeira                                             | -               | COREN-UF-XXXXX                           | Texto   | Obrigatório                                                                       |
 | 4   | CPF              | CPF da enfermeira                                                         | -               | XXX.XXX.XXX-XX                           | Texto   | Obrigatório, único                                                                |
 | 5   | Telefone         | Telefone de contato da enfermeira                                         | -               | (XX) XXXXX-XXXX                          | Texto   | Obrigatório                                                                       |
-| 6   | CEP              | CEP do local em que a enfermeira atende                                   | -               | XXXXX-XX                                 | Texto   | Obrigatório                                                                       |
+| 6   | CEP              | CEP do local em que a enfermeira atende                                   | -               | XXXXX-XXX                                | Texto   | Obrigatório                                                                       |
 | 7   | Cidade           | Cidade em que a enfermeira atende                                         | -               | -                                        | Texto   | Obrigatório, mínimo 3 caracteres                                                  |
 | 8   | Logradouro       | Logradouro em que a enfermeira atende                                     | -               | -                                        | Texto   | Obrigatório, mínimo 5 caracteres                                                  |
-| 9   | Número           | Número do local em que a enfermeira atende                                | -               | -                                        | Texto   | Obrigatório, mínimo 1 caracter                                                    |
+| 9   | Número           | Número do local em que a enfermeira atende                                | -               | -                                        | Texto   | Obrigatório, mínimo 1 caractere                                                   |
 | 10  | Complemento      | Complemento do local em que a enfermeira atende (apartamento, bloco, etc) | -               | -                                        | Texto   | -                                                                                 |
 | 11  | Bairro           | Bairro em que a enfermeira atende                                         | -               | -                                        | Texto   | Obrigatório, mínimo 3 caracteres                                                  |
 | 12  | E-mail           | Endereço de e-mail de contato da enfermeira                               | -               | Possuir @ e . (formato de e-mail válido) | Texto   | Obrigatório, único                                                                |
@@ -72,10 +72,10 @@
 | 4   | COREN       | Número do COREN da enfermeira                                             | -               | COREN-UF-XXXXX                           | Texto   | Não editável                                                                      |
 | 5   | CPF         | CPF da enfermeira                                                         | -               | XXX.XXX.XXX-XX                           | Texto   | Obrigatório, único                                                                |
 | 6   | Telefone    | Telefone de contato da enfermeira                                         | -               | (XX) XXXXX-XXXX                          | Texto   | Obrigatório                                                                       |
-| 7   | CEP         | CEP do local em que a enfermeira atende                                   | -               | XXXXX-XX                                 | Texto   | Obrigatório                                                                       |
+| 7   | CEP         | CEP do local em que a enfermeira atende                                   | -               | XXXXX-XXX                                | Texto   | Obrigatório                                                                       |
 | 8   | Cidade      | Cidade em que a enfermeira atende                                         | -               | -                                        | Texto   | Obrigatório, mínimo 3 caracteres                                                  |
 | 9   | Logradouro  | Logradouro em que a enfermeira atende                                     | -               | -                                        | Texto   | Obrigatório, mínimo 5 caracteres                                                  |
-| 10  | Número      | Número do local em que a enfermeira atende                                | -               | -                                        | Texto   | Obrigatório, mínimo 1 caracter                                                    |
+| 10  | Número      | Número do local em que a enfermeira atende                                | -               | -                                        | Texto   | Obrigatório, mínimo 1 caractere                                                   |
 | 11  | Complemento | Complemento do local em que a enfermeira atende (apartamento, bloco, etc) | -               | -                                        | Texto   | -                                                                                 |
 | 12  | Bairro      | Bairro em que a enfermeira atende                                         | -               | -                                        | Texto   | Obrigatório, mínimo 3 caracteres                                                  |
 | 13  | E-mail      | Endereço de e-mail de contato da enfermeira                               | -               | Possuir @ e . (formato de e-mail válido) | Texto   | Obrigatório, único                                                                |
@@ -86,7 +86,7 @@
 | Nº  | Nome           | Ação                                                        | Restrições                             |
 | --- | -------------- | ----------------------------------------------------------- | -------------------------------------- |
 | 1   | Atualizar      | Exibe mensagem de sucesso e atualiza os dados do formulário | Todos os campos obrigatórios validados |
-| 2   | Excluir perfil | Abre o modal de exclusão de conta                           | Nenhum                                 |
+| 2   | Excluir perfil | Abre o modal de exclusão de conta                           | Nenhuma                                |
 
 ---
 
@@ -105,8 +105,8 @@
 
 | Nº  | Nome           | Ação                                                        | Restrições |
 | --- | -------------- | ----------------------------------------------------------- | ---------- |
-| 1   | Excluir perfil | Exibe mensagem de sucesso e redireciona para a tela inicial | Nenhum     |
-| 2   | Cancelar       | Redireciona para a tela de edição                           | Nenhum     |
+| 1   | Excluir perfil | Exibe mensagem de sucesso e redireciona para a tela inicial | Nenhuma    |
+| 2   | Cancelar       | Redireciona para a tela de edição                           | Nenhuma    |
 
 ## Perfil da Enfermeira
 
@@ -129,7 +129,7 @@
 | 4   | COREN       | Número do COREN da enfermeira                                             | -               | COREN-UF-XXXXX                           | Texto                  | Não editável |
 | 5   | CPF         | CPF da enfermeira                                                         | -               | XXX.XXX.XXX-XX                           | Texto                  | Não editável |
 | 6   | Telefone    | Telefone de contato da enfermeira                                         | -               | (XX) XXXXX-XXXX                          | Texto                  | Não editável |
-| 7   | CEP         | CEP do local em que a enfermeira atende                                   | -               | XXXXX-XX                                 | Texto                  | Não editável |
+| 7   | CEP         | CEP do local em que a enfermeira atende                                   | -               | XXXXX-XXX                                | Texto                  | Não editável |
 | 8   | Cidade      | Cidade em que a enfermeira atende                                         | -               | -                                        | Texto                  | Não editável |
 | 9   | Logradouro  | Logradouro em que a enfermeira atende                                     | -               | -                                        | Texto                  | Não editável |
 | 10  | Número      | Número do local em que a enfermeira atende                                | -               | -                                        | Texto                  | Não editável |
@@ -141,5 +141,5 @@
 
 | Nº  | Nome                | Ação                                        | Restrições |
 | --- | ------------------- | ------------------------------------------- | ---------- |
-| 1   | Editar perfil       | Redireciona para a tela de edição dos dados | Nenhum     |
-| 2   | Selecionar horários | Abre modal de gerenciamento de horários     | Nenhum     |
+| 1   | Editar perfil       | Redireciona para a tela de edição dos dados | Nenhuma    |
+| 2   | Selecionar horários | Abre modal de gerenciamento de horários     | Nenhuma    |

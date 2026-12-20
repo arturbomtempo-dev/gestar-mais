@@ -31,10 +31,10 @@
 | 2   | Data de nascimento | Data de nascimento da paciente                                      | -               | DD/MM/AAAA                               | Data  | Obrigatório, anterior à data atual                                                |
 | 3   | CPF                | CPF da paciente                                                     | -               | XXX.XXX.XXX-XX                           | Texto | Obrigatório, único                                                                |
 | 4   | Telefone           | Telefone de contato da paciente                                     | -               | (XX) XXXXX-XXXX                          | Texto | Obrigatório                                                                       |
-| 5   | CEP                | CEP do local onde a paciente mora                                   | -               | XXXXX-XX                                 | Texto | Obrigatório                                                                       |
+| 5   | CEP                | CEP do local onde a paciente mora                                   | -               | XXXXX-XXX                                | Texto | Obrigatório                                                                       |
 | 6   | Cidade             | Cidade onde a paciente mora                                         | -               | -                                        | Texto | Obrigatório, mínimo 3 caracteres                                                  |
 | 7   | Endereço           | Logradouro onde a paciente mora                                     | -               | -                                        | Texto | Obrigatório, mínimo 5 caracteres                                                  |
-| 8   | Número             | Número do local onde a paciente mora                                | -               | -                                        | Texto | Obrigatório, mínimo 1 caracter                                                    |
+| 8   | Número             | Número do local onde a paciente mora                                | -               | -                                        | Texto | Obrigatório, mínimo 1 caractere                                                   |
 | 9   | Complemento        | Complemento do local onde a paciente mora (apartamento, bloco, etc) | -               | -                                        | Texto | -                                                                                 |
 | 10  | Bairro             | Bairro onde a paciente mora                                         | -               | -                                        | Texto | Obrigatório, mínimo 3 caracteres                                                  |
 | 11  | E-mail             | Endereço de e-mail de contato da paciente                           | -               | Possuir @ e . (formato de e-mail válido) | Texto | Obrigatório, único                                                                |
@@ -47,4 +47,4 @@
 | Nº  | Nome               | Ação                                                         | Restrições                             |
 | --- | ------------------ | ------------------------------------------------------------ | -------------------------------------- |
 | 1   | Próximo            | Avança para próxima etapa                                    | Campos da etapa atual preenchidos      |
-| 2   | Cadastrar paciente | Exibe mensagem de sucesso e redireciona para a tela de login | Todos os campos obrigatórios validados |
+| 2   | Cadastrar paciente | Cadastra a paciente e exibe a mensagem de cadastro concluído | Todos os campos obrigatórios validados |
