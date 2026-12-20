@@ -1,79 +1,19 @@
 # Gestar+ Documentation
 
-> **Note:** this documentation was written in Brazilian Portuguese as part of a Software Engineering course. The descriptions in this file are in English for convenience; the linked documents are in Portuguese.
+This directory holds the Gestar+ modeling diagrams and the user interface specification of each functional requirement. The project overview, architecture and setup instructions are in the [main README](../README.md).
 
-**Gestar+** is a web platform built for obstetric nurses to organize the care of their patients. Patients book appointments for the services offered by each nurse, follow their calendar, confirm and rate appointments and read educational content, while nurses manage their availability, appointments, follow-ups, medical records and work reports. An administrator approves nurse registrations and manages the service catalog. The system is made up of a web application (Next.js) and a REST API (NestJS) backed by a PostgreSQL database.
-
-**Artur Bomtempo Colen**
-
-**Eduarda Vieira Gonçalves**
-
-**Eric Gregório Leal**
-
-**Giuliano Libanio Beghini Percope**
-
-**Laura Campos Pontara Lopes**
-
----
-
-## Contents
-
-1. [Structure](#structure)
-2. [Diagrams](#diagrams)
-   1. [Use Case Diagram](#use-case-diagram)
-   2. [Class Diagram](#class-diagram)
-3. [User Interface Specifications](#user-interface-specifications)
-4. [License](#license)
-
-<a name="structure"></a>
-
-## Structure
-
-```text
-docs/
-├── README.md               This file
-├── LICENSE.md              License of the documentation (CC BY 4.0)
-├── diagrams/               UML diagrams of the solution
-│   ├── use-case-diagram.png
-│   └── class-diagram.png
-└── user-interfaces/        One specification per functional requirement
-    ├── reqNN-<name>.md
-    └── images/reqNN/       Wireframes and screenshots of each requirement
-```
-
-File and folder names are in English and use `kebab-case`. Each specification keeps the number of its requirement (`req01` to `req31`), and its images live in the folder with the same number.
-
-<a name="diagrams"></a>
+> **Note:** the documents were written in Brazilian Portuguese as part of a Software Engineering course. The descriptions below are in English for convenience.
 
 ## Diagrams
 
-<a name="use-case-diagram"></a>
-
-### Use Case Diagram
-
-[`use-case-diagram.png`](./diagrams/use-case-diagram.png) shows the actors of the platform and their interactions with it:
-
-- **User:** any visitor. Views services, nurse profiles, available schedules and educational content, logs in and recovers the password.
-- **Active user:** a logged-in patient or nurse. Changes the date and time of an appointment.
-- **Patient:** manages her registration, appointments and follow-ups, confirms attendance, rates appointments, views her own medical record and talks to the nurse through the chat.
-- **Nurse:** manages her registration, availability, appointments, follow-ups, medical records, educational content and associated services, registers new patients, confirms payments and generates reports.
-- **Admin:** approves or rejects nurse registrations and manages services and categories.
-
-<img src="./diagrams/use-case-diagram.png" alt="Gestar+ use case diagram" width="800">
-
-<a name="class-diagram"></a>
-
-### Class Diagram
-
-[`class-diagram.png`](./diagrams/class-diagram.png) shows the domain classes (user, patient, nurse, appointment, schedule, service, category, educational content, medical record and rating), their attributes, operations and relationships, and the enumerations for modality, appointment status, user status and day of the week.
-
-<img src="./diagrams/class-diagram.png" alt="Gestar+ class diagram" width="800">
-
-<a name="user-interface-specifications"></a>
+| Diagram                                                 | Description                                                                                                                                                    |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`use-case-diagram.png`](diagrams/use-case-diagram.png) | Use cases of the platform, with the visitor, patient, nurse and admin actors and their interactions.                                                           |
+| [`class-diagram.png`](diagrams/class-diagram.png)       | Domain classes (users, appointments, schedules, services, categories, educational content, medical records and ratings), their relationships and enumerations. |
 
 ## User Interface Specifications
 
-Each functional requirement has a specification in [`user-interfaces/`](./user-interfaces). Every screen in a specification is described in the same four sections:
+Each functional requirement has a specification in [`user-interfaces/`](./user-interfaces), with its wireframes and screenshots in `user-interfaces/images/reqNN/`. Every screen in a specification is described in the same four sections:
 
 1. **Suggested layout:** wireframe or screenshot of the screen.
 2. **Relationships with other interfaces:** where the screen is opened from and where it leads to.
@@ -114,10 +54,6 @@ Each functional requirement has a specification in [`user-interfaces/`](./user-i
 | REQ30 | Educational content view                    | [req30-educational-content-view.md](./user-interfaces/req30-educational-content-view.md)             |
 | REQ31 | Follow-up management by the patient         | [req31-patient-follow-up-management.md](./user-interfaces/req31-patient-follow-up-management.md)     |
 
-<a name="license"></a>
-
 ## License
-
-Copyright (c) 2025 Artur Bomtempo Colen, Eduarda Vieira Gonçalves, Eric Gregório Leal, Giuliano Libanio Beghini Percope and Laura Campos Pontara Lopes.
 
 The documentation, diagrams and images in this directory are licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](LICENSE.md). The source code of the project is licensed under the [MIT License](../LICENSE.md).
