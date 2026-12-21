@@ -2,7 +2,7 @@
 
 **Gestar+** is a web platform for **obstetric nursing care** that connects pregnant patients to obstetric nurses. Patients browse the services offered, book appointments from the nurses' real available time slots, follow their medical records and read educational content, while nurses manage their schedules, appointments, follow-up visits, medical records, patients and work reports, and an administrator manages services, categories and nurse registrations.
 
-The system is a monorepo with a **front-end** (Next.js) and a **REST API** (NestJS) on top of PostgreSQL and Prisma, with image storage on **Cloudinary**, automated emails for every step of the appointment cycle and a support chatbot built on **Blip**. It was developed as the **Interdisciplinary Project III** of the Software Engineering program at **PUC Minas**, built around the real routine of an obstetric nurse.
+The system is a monorepo with a **front-end** (Next.js) and a **REST API** (NestJS) on top of PostgreSQL and Prisma, with image storage on **Cloudinary**, automated emails for every step of the appointment cycle and a support chatbot built on **Blip**. It was developed as the **Interdisciplinary Project III** of the Software Engineering program at **PUC Minas**, built for the obstetric nurse **Milena Aparecida** and around her real routine.
 
 ---
 
@@ -74,7 +74,7 @@ The system is a monorepo with a **front-end** (Next.js) and a **REST API** (Nest
 
 Prenatal and postpartum care depends on a close relationship between the pregnant patient and the nurse who follows her, but that relationship is usually scattered across phone calls, messaging apps, paper records and spreadsheets. Booking an appointment means checking the nurse's availability by hand, records are hard to find later, and patients have little access to reliable information between visits.
 
-**Gestar+** brings that whole routine into a single platform: patients find the services and book directly in the nurse's free time slots, nurses keep the schedule, the medical records and the follow-up visits in one place, and both sides receive automatic emails for confirmations, reminders, changes and cancellations. The project was developed as the product of the **Interdisciplinary Project III** course of the **Software Engineering program at PUC Minas**.
+**Gestar+** brings that whole routine into a single platform: patients find the services and book directly in the nurse's free time slots, nurses keep the schedule, the medical records and the follow-up visits in one place, and both sides receive automatic emails for confirmations, reminders, changes and cancellations. The project was developed for **Milena Aparecida**, an obstetric nurse who follows pregnant patients through prenatal and postpartum care. Her daily work defined the requirements of the platform: the services she offers, how she organizes her schedule, what she records in each appointment and what her patients need between visits. At the same time, it was the product of the **Interdisciplinary Project III** course of the **Software Engineering program at PUC Minas**.
 
 The platform serves three user profiles, each with its own area and set of permissions:
 
@@ -446,8 +446,9 @@ Before opening it, run `lint`, `format` and `test` in `server` and `lint` and `f
 
 ## 🙏 Acknowledgements
 
-Gestar+ started as a team project of the Software Engineering course at PUC Minas, designed around the daily work of an obstetric nurse and the needs of the pregnant patients she follows. This repository would not exist without the people involved:
+Gestar+ started as a team project of the Software Engineering course at PUC Minas, designed for the obstetric nurse Milena Aparecida and the pregnant patients she follows. This repository would not exist without the people involved:
 
+- **Milena Aparecida:** for trusting the team with her work, sharing her routine as an obstetric nurse and guiding the requirements of the platform with her real needs and those of her patients.
 - **The team:** the [collaborators](#collaborators) who designed, built and tested the project together with the author.
 - **Professors Eveline Alonso Veloso and Juliana Amaral Baroni de Carvalho:** for guiding the project throughout the course.
 - [**Software Engineering at PUC Minas**](https://www.pucminas.br/): for the academic structure, the interdisciplinary project format and the emphasis on sound engineering practices.
