@@ -67,6 +67,7 @@ The system is a monorepo with a **front-end** (Next.js) and a **REST API** (Nest
 - **API documentation:** interactive Swagger documentation at [`http://localhost:3000/api/docs`](http://localhost:3000/api/docs) when the API runs outside production.
 - **Project documentation:** [documentation directory](./docs/README.md), with the system diagrams and the user interface specifications of all 31 functional requirements.
 - **Citation:** [`CITATION.cff`](./CITATION.cff), with the metadata to cite this software.
+- **Contributing:** [contribution guide](./CONTRIBUTING.md), with the branching model, commit rules and review process.
 
 ---
 
@@ -318,6 +319,7 @@ All production credentials are set directly in the Render dashboard. There, set 
 ```
 .
 ├── CITATION.cff                   # Metadata to cite this software
+├── CONTRIBUTING.md                # Contribution guide (branching, commits, pull requests)
 ├── LICENSE.md                     # MIT license for the source code
 ├── docs/                          # Diagrams, user interface specifications and the CC BY 4.0 license
 │
@@ -405,7 +407,7 @@ npm run test:cov    # coverage report
 - **ORM and migrations:** [Prisma](https://www.prisma.io/docs)
 - **Images:** [Cloudinary](https://cloudinary.com/documentation)
 - **Deployment:** [Vercel](https://vercel.com/docs), [Render](https://render.com/docs) and [NeonDB](https://neon.tech/docs)
-- **Style guide:** [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
+- **Style guide:** [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) and the [contribution guide](./CONTRIBUTING.md)
 
 ---
 
@@ -440,7 +442,7 @@ Contributions are welcome. The short version:
 4. Push the branch (`git push origin feat/my-feature`).
 5. Open a **Pull Request**.
 
-Before opening it, run `lint`, `format` and `test` in `server` and `lint` and `format` in `client`.
+Before opening it, run `lint`, `format` and `test` in `server` and `lint` and `format` in `client`. Branch naming, commit rules and the review process are described in [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 
 ---
 
